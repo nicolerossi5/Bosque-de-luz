@@ -3,22 +3,23 @@
   "nombre": "El velo rosa",
   "ancho": 6,
   "alto": 6,
-  "fuente": { "x": 3, "y": 4, "dir": "N" },
+  "fuente": { "x": 4, "y": 5, "dir": "O" },
   "jugadoras": [
-    { "x": 4, "y": 4, "orientacion": "\\" },
-    { "x": 5, "y": 0, "orientacion": "\\" }
+    { "x": 2, "y": 4, "orientacion": "\\" },
+    { "x": 2, "y": 1, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "roca", "x": 5, "y": 4 },
-    { "tipo": "roca", "x": 0, "y": 1 },
-    { "tipo": "arbusto", "x": 3, "y": 1 },
-    { "tipo": "agua", "x": 4, "y": 2 },
-    { "tipo": "agua", "x": 1, "y": 4 },
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "filtro", "x": 1, "y": 2, "color": "rosa" }
+    { "tipo": "espejo", "x": 3, "y": 5, "orientacion": "\\" },
+    { "tipo": "roca", "x": 2, "y": 3 },
+    { "tipo": "roca", "x": 0, "y": 3 },
+    { "tipo": "arbusto", "x": 4, "y": 2 },
+    { "tipo": "agua", "x": 2, "y": 0 },
+    { "tipo": "agua", "x": 3, "y": 1 },
+    { "tipo": "hueco", "x": 1, "y": 1 },
+    { "tipo": "filtro", "x": 3, "y": 3, "color": "rosa" }
   ],
   "flores": [
-    { "x": 0, "y": 4, "color": "rosa" }
+    { "x": 1, "y": 4, "color": "rosa" }
   ],
-  "movimientosOptimos": 13
+  "movimientosOptimos": 15
 }

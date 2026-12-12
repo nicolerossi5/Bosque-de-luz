@@ -6,7 +6,8 @@ import { plantilla } from './plantilla';
 
 const IMG = `${import.meta.env.BASE_URL}arte/espiritu.webp`;
 const TOTAL_PISTAS = 3;
-const VELOCIDAD_ESCRITURA_MS = 28;
+/** Cada cuánto aparece una palabra: ritmo de habla tranquilo (una pista de 14 palabras ≈ 1,4 s). */
+const MS_POR_PALABRA = 100;
 
 let raiz: HTMLElement;
 let texto: HTMLElement;
@@ -25,18 +26,34 @@ function elemento<T extends HTMLElement>(nombre: string): T {
 
 function limpiar(): void {
   window.clearTimeout(espera);
-  window.clearInterval(escribiendo);
+  if (escribiendo !== undefined) cancelAnimationFrame(escribiendo);
+  escribiendo = undefined;
   texto.textContent = '';
 }
 
+/**
+ * Habla palabra por palabra, cada una aparece con un fundido suave.
+ * Todas las palabras ocupan su lugar desde el inicio (invisibles), así la burbuja no crece a saltos.
+ */
 function escribir(frase: string): void {
-  window.clearInterval(escribiendo);
-  let i = 0;
-  texto.textContent = '';
-  escribiendo = window.setInterval(() => {
-    texto.textContent = frase.slice(0, ++i);
-    if (i >= frase.length) window.clearInterval(escribiendo);
-  }, VELOCIDAD_ESCRITURA_MS);
+  if (escribiendo !== undefined) cancelAnimationFrame(escribiendo);
+  const palabras = frase.split(/(\s+)/).map((trozo) => {
+    if (/^\s+$/.test(trozo)) return document.createTextNode(trozo);
+    const palabra = document.createElement('span');
+    palabra.className = 'palabra';
+    palabra.textContent = trozo;
+    return palabra;
+  });
+  texto.replaceChildren(...palabras);
+  const visibles = palabras.filter((nodo): nodo is HTMLSpanElement => nodo instanceof HTMLSpanElement);
+  const inicio = performance.now();
+  let mostradas = 0;
+  const paso = (ahora: number) => {
+    const deberian = Math.min(visibles.length, Math.floor((ahora - inicio) / MS_POR_PALABRA) + 1);
+    for (; mostradas < deberian; mostradas++) visibles[mostradas].classList.add('vista');
+    escribiendo = mostradas < visibles.length ? requestAnimationFrame(paso) : undefined;
+  };
+  escribiendo = requestAnimationFrame(paso);
 }
 
 async function obtenerPista(nivel: number): Promise<string> {

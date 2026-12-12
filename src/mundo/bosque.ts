@@ -186,6 +186,13 @@ const ESTILOS = `
   .bosque-pintado .bq-zona { transform-box: fill-box; transform-origin: center; transform: scale(0);
     transition: transform 5s cubic-bezier(.3,.7,.3,1); }
   .bosque-pintado .bq-zona.encendida { transform: scale(1); }
+  /* Apagarse (al volver al inicio) es más rápido que encenderse */
+  .bosque-pintado.apagando .bq-zona { transition: transform 1.6s cubic-bezier(.5,0,.7,.4); }
+  .bosque-pintado.apagando .bq-niebla { transition: opacity 1.4s ease; }
+  .bosque-pintado.apagando .bq-agua-gl,
+  .bosque-pintado.apagando .bq-aurora { transition: opacity 1.2s ease; }
+  .bosque-pintado.apagando .bq-luz-arbol,
+  .bosque-pintado.apagando .bq-luciernaga circle { transition: opacity .8s ease; }
   /* Al encenderse una zona, un resplandor dorado la marca */
   .bosque-pintado .bq-brillo-zona { opacity: 0; mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; }
   .bosque-pintado .bq-brillo-zona.activo { animation: bq-brillo-zona 4.5s ease-out; }
@@ -280,6 +287,9 @@ function aplicarLuz(p: number, celebrar: boolean): void {
   const encendidas = Math.min(ZONAS.length, Math.floor(p * ZONAS.length + 1e-6));
   const antes = zonasEncendidas;
   zonasEncendidas = encendidas;
+  // Si se apagan zonas, todo usa transiciones más cortas; si se encienden, las lentas de siempre.
+  if (encendidas < antes) r.classList.add('apagando');
+  else if (encendidas > antes) r.classList.remove('apagando');
   r.querySelectorAll<SVGElement>('.bq-zona').forEach((el) => {
     el.classList.toggle('encendida', Number(el.dataset.z) < encendidas);
   });

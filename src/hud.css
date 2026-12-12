@@ -7,9 +7,10 @@
   align-items: center;
   gap: 14px;
 }
-/* Mapa y "?" juntos a la izquierda; el estandarte queda centrado */
-.hud-lado { justify-self: start; display: flex; align-items: center; gap: 20px; }
-#btn-reiniciar { justify-self: end; }
+/* Mapa a la izquierda; Reiniciar y "?" juntos a la derecha; el estandarte queda centrado */
+#btn-mapa { justify-self: start; }
+.hud-lado { display: flex; align-items: center; gap: 20px; }
+.hud-derecha { justify-self: end; }
 
 /* Botón redondo con "?" para ver cómo se juega sin salir del claro */
 .boton-hud.boton-hud-redondo {

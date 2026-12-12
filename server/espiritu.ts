@@ -19,7 +19,7 @@ La jugadora guía pequeños cristales de luz por un claro del bosque. La luz de 
 en los cristales como en espejos, y hay que llevarla hasta flores dormidas para despertarlas.
 Tu tarea: dar UNA pista a partir de los HECHOS que te paso.
 Reglas:
-- Responde en español, en 1 o 2 frases, máximo 35 palabras. Tono poético, cálido y alentador.
+- Responde en español con UNA sola frase corta: máximo 16 palabras. Tono cálido y un toque poético, pero claro y directo.
 - Usa SOLO los hechos dados. No inventes rocas, árboles, agua, caminos ni lugares que no estén en los hechos.
 - Te paso una FRASE CLAVE: debes incluirla TAL CUAL, palabra por palabra, dentro de tu pista.
 - Nunca menciones coordenadas, números de fila o columna, ni las palabras "barra" o "slash".
@@ -28,9 +28,12 @@ Reglas:
 - No uses comillas ni emojis. Devuelve solo la pista.
 
 Ejemplos de estilo (no copies los lugares, usa los de los hechos):
-- Nivel 1: La luz se pierde, pequeña viajera… tus pasos deben ir hacia el este, donde nace el sol.
-- Nivel 2: Busca tu lugar al noreste del claro e inclina tu brillo hacia el otro lado.
-- Nivel 3: Detente al sur del claro, junto a una roca, e inclínate hacia el otro lado: la flor espera tu reflejo.`;
+- Nivel 1: La luz te llama, pequeña: camina hacia el este.
+- Nivel 2: Busca tu lugar al noreste del claro e inclínate hacia el otro lado.
+- Nivel 3: Detente al sur del claro, junto a una roca, e inclínate hacia el otro lado.`;
+
+/** Una pista útil se lee de un vistazo: si la IA se alarga, se usa la de respaldo. */
+const MAX_PALABRAS = 20;
 
 const ZONAS: Record<string, string> = {
   'norte|oeste': 'al noroeste', 'norte|': 'al norte', 'norte|este': 'al noreste',
@@ -138,8 +141,8 @@ export function calcularHechos(nivel: Nivel, estado: EstadoJuego, nivelDePista: 
     if (solucion.final.some((j, i) => i !== indice && (j.x !== estado.jugadoras[i].x || j.y !== estado.jugadoras[i].y || j.orientacion !== estado.jugadoras[i].orientacion))) {
       hechos.push('Después habrá que acomodar también otro cristal.');
     }
-    respaldo = yaEsta ? 'Este es el lugar… inclínate hacia el otro lado y deja que la luz florezca.'
-      : `Detente ${clave}${inclinate}: allí tu reflejo despertará la flor.`;
+    respaldo = yaEsta ? 'Este es el lugar… inclínate hacia el otro lado.'
+      : `Detente ${clave}${inclinate}.`;
   }
   if (cambiar) respaldo = `Primero cambia de cristal. ${respaldo}`;
   return { resuelto: false, hechos, clave, respaldo };
@@ -166,7 +169,7 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
   if (analisis.resuelto) {
     pista = { texto: '¡Todas las flores despertaron! Sigue tu camino de luz.', nivelDePista: n, origen: 'codigo', uso: null };
   } else if (!analisis.clave) {
-    pista = { texto: 'Hasta los ríos a veces vuelven a su fuente… reinicia el claro y prueba otro camino.', nivelDePista: n, origen: 'codigo', uso: null };
+    pista = { texto: 'Por aquí no hay camino… reinicia el claro y prueba otro.', nivelDePista: n, origen: 'codigo', uso: null };
   } else {
     const mensaje = `NIVEL DE PISTA: ${n}\nNombre del nivel: ${nivel.nombre}\nHECHOS:\n- ${analisis.hechos.join('\n- ')}\nFRASE CLAVE (inclúyela tal cual): ${analisis.clave}`;
     const uso = { tokensEntrada: 0, tokensSalida: 0, costoUSD: 0 };
@@ -176,12 +179,13 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
         modelId: MODELO,
         system: [{ text: SISTEMA }],
         messages: [{ role: 'user', content: [{ text: mensaje }] }],
-        inferenceConfig: { maxTokens: 120, temperature: temperatura },
+        inferenceConfig: { maxTokens: 70, temperature: temperatura },
       }));
       uso.tokensEntrada += respuesta.usage?.inputTokens ?? 0;
       uso.tokensSalida += respuesta.usage?.outputTokens ?? 0;
       const candidato = (respuesta.output?.message?.content ?? []).map((c) => c.text ?? '').join('').trim();
-      if (normalizar(candidato).includes(normalizar(analisis.clave))) { texto = candidato; break; }
+      const corta = candidato.split(/\s+/).filter(Boolean).length <= MAX_PALABRAS;
+      if (corta && normalizar(candidato).includes(normalizar(analisis.clave))) { texto = candidato; break; }
     }
     uso.costoUSD = Number(((uso.tokensEntrada * PRECIO.entrada + uso.tokensSalida * PRECIO.salida) / 1e6).toFixed(6));
     pista = { texto: texto ?? analisis.respaldo!, nivelDePista: n, origen: texto ? 'ia' : 'respaldo', uso };

@@ -3,24 +3,26 @@
   "nombre": "El segundo reflejo",
   "ancho": 7,
   "alto": 6,
-  "fuente": { "x": 0, "y": 2, "dir": "S" },
+  "fuente": { "x": 5, "y": 2, "dir": "N" },
   "jugadoras": [
-    { "x": 0, "y": 4, "orientacion": "/" },
-    { "x": 1, "y": 5, "orientacion": "/" }
+    { "x": 0, "y": 1, "orientacion": "/" },
+    { "x": 3, "y": 5, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "roca", "x": 4, "y": 1 },
-    { "tipo": "roca", "x": 2, "y": 1 },
-    { "tipo": "arbusto", "x": 5, "y": 5 },
-    { "tipo": "arbusto", "x": 5, "y": 0 },
-    { "tipo": "agua", "x": 2, "y": 2 },
-    { "tipo": "agua", "x": 3, "y": 4 },
-    { "tipo": "agua", "x": 2, "y": 3 },
-    { "tipo": "hueco", "x": 3, "y": 5 }
+    { "tipo": "espejo", "x": 6, "y": 1, "orientacion": "\\" },
+    { "tipo": "espejo", "x": 5, "y": 1, "orientacion": "/" },
+    { "tipo": "roca", "x": 6, "y": 4 },
+    { "tipo": "roca", "x": 0, "y": 0 },
+    { "tipo": "arbusto", "x": 1, "y": 1 },
+    { "tipo": "arbusto", "x": 3, "y": 1 },
+    { "tipo": "agua", "x": 5, "y": 4 },
+    { "tipo": "agua", "x": 3, "y": 2 },
+    { "tipo": "agua", "x": 2, "y": 4 },
+    { "tipo": "hueco", "x": 4, "y": 4 }
   ],
   "flores": [
-    { "x": 6, "y": 0 },
-    { "x": 5, "y": 3 }
+    { "x": 3, "y": 3 },
+    { "x": 0, "y": 5 }
   ],
-  "movimientosOptimos": 15
+  "movimientosOptimos": 17
 }

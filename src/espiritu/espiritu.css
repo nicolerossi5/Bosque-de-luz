@@ -111,9 +111,13 @@
     #espiritu-bosque .botones { display: flex; gap: 8px; }
     #espiritu-bosque .botones button { font: 600 14px system-ui, sans-serif; border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 0; }
     #espiritu-bosque .otra { display: inline-flex; align-items: center; gap: 6px;
-      background: linear-gradient(135deg, #9e3a6b, #d96b94); color: #fff6ec; box-shadow: 0 0 12px rgba(217,107,148,.55); }
+      /* Rosa suave: sigue siendo el botón principal de la burbuja, pero sin gritar */
+      background: linear-gradient(135deg, #d47fa3, #eea6c0); color: #fffaf4; text-shadow: 0 1px 1px rgba(120, 40, 80, .35);
+      box-shadow: 0 0 8px rgba(238, 150, 185, .4); }
     #espiritu-bosque .otra svg { width: 16px; height: 16px; filter: drop-shadow(0 0 3px rgba(255,224,138,.9)); }
-    #espiritu-bosque .gracias { background: transparent; color: #8a5a6a; border: 1.5px solid #dcb7c2 !important; }
+    /* "Gracias": lila clarito, se ve sobre el pergamino sin competir con "Otra pista" */
+    #espiritu-bosque .gracias { background: linear-gradient(180deg, #f5eefc, #e7dbf4); color: #5f467a;
+      border: 1.5px solid #cdb7e4 !important; box-shadow: 0 1px 4px rgba(120, 90, 160, .18); }
     #espiritu-bosque .botones button:hover { filter: brightness(1.08); transform: translateY(-1px); }
 
 /* --- Integración con el juego --- */
@@ -124,8 +128,14 @@
 /* El botón va arriba a la derecha, separado de la esquina, sin tapar el encabezado del nivel */
 #espiritu-bosque .llamar { top: clamp(22px, 4vh, 40px); bottom: auto; right: clamp(28px, 4vw, 64px); padding: 0; }
 #espiritu-bosque:not(.jugando) .llamar { display: none; }
-/* Si la pantalla no deja espacio a la derecha del encabezado, el botón baja para no tapar "Reiniciar" */
-@media (max-width: 1320px) {
+/* Cada palabra de la pista aparece con un fundido corto */
+#espiritu-bosque .texto .palabra { opacity: 0; filter: blur(2px); transition: opacity .32s ease, filter .32s ease; }
+#espiritu-bosque .texto .palabra.vista { opacity: 1; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  #espiritu-bosque .texto .palabra { opacity: 1; filter: none; transition: none; }
+}
+/* Si la pantalla no deja espacio a la derecha del encabezado, el botón baja para no tapar "Reiniciar" ni el "?" */
+@media (max-width: 1420px) {
   #espiritu-bosque .llamar { top: 104px; right: 22px; }
 }
 #espiritu-bosque .burbuja button[hidden] { display: none; }

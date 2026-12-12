@@ -3,21 +3,21 @@
   "nombre": "El claro cerrado",
   "ancho": 6,
   "alto": 5,
-  "fuente": { "x": 2, "y": 0, "dir": "S" },
+  "fuente": { "x": 5, "y": 0, "dir": "S" },
   "jugadoras": [
-    { "x": 2, "y": 4, "orientacion": "\\" },
-    { "x": 5, "y": 3, "orientacion": "\\" }
+    { "x": 1, "y": 1, "orientacion": "\\" },
+    { "x": 3, "y": 4, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "agua", "x": 5, "y": 1 },
-    { "tipo": "agua", "x": 3, "y": 2 },
-    { "tipo": "agua", "x": 0, "y": 3 },
-    { "tipo": "hueco", "x": 4, "y": 3 },
-    { "tipo": "hueco", "x": 3, "y": 4 },
-    { "tipo": "roca", "x": 0, "y": 0 }
+    { "tipo": "agua", "x": 5, "y": 2 },
+    { "tipo": "agua", "x": 2, "y": 3 },
+    { "tipo": "agua", "x": 5, "y": 3 },
+    { "tipo": "hueco", "x": 2, "y": 2 },
+    { "tipo": "hueco", "x": 1, "y": 4 },
+    { "tipo": "roca", "x": 2, "y": 1 }
   ],
   "flores": [
-    { "x": 3, "y": 0 }
+    { "x": 4, "y": 1 }
   ],
-  "movimientosOptimos": 8
+  "movimientosOptimos": 10
 }

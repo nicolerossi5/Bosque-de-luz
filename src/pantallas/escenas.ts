@@ -114,7 +114,27 @@ export function lienzoDeEscena(escena: Escena): HTMLElement {
   const nota = document.createElement('figcaption');
   nota.className = 'escena-nota';
   nota.setAttribute('aria-live', 'polite');
+  const texto = document.createElement('span');
+  nota.append(texto);
   figura.append(canvas, nota);
+  // Cambio de frase con fundido: la anterior se desvanece y la nueva aparece suave.
+  let fraseDeseada = '';
+  let cambio = 0;
+  const mostrarFrase = (frase: string) => {
+    if (frase === fraseDeseada) return;
+    const primera = fraseDeseada === '';
+    fraseDeseada = frase;
+    window.clearTimeout(cambio);
+    if (primera) {
+      texto.textContent = frase;
+      return;
+    }
+    texto.classList.add('cambiando');
+    cambio = window.setTimeout(() => {
+      texto.textContent = fraseDeseada;
+      texto.classList.remove('cambiando');
+    }, 320);
+  };
   const encendidas = new Map<string, number>();
   const inicio = performance.now();
 
@@ -125,7 +145,7 @@ export function lienzoDeEscena(escena: Escena): HTMLElement {
     const tiempo = ahora - inicio;
     const indice = Math.floor(tiempo / DURACION_CUADRO) % escena.cuadros.length;
     const cuadro = escena.cuadros[indice];
-    if (nota.textContent !== cuadro.nota) nota.textContent = cuadro.nota;
+    mostrarFrase(cuadro.nota);
     const previo = escena.cuadros[(indice - 1 + escena.cuadros.length) % escena.cuadros.length];
     const avance = Math.min(1, (tiempo % DURACION_CUADRO) / TRANSICION);
     const nivel: Nivel = { ...escena.nivel, jugadoras: cuadro.cristales };
