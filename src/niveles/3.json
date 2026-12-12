@@ -1,0 +1,19 @@
+{
+  "id": "3",
+  "nombre": "Dos flores",
+  "ancho": 6,
+  "alto": 6,
+  "fuente": { "x": 0, "y": 4, "dir": "E" },
+  "piezas": [
+    { "tipo": "espejo", "x": 2, "y": 4, "orientacion": "\\" },
+    { "tipo": "espejo", "x": 2, "y": 1, "orientacion": "\\" },
+    { "tipo": "espejo", "x": 5, "y": 1, "orientacion": "\\", "fija": true },
+    { "tipo": "roca", "x": 3, "y": 4 },
+    { "tipo": "roca", "x": 4, "y": 4 }
+  ],
+  "flores": [
+    { "x": 2, "y": 2 },
+    { "x": 5, "y": 3 }
+  ],
+  "movimientosOptimos": 2
+}
