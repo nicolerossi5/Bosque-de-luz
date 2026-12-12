@@ -89,14 +89,16 @@ export function dibujarFlor(
   despierta: boolean,
   apertura: number,
   ahora: number,
+  color?: 'azul' | 'rosa' | 'dorado',
 ): void {
   const abierta = despierta ? apertura : 0;
+  const tono = color === 'azul' ? 205 : color === 'dorado' ? 42 : 332;
   ctx.save();
   ctx.translate(punto.x, punto.y);
   if (abierta > 0.02) {
     const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, celda * 0.42);
-    glow.addColorStop(0, `rgba(255, 186, 110, ${0.18 + abierta * 0.6})`);
-    glow.addColorStop(1, 'rgba(255, 186, 110, 0)');
+    glow.addColorStop(0, `hsla(${tono} 80% 62% / ${0.18 + abierta * 0.6})`);
+    glow.addColorStop(1, `hsla(${tono} 80% 62% / 0)`);
     ctx.fillStyle = glow;
     ctx.beginPath();
     ctx.arc(0, 0, celda * 0.42, 0, Math.PI * 2);
@@ -106,7 +108,7 @@ export function dibujarFlor(
   ctx.rotate(abierta * Math.sin(ahora / 480) * 0.1);
   for (let petalo = 0; petalo < 5; petalo += 1) {
     ctx.rotate((Math.PI * 2) / 5);
-    ctx.fillStyle = abierta > 0.08 ? `hsl(${330 + petalo * 8} 76% ${58 + abierta * 10}%)` : '#8d8a92';
+    ctx.fillStyle = abierta > 0.08 ? `hsl(${tono + petalo * 6} 76% ${58 + abierta * 10}%)` : color ? `hsl(${tono} 22% 46%)` : '#8d8a92';
     ctx.beginPath();
     ctx.ellipse(0, -celda * (0.08 + abierta * 0.08), celda * 0.055, celda * (0.08 + abierta * 0.07), 0, 0, Math.PI * 2);
     ctx.fill();

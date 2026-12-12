@@ -20,7 +20,12 @@ function posiciones(total: number): { x: number; y: number }[] {
   });
 }
 
-export function mostrarMapa(lista: Nivel[], progreso: Progreso, alElegir: (nivel: Nivel) => void): void {
+export function mostrarMapa(
+  lista: Nivel[],
+  progreso: Progreso,
+  alElegir: (nivel: Nivel) => void,
+  alEmpezarDeCero: () => void,
+): void {
   presentar((caja) => {
     const senda = document.createElement('div');
     senda.className = 'senda';
@@ -61,6 +66,24 @@ export function mostrarMapa(lista: Nivel[], progreso: Progreso, alElegir: (nivel
       senda.append(claro);
     });
 
-    caja.append(titulo('Mapa del bosque'), parrafo('El siguiente claro late. Los demás esperan su luz.'), senda);
+    const aviso = parrafo('');
+    aviso.hidden = true;
+    const reinicio = document.createElement('button');
+    reinicio.type = 'button';
+    reinicio.className = 'boton-fantasma';
+    reinicio.textContent = 'Empezar de cero';
+    let confirmando = false;
+    reinicio.addEventListener('click', () => {
+      if (confirmando) {
+        alEmpezarDeCero();
+        return;
+      }
+      confirmando = true;
+      aviso.hidden = false;
+      aviso.textContent = 'Se apagará el bosque y se perderán las estrellas.';
+      reinicio.textContent = 'Sí, empezar de cero';
+    });
+
+    caja.append(titulo('Mapa del bosque'), parrafo('El siguiente claro late. Los demás esperan su luz.'), aviso, reinicio, senda);
   }, 'mapa');
 }

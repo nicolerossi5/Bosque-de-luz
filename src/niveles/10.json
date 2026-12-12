@@ -1,0 +1,19 @@
+{
+  "id": "10",
+  "nombre": "Donde el bosque recuerda",
+  "ancho": 6,
+  "alto": 6,
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadoras": [
+    { "x": 4, "y": 0, "orientacion": "\\" },
+    { "x": 5, "y": 0, "orientacion": "\\" }
+  ],
+  "piezas": [
+    { "tipo": "hueco", "x": 0, "y": 0 },
+    { "tipo": "hueco", "x": 2, "y": 0 },
+    { "tipo": "hueco", "x": 0, "y": 5 },
+    { "tipo": "prisma", "x": 4, "y": 3 }
+  ],
+  "flores": [{ "x": 1, "y": 3 }, { "x": 5, "y": 5 }],
+  "movimientosOptimos": 5
+}

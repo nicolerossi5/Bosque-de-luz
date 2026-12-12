@@ -9,7 +9,7 @@ const servidor = await createServer({
 try {
   const modulo = await servidor.ssrLoadModule('/src/juego/verificar.ts');
   modulo.verificarNiveles();
-  console.log('Niveles verificados: los ocho claros tienen solución.');
+  console.log('Niveles verificados: los diez claros tienen solución.');
 } finally {
   await servidor.close();
 }

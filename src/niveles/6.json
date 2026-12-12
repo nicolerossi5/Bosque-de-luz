@@ -1,19 +1,18 @@
 {
   "id": "6",
-  "nombre": "La senda larga",
-  "ancho": 6,
+  "nombre": "El velo rosa",
+  "ancho": 5,
   "alto": 5,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
   "jugadoras": [
-    { "x": 5, "y": 3, "orientacion": "\\" },
-    { "x": 5, "y": 0, "orientacion": "/" }
+    { "x": 2, "y": 0, "orientacion": "\\" },
+    { "x": 4, "y": 0, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 2, "y": 0 },
-    { "tipo": "hueco", "x": 2, "y": 1 },
-    { "tipo": "hueco", "x": 3, "y": 0 },
-    { "tipo": "hueco", "x": 4, "y": 1 }
+    { "tipo": "hueco", "x": 0, "y": 0 },
+    { "tipo": "hueco", "x": 1, "y": 0 },
+    { "tipo": "filtro", "x": 2, "y": 3, "color": "rosa" }
   ],
-  "flores": [{ "x": 0, "y": 4 }],
-  "movimientosOptimos": 5
+  "flores": [{ "x": 2, "y": 4, "color": "rosa" }],
+  "movimientosOptimos": 2
 }

@@ -2,16 +2,22 @@ export type Direccion = 'N' | 'E' | 'S' | 'O';
 
 export type Orientacion = '/' | '\\';
 
+export type ColorLuz = 'azul' | 'rosa' | 'dorado';
+
 export type Pieza =
   | { tipo: 'espejo'; x: number; y: number; orientacion: Orientacion }
   | { tipo: 'roca'; x: number; y: number }
   | { tipo: 'arbusto'; x: number; y: number }
   | { tipo: 'agua'; x: number; y: number }
-  | { tipo: 'hueco'; x: number; y: number };
+  | { tipo: 'hueco'; x: number; y: number }
+  | { tipo: 'prisma'; x: number; y: number; fija?: boolean }
+  | { tipo: 'filtro'; x: number; y: number; color: ColorLuz };
 
 export interface Flor {
   x: number;
   y: number;
+  /** Si tiene color, solo despierta con un rayo de ese color. */
+  color?: ColorLuz;
 }
 
 export interface Jugadora {

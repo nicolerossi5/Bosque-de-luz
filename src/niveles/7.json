@@ -1,19 +1,19 @@
 {
   "id": "7",
-  "nombre": "El muro",
+  "nombre": "El segundo reflejo",
   "ancho": 6,
   "alto": 5,
   "fuente": { "x": 0, "y": 1, "dir": "E" },
   "jugadoras": [
-    { "x": 4, "y": 4, "orientacion": "\\" },
-    { "x": 5, "y": 0, "orientacion": "/" }
+    { "x": 3, "y": 0, "orientacion": "\\" },
+    { "x": 4, "y": 4, "orientacion": "\\" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 4, "y": 2 },
-    { "tipo": "hueco", "x": 2, "y": 0 },
-    { "tipo": "hueco", "x": 3, "y": 0 },
-    { "tipo": "hueco", "x": 0, "y": 4 }
+    { "tipo": "hueco", "x": 1, "y": 4 },
+    { "tipo": "hueco", "x": 2, "y": 4 },
+    { "tipo": "hueco", "x": 0, "y": 4 },
+    { "tipo": "prisma", "x": 3, "y": 2 }
   ],
-  "flores": [{ "x": 0, "y": 3 }],
-  "movimientosOptimos": 5
+  "flores": [{ "x": 0, "y": 2 }, { "x": 5, "y": 4 }],
+  "movimientosOptimos": 4
 }

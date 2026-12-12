@@ -119,11 +119,11 @@ function verificarBucle(): void {
 }
 
 export function verificarNiveles(): void {
-  assert(niveles.length === 8, 'Se esperaban 8 niveles');
+  assert(niveles.length === 10, 'Se esperaban 10 niveles');
   niveles.forEach((nivel, indice) => {
     assert(nivel.id === String(indice + 1), `El nivel ${indice + 1} no tiene el id esperado`);
     assert(nivel.jugadoras.length >= 2, `El nivel ${nivel.id} necesita al menos dos cristales`);
-    assert(nivel.flores.length === 1, `El nivel ${nivel.id} debe tener una sola flor`);
+    assert(nivel.flores.length >= 1, `El nivel ${nivel.id} no tiene flores`);
     assert(nivel.piezas.some((pieza) => pieza.tipo === 'hueco'), `El nivel ${nivel.id} no tiene cuadros cerrados`);
     assert(!juntoALaFuente(nivel), `El nivel ${nivel.id} tiene un obstáculo junto a la fuente`);
     assert(rayoLimpio(nivel), `El rayo inicial del nivel ${nivel.id} atraviesa un obstáculo`);
@@ -139,11 +139,15 @@ export function verificarNiveles(): void {
   const segundo = nivelEn(1);
   assert(resolver(primero, primero.piezas, false, true) !== null, 'El nivel 1 se resuelve con el primer cristal, sin inclinarse');
   assert(resolver(segundo, segundo.piezas, false, false) === null, 'El nivel 2 exige inclinarse');
-  for (const nivel of niveles.slice(4)) {
-    const primera = nivel.jugadoras[0];
-    assert(Boolean(primera), `El nivel ${nivel.id} no tiene cristal`);
-    const sola: Nivel = { ...nivel, jugadoras: primera ? [primera] : [] };
-    assert(resolver(sola, sola.piezas, true, true) === null, `El nivel ${nivel.id} se resuelve sin el segundo cristal`);
+  assert(niveles.some((nivel) => nivel.flores.length > 1), 'Falta un claro con más de una flor');
+  assert(niveles.some((nivel) => nivel.piezas.some((pieza) => pieza.tipo === 'prisma')), 'Falta un prisma');
+  assert(niveles.some((nivel) => nivel.piezas.some((pieza) => pieza.tipo === 'filtro')), 'Falta un filtro');
+  for (const id of ['7', '8', '10']) {
+    const nivel = niveles.find((candidato) => candidato.id === id);
+    assert(Boolean(nivel), `Falta el nivel ${id}`);
+    const primera = nivel?.jugadoras[0];
+    const sola: Nivel | undefined = nivel && primera ? { ...nivel, jugadoras: [primera] } : undefined;
+    assert(Boolean(sola) && resolver(sola as Nivel, (sola as Nivel).piezas, true, true) === null, `El nivel ${id} se resuelve sin el segundo cristal`);
   }
   const hueco = nivelEn(2).piezas.find((pieza) => pieza.tipo === 'hueco');
   assert(Boolean(hueco), 'El nivel 3 presenta cuadros cerrados');
@@ -154,4 +158,44 @@ export function verificarNiveles(): void {
   }
   verificarMemoria();
   verificarBucle();
+  verificarPrisma();
+  verificarFiltro();
+}
+
+function verificarPrisma(): void {
+  const nivel: Nivel = {
+    id: 'prisma',
+    nombre: 'prisma',
+    ancho: 5,
+    alto: 3,
+    fuente: { x: 2, y: 0, dir: 'S' },
+    jugadoras: [
+      { x: 0, y: 0, orientacion: '/' },
+      { x: 4, y: 0, orientacion: '/' },
+    ],
+    piezas: [{ tipo: 'prisma', x: 2, y: 1 }],
+    flores: [{ x: 0, y: 1 }, { x: 4, y: 1 }],
+  };
+  const resultado = trazarRayo(nivel, nivel.piezas, nivel.jugadoras);
+  assert(resultado.floresIluminadas.length === 2, 'el prisma parte el rayo hacia las dos flores');
+  assert(!resultado.camino.some((punto) => punto.x === 2 && punto.y === 2), 'el prisma no deja seguir de frente');
+}
+
+function verificarFiltro(): void {
+  const nivel: Nivel = {
+    id: 'filtro',
+    nombre: 'filtro',
+    ancho: 4,
+    alto: 2,
+    fuente: { x: 0, y: 0, dir: 'E' },
+    jugadoras: [{ x: 0, y: 1, orientacion: '/' }],
+    piezas: [],
+    flores: [{ x: 2, y: 0, color: 'rosa' }],
+  };
+  const sin = trazarRayo(nivel, nivel.piezas, nivel.jugadoras);
+  assert(sin.floresIluminadas.length === 0, 'la flor rosa no despierta con luz dorada');
+  nivel.piezas = [{ tipo: 'filtro', x: 1, y: 0, color: 'rosa' }];
+  nivel.flores = [{ x: 2, y: 0, color: 'rosa' }, { x: 3, y: 0, color: 'dorado' }];
+  const con = trazarRayo(nivel, nivel.piezas, nivel.jugadoras);
+  assert(con.floresIluminadas.length === 1 && con.floresIluminadas[0]?.color === 'rosa', 'el filtro rosa despierta solo la flor rosa');
 }

@@ -103,6 +103,8 @@ const ESTILOS = `
 
   /* El bosque vivo se revela desde el árbol hacia afuera, con borde suave */
   .bosque-pintado .bq-vivo {
+    opacity: clamp(0, calc(var(--luz) * 40), 1);
+    transition: opacity 1.2s ease;
     -webkit-mask-image: radial-gradient(ellipse var(--bq-radio) calc(var(--bq-radio) * 1.05) at 50% 58%, #000 55%, transparent 100%);
             mask-image: radial-gradient(ellipse var(--bq-radio) calc(var(--bq-radio) * 1.05) at 50% 58%, #000 55%, transparent 100%);
   }
@@ -172,8 +174,8 @@ function reiniciarAnimacion(el: Element | null, clase: string): void {
 function aplicarLuz(p: number, celebrar: boolean): void {
   if (!raiz) return;
   raiz.style.setProperty('--luz', p.toFixed(3));
-  // Siempre un poco de luz en el corazón del árbol; al 100% cubre todo.
-  raiz.style.setProperty('--bq-radio', `${(p === 0 ? 0 : 12 + p * 150).toFixed(1)}%`);
+  // Sin progreso el árbol queda apagado. La luz nace ahí y crece hasta cubrir el bosque.
+  raiz.style.setProperty('--bq-radio', `${(p * 162).toFixed(1)}%`);
 
   const luces = Math.round(p * LUCES_ARBOL.length);
   raiz.querySelectorAll<SVGElement>('.bq-luz-arbol').forEach((el) => {

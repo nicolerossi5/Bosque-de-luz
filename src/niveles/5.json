@@ -1,20 +1,18 @@
 {
   "id": "5",
-  "nombre": "El relevo",
-  "ancho": 6,
-  "alto": 6,
-  "fuente": { "x": 0, "y": 1, "dir": "E" },
+  "nombre": "El claro de los dos caminos",
+  "ancho": 5,
+  "alto": 5,
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
   "jugadoras": [
-    { "x": 4, "y": 3, "orientacion": "\\" },
-    { "x": 5, "y": 5, "orientacion": "/" }
+    { "x": 3, "y": 0, "orientacion": "\\" },
+    { "x": 0, "y": 4, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 2, "y": 0 },
-    { "tipo": "hueco", "x": 3, "y": 0 },
-    { "tipo": "hueco", "x": 5, "y": 2 },
-    { "tipo": "hueco", "x": 0, "y": 5 },
-    { "tipo": "hueco", "x": 1, "y": 5 }
+    { "tipo": "hueco", "x": 0, "y": 0 },
+    { "tipo": "hueco", "x": 1, "y": 0 },
+    { "tipo": "prisma", "x": 3, "y": 3 }
   ],
-  "flores": [{ "x": 0, "y": 4 }],
-  "movimientosOptimos": 4
+  "flores": [{ "x": 1, "y": 3 }, { "x": 4, "y": 3 }],
+  "movimientosOptimos": 2
 }

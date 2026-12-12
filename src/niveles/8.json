@@ -1,21 +1,18 @@
 {
   "id": "8",
-  "nombre": "La última senda",
-  "ancho": 7,
-  "alto": 6,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "nombre": "El desvío azul",
+  "ancho": 6,
+  "alto": 5,
+  "fuente": { "x": 0, "y": 1, "dir": "E" },
   "jugadoras": [
-    { "x": 6, "y": 1, "orientacion": "\\" },
-    { "x": 6, "y": 5, "orientacion": "/" }
+    { "x": 4, "y": 0, "orientacion": "\\" },
+    { "x": 1, "y": 4, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 2, "y": 1 },
     { "tipo": "hueco", "x": 2, "y": 3 },
-    { "tipo": "hueco", "x": 4, "y": 0 },
-    { "tipo": "hueco", "x": 4, "y": 1 },
-    { "tipo": "agua", "x": 5, "y": 4 },
-    { "tipo": "agua", "x": 6, "y": 4 }
+    { "tipo": "hueco", "x": 2, "y": 0 },
+    { "tipo": "filtro", "x": 4, "y": 2, "color": "azul" }
   ],
-  "flores": [{ "x": 0, "y": 5 }],
-  "movimientosOptimos": 5
+  "flores": [{ "x": 0, "y": 4, "color": "azul" }],
+  "movimientosOptimos": 4
 }

@@ -50,15 +50,25 @@ function jugar(nivel: Nivel): void {
   });
 }
 
+function empezarDeCero(): void {
+  progreso.completados.splice(0);
+  for (const clave of Object.keys(progreso.estrellas)) delete progreso.estrellas[clave];
+  guardarProgreso(progreso);
+  setLuzDelBosque(0);
+  irAlMapa();
+}
+
 function irAlMapa(): void {
   vista += 1;
   soltarTablero();
-  mostrarMapa(niveles, progreso, jugar);
+  actualizarLuz();
+  mostrarMapa(niveles, progreso, jugar, empezarDeCero);
 }
 
 function irAlInicio(): void {
   vista += 1;
   soltarTablero();
+  setLuzDelBosque(0);
   mostrarInicio(irAlMapa);
 }
 
@@ -103,7 +113,7 @@ function arrancar(): void {
       });
     }, demora);
   });
-  actualizarLuz();
+  setLuzDelBosque(0);
   iniciarEspiritu();
   irAlInicio();
 }
