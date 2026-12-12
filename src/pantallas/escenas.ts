@@ -16,7 +16,7 @@ export interface Escena {
   cuadros: Cuadro[];
 }
 
-const DURACION_CUADRO = 2400;
+const DURACION_CUADRO = 4500;
 const TRANSICION = 320;
 
 function base(ancho: number, alto: number, fuente: Nivel['fuente']): Omit<Nivel, 'jugadoras' | 'piezas' | 'flores'> {
@@ -105,19 +105,21 @@ function mezclar(desde: number, hasta: number, t: number): number {
 }
 
 /** Crea la escena animada con su explicación; se repite en bucle mientras siga en pantalla. */
-export function lienzoDeEscena(escena: Escena): HTMLElement {
-  const figura = document.createElement('figure');
-  figura.className = 'escena-caja';
+export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: HTMLElement } {
   const canvas = document.createElement('canvas');
   canvas.className = 'escena';
   canvas.style.aspectRatio = `${escena.nivel.ancho + 0.6} / ${escena.nivel.alto + 0.6}`;
-  const nota = document.createElement('figcaption');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'Demostración del tablero');
+  canvas.setAttribute('aria-describedby', 'guia-nota');
+  const nota = document.createElement('div');
+  nota.id = 'guia-nota';
   nota.className = 'escena-nota';
   nota.setAttribute('aria-live', 'polite');
   const texto = document.createElement('span');
   nota.append(texto);
-  figura.append(canvas, nota);
   // Cambio de frase con fundido: la anterior se desvanece y la nueva aparece suave.
+  const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
   let fraseDeseada = '';
   let cambio = 0;
   const mostrarFrase = (frase: string) => {
@@ -125,8 +127,9 @@ export function lienzoDeEscena(escena: Escena): HTMLElement {
     const primera = fraseDeseada === '';
     fraseDeseada = frase;
     window.clearTimeout(cambio);
-    if (primera) {
+    if (primera || reducirMovimiento.matches) {
       texto.textContent = frase;
+      texto.classList.remove('cambiando');
       return;
     }
     texto.classList.add('cambiando');
@@ -146,8 +149,10 @@ export function lienzoDeEscena(escena: Escena): HTMLElement {
     const indice = Math.floor(tiempo / DURACION_CUADRO) % escena.cuadros.length;
     const cuadro = escena.cuadros[indice];
     mostrarFrase(cuadro.nota);
-    const previo = escena.cuadros[(indice - 1 + escena.cuadros.length) % escena.cuadros.length];
-    const avance = Math.min(1, (tiempo % DURACION_CUADRO) / TRANSICION);
+    const previo = tiempo < DURACION_CUADRO
+      ? cuadro
+      : escena.cuadros[(indice - 1 + escena.cuadros.length) % escena.cuadros.length];
+    const avance = reducirMovimiento.matches ? 1 : Math.min(1, (tiempo % DURACION_CUADRO) / TRANSICION);
     const nivel: Nivel = { ...escena.nivel, jugadoras: cuadro.cristales };
     const resultado = trazarRayo(nivel, nivel.piezas, cuadro.cristales);
     const despiertas = new Set(resultado.floresIluminadas.map((flor) => `${flor.x},${flor.y}`));
@@ -178,5 +183,5 @@ export function lienzoDeEscena(escena: Escena): HTMLElement {
     });
   };
   requestAnimationFrame(pintar);
-  return figura;
+  return { contenido: canvas, nota };
 }

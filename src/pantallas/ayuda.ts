@@ -8,9 +8,13 @@ interface Pagina {
   titulo: string;
   texto: string[];
   teclas?: string[];
-  visual: () => HTMLElement;
+  visual: () => Visual;
 }
 
+interface Visual {
+  contenido: HTMLElement;
+  nota?: HTMLElement;
+}
 const OBSTACULOS: { nombre: string; archivo: string; efecto: string }[] = [
   { nombre: 'Roca', archivo: 'roca', efecto: 'Tapa la luz' },
   { nombre: 'Arbusto', archivo: 'arbusto', efecto: 'Tapa la luz' },
@@ -18,10 +22,11 @@ const OBSTACULOS: { nombre: string; archivo: string; efecto: string }[] = [
   { nombre: 'Hueco', archivo: 'hueco', efecto: 'La luz pasa' },
 ];
 
-function galeriaObstaculos(): HTMLElement {
+function galeriaObstaculos(): Visual {
   const caja = document.createElement('div');
   caja.className = 'guia-obstaculos';
-  caja.append(lienzoDeEscena(ESCENAS.obstaculos));
+  const { contenido, nota } = lienzoDeEscena(ESCENAS.obstaculos);
+  caja.append(contenido);
   const fila = document.createElement('div');
   fila.className = 'guia-fichas';
   for (const obstaculo of OBSTACULOS) {
@@ -37,7 +42,7 @@ function galeriaObstaculos(): HTMLElement {
     fila.append(ficha);
   }
   caja.append(fila);
-  return caja;
+  return { contenido: caja, nota };
 }
 
 const PAGINAS: Pagina[] = [
@@ -112,7 +117,7 @@ const PAGINAS: Pagina[] = [
       imagen.className = 'guia-espiritu';
       imagen.src = `${import.meta.env.BASE_URL}arte/espiritu.webp`;
       imagen.alt = 'El Espíritu del Bosque';
-      return imagen;
+      return { contenido: imagen };
     },
   },
 ];
@@ -122,7 +127,8 @@ function armarPagina(pagina: Pagina): HTMLElement {
   cuerpo.className = 'guia-cuerpo';
   const visual = document.createElement('div');
   visual.className = 'guia-visual';
-  visual.append(pagina.visual());
+  const { contenido, nota } = pagina.visual();
+  visual.append(contenido);
   const texto = document.createElement('div');
   texto.className = 'guia-texto';
   const nombre = document.createElement('h2');
@@ -143,6 +149,7 @@ function armarPagina(pagina: Pagina): HTMLElement {
     }
     texto.append(teclas);
   }
+  if (nota) texto.append(nota);
   cuerpo.append(visual, texto);
   return cuerpo;
 }
@@ -155,8 +162,8 @@ export function mostrarAyuda(alJugar: () => void, alVolver: () => void, textoVol
     hoja.className = 'guia-hoja';
     const puntos = document.createElement('div');
     puntos.className = 'guia-puntos';
-    const anterior = boton('Anterior', () => ir(actual - 1), 'boton-fantasma boton-chico');
-    const siguiente = boton('Siguiente', () => (actual === PAGINAS.length - 1 ? alJugar() : ir(actual + 1)), 'boton-principal boton-chico');
+    const anterior = boton('Anterior', () => ir(actual - 1), 'guia-boton guia-anterior');
+    const siguiente = boton('Siguiente', () => (actual === PAGINAS.length - 1 ? alJugar() : ir(actual + 1)), 'guia-boton guia-siguiente');
     const marcas = PAGINAS.map((pagina, indice) => {
       const marca = boton('', () => ir(indice), 'guia-punto');
       marca.setAttribute('aria-label', `Página ${indice + 1}: ${pagina.titulo}`);
@@ -176,7 +183,7 @@ export function mostrarAyuda(alJugar: () => void, alVolver: () => void, textoVol
     navegacion.className = 'guia-nav';
     navegacion.append(anterior, puntos, siguiente);
     ir(0);
-    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton(textoVolver, alVolver, 'guia-volver'));
+    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton(textoVolver, alVolver, 'guia-boton guia-volver'));
     esquinas(caja);
   }, 'ayuda');
 }
