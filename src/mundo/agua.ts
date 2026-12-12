@@ -34,7 +34,11 @@ void main() {
 }`;
 
 const FRAGMENTOS = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform sampler2D uImg;
 uniform sampler2D uMascara;
 uniform float uT;
@@ -43,6 +47,32 @@ uniform vec2 uCajaTam;
 uniform vec2 uImgTam;
 uniform vec2 uLuna;
 varying vec2 vUv;
+
+// Ruido suave (value noise): valores que cambian sin cortes ni líneas, como nubes o agua.
+float azar(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float ruido(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(azar(i), azar(i + vec2(1.0, 0.0)), u.x),
+             mix(azar(i + vec2(0.0, 1.0)), azar(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+
+// Un anillo de agua que nace en "centro", crece despacio y se desvanece en VIDA segundos;
+// vuelve cada PERIODO. Con los tres desfases, solo hay un anillo a la vez (uno cada ~5 s).
+// Devuelve (empuje x, empuje y, brillo).
+const float PERIODO = 15.0;
+const float VIDA = 4.0;
+vec3 anillo(vec2 p, vec2 centro, float desfase) {
+  float edad = mod(uT + desfase, PERIODO);
+  if (edad > VIDA) return vec3(0.0);
+  float radio = edad * 12.0;
+  vec2 d = (p - centro) * vec2(1.0, 3.0);   // aplastado: el lago se ve en perspectiva
+  float dist = length(d);
+  float banda = exp(-pow((dist - radio) / 4.0, 2.0)) * (1.0 - edad / VIDA) * smoothstep(0.0, 0.5, edad);
+  vec2 dir = dist > 0.001 ? d / dist : vec2(0.0);
+  return vec3(dir * banda * 1.6, banda * 0.6);
+}
 
 void main() {
   vec4 m = texture2D(uMascara, vUv);
@@ -64,23 +94,36 @@ void main() {
     return;
   }
 
-  // --- Lago: ondulación lenta y suave del reflejo ---
+  // --- Lago: corriente lenta, anillos de gotas y destellos ---
   // Perspectiva: las olas lejanas (arriba) son más finas que las cercanas.
   float cerca = clamp((p.y - 790.0) / 130.0, 0.0, 1.0);
   float escala = mix(0.6, 1.25, cerca);
-  float ola1 = sin(p.y * 0.20 / escala + uT * 0.55 + sin(p.x * 0.012 + uT * 0.22) * 1.8);
-  float ola2 = sin(p.y * 0.47 / escala - uT * 0.8 + p.x * 0.021);
-  // lago² : las olas se apagan suave hacia la orilla, que queda quieta.
+  // Vaivén orgánico: dos capas de ruido suave que viajan despacio con la corriente.
+  // Las manchas son más anchas que altas (agua vista en perspectiva), sin líneas ni rayas.
+  vec2 q = vec2(p.x * 0.016, p.y * 0.05 / escala);
+  float n1 = ruido(q + vec2(uT * 0.22, uT * 0.07));
+  float n2 = ruido(q * 1.7 + vec2(-uT * 0.16, uT * 0.1) + 7.3);
+  float n3 = ruido(q * 0.6 + vec2(uT * 0.1, 0.0) + 2.1);
+  // lago² : el movimiento se apaga suave hacia la orilla, que queda quieta.
   float suave = lago * lago;
-  vec2 desp = vec2((ola1 * 1.1 + ola2 * 0.35) * escala, ola2 * 0.3 * escala) * suave;
-  vec3 col = texture2D(uImg, (p + desp) / uImgTam).rgb;
+  vec2 desp = vec2((n1 - 0.5) * 5.0 + (n3 - 0.5) * 3.0, (n2 - 0.5) * 2.2) * escala * suave;
 
-  // Destellos muy suaves que aparecen y se apagan lento (más cerca del reflejo de la luna).
-  float g = sin(p.x * 0.07 / escala + uT * 0.35 + sin(p.y * 0.4 / escala + uT * 0.3) * 2.4)
-          * sin(p.y * 0.42 / escala - uT * 0.6 + p.x * 0.01);
-  g = smoothstep(0.9, 1.0, g);
+  // Anillos que se abren de vez en cuando, como una gota o un pececito (aplastados por la perspectiva).
+  vec3 a1 = anillo(p, vec2(1060.0, 876.0), 0.0);
+  vec3 a2 = anillo(p, vec2(1262.0, 896.0), 5.0);
+  vec3 a3 = anillo(p, vec2(1452.0, 868.0), 10.0);
+  vec3 anillos = a1 + a2 + a3;
+  desp += anillos.xy * suave;
+
+  vec3 col = texture2D(uImg, (p + desp) / uImgTam).rgb;
+  col += vec3(0.92, 0.88, 1.0) * anillos.z * 0.22 * suave;
+
+  // Destellos: manchitas de luz suaves y redondeadas que aparecen, se deslizan y se apagan
+  // (los picos de otra capa de ruido), más presentes cerca del reflejo de la luna.
+  float b = ruido(vec2(p.x * 0.05, p.y * 0.13 / escala) + vec2(uT * 0.35, -uT * 0.12) + 3.7);
+  float g = smoothstep(0.74, 0.95, b);
   float luna = exp(-pow((p.x - uLuna.x) / 46.0, 2.0)) * exp(-pow((p.y - uLuna.y) / 42.0, 2.0));
-  col += vec3(1.0, 0.93, 0.98) * g * (0.08 + 0.32 * luna) * suave;
+  col += vec3(1.0, 0.93, 0.98) * g * (0.16 + 0.4 * luna) * suave;
   // La luna en el agua respira, muy lento.
   col += vec3(0.06, 0.05, 0.08) * luna * (0.5 + 0.5 * sin(uT * 0.5)) * suave;
 
