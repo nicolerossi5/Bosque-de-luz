@@ -1,0 +1,41 @@
+/* Botones del bosque nocturno: oro cálido para la acción principal, vidrio oscuro con filo dorado para el resto. */
+.boton-principal,
+.boton-fantasma {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 14px;
+  padding: 12px 22px;
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+.boton-principal:hover,
+.boton-fantasma:hover { transform: translateY(-1px); filter: brightness(1.08); }
+.boton-principal:active,
+.boton-fantasma:active { transform: translateY(1px) scale(0.98); }
+
+.boton-principal {
+  border: 1px solid #fff1c4;
+  background: linear-gradient(180deg, #fbe3a2 0%, #efc061 55%, #d99a3a 100%);
+  color: #3b2414;
+  box-shadow: 0 0 18px rgba(255, 196, 100, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(140, 80, 20, 0.35);
+}
+.boton-principal::before,
+.boton-principal::after {
+  content: '✦';
+  font-size: 0.7rem;
+  color: #8a5a1c;
+}
+
+.boton-fantasma {
+  background: linear-gradient(180deg, rgba(40, 32, 70, 0.82), rgba(18, 16, 38, 0.85));
+  border: 1px solid rgba(232, 194, 122, 0.65);
+  color: #f6e3b4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 236, 190, 0.12);
+}
+.boton-chico { width: auto !important; min-height: 38px; padding: 6px 16px; font-size: 0.9rem; }

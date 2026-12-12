@@ -1,9 +1,13 @@
+import { dibujarFlorPintada, dibujarFuentePintada } from './piezasPintadas';
+import { dibujarSprite } from './sprites';
+
 interface Punto {
   x: number;
   y: number;
 }
 
 export function dibujarHueco(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  if (dibujarSprite(ctx, 'hueco', punto, celda, 1.06)) return;
   ctx.save();
   ctx.translate(punto.x, punto.y);
   ctx.fillStyle = 'rgba(3, 4, 8, 0.82)';
@@ -17,6 +21,7 @@ export function dibujarHueco(ctx: CanvasRenderingContext2D, punto: Punto, celda:
 }
 
 export function dibujarRoca(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  if (dibujarSprite(ctx, 'roca', punto, celda, 1.12, 0.04)) return;
   ctx.save();
   ctx.translate(punto.x, punto.y + celda * 0.02);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
@@ -43,6 +48,7 @@ export function dibujarRoca(ctx: CanvasRenderingContext2D, punto: Punto, celda: 
 }
 
 export function dibujarArbusto(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  if (dibujarSprite(ctx, 'arbusto', punto, celda, 1.1, 0.03)) return;
   ctx.save();
   ctx.translate(punto.x, punto.y);
   const copas = [
@@ -64,6 +70,7 @@ export function dibujarArbusto(ctx: CanvasRenderingContext2D, punto: Punto, celd
 }
 
 export function dibujarAgua(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  if (dibujarSprite(ctx, 'agua', punto, celda, 1.12)) return;
   ctx.save();
   ctx.translate(punto.x, punto.y + celda * 0.02);
   const charco = ctx.createRadialGradient(0, 0, celda * 0.02, 0, 0, celda * 0.32);
@@ -92,6 +99,7 @@ export function dibujarFlor(
   color?: 'azul' | 'rosa' | 'dorado',
 ): void {
   const abierta = despierta ? apertura : 0;
+  if (dibujarFlorPintada(ctx, punto, celda, abierta, ahora, color)) return;
   const tono = color === 'azul' ? 205 : color === 'dorado' ? 42 : 332;
   ctx.save();
   ctx.translate(punto.x, punto.y);
@@ -121,6 +129,7 @@ export function dibujarFlor(
 }
 
 export function dibujarFuente(ctx: CanvasRenderingContext2D, cx: number, cy: number, celda: number, ahora: number): void {
+  if (dibujarFuentePintada(ctx, cx, cy, celda, ahora)) return;
   const late = 0.84 + 0.16 * Math.sin(ahora / 460);
   const radio = celda * 0.34 * late;
   const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radio);

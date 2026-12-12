@@ -1,0 +1,113 @@
+/* Barra superior de la partida: botones a los lados y un estandarte con el nombre del claro. */
+#hud {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 14px;
+}
+#btn-mapa { justify-self: start; }
+#btn-reiniciar { justify-self: end; }
+
+.boton-hud {
+  min-height: 56px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 26px 0 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(240, 204, 134, 0.85);
+  background: linear-gradient(180deg, rgba(48, 40, 88, 0.94), rgba(20, 18, 44, 0.96));
+  color: #fbe7b8;
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow:
+    inset 0 0 0 3px rgba(20, 18, 44, 0.9),
+    inset 0 0 0 4px rgba(232, 194, 122, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    0 0 14px rgba(255, 200, 110, 0.15);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.boton-hud:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+  box-shadow:
+    inset 0 0 0 3px rgba(20, 18, 44, 0.9),
+    inset 0 0 0 4px rgba(232, 194, 122, 0.5),
+    0 8px 20px rgba(0, 0, 0, 0.5),
+    0 0 22px rgba(255, 200, 110, 0.35);
+}
+.boton-hud:active { transform: translateY(1px) scale(0.98); }
+.boton-hud svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #ffd98a;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 110, 0.6));
+}
+
+.hud-estandarte {
+  position: relative;
+  min-width: min(440px, 100%);
+  padding: 10px 46px 11px;
+  text-align: center;
+  border-radius: 18px;
+  border: 1px solid rgba(240, 204, 134, 0.9);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, 0.16), transparent 70%),
+    linear-gradient(180deg, rgba(44, 36, 82, 0.95), rgba(18, 16, 40, 0.96));
+  box-shadow:
+    inset 0 0 0 3px rgba(18, 16, 40, 0.9),
+    inset 0 0 0 4px rgba(232, 194, 122, 0.35),
+    0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.hud-estandarte::before,
+.hud-estandarte::after {
+  content: '❦';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #e8c27a;
+  font-size: 1.3rem;
+  text-shadow: 0 0 8px rgba(255, 196, 100, 0.6);
+}
+.hud-estandarte::before { left: 16px; transform: translateY(-50%) scaleX(-1); }
+.hud-estandarte::after { right: 16px; }
+#hud-nombre {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ffe6a8;
+  text-shadow: 0 0 12px rgba(255, 196, 100, 0.55);
+}
+.hud-cifras {
+  margin: 4px 0 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  color: #e9dcc0;
+  font-variant-numeric: tabular-nums;
+}
+.hud-sep { color: #e8c27a; font-size: 0.7rem; }
+
+@media (max-width: 720px) {
+  #hud { gap: 8px; }
+  .boton-hud { min-height: 50px; padding: 0 13px; }
+  .boton-hud .etiqueta { display: none; }
+  .hud-estandarte { min-width: 0; padding: 8px 30px 9px; }
+  .hud-estandarte::before { left: 9px; }
+  .hud-estandarte::after { right: 9px; }
+  .hud-estandarte::before, .hud-estandarte::after { font-size: 1rem; }
+  .hud-cifras { font-size: 0.82rem; gap: 6px; }
+}

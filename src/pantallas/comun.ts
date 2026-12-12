@@ -49,7 +49,7 @@ export function presentar(armar: (caja: HTMLElement) => void, clase = ''): void 
     caja.className = ['tarjeta', 'entra', clase].filter(Boolean).join(' ');
     armar(caja);
     raiz.append(caja);
-    caja.querySelector<HTMLButtonElement>('.boton-principal, .claro:not(:disabled)')?.focus();
+    caja.querySelector<HTMLButtonElement>('.boton-principal, .piedra-listo')?.focus();
   };
   const actual = raiz.querySelector('.tarjeta');
   if (raiz.hidden || !actual) {

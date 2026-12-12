@@ -1,22 +1,27 @@
 {
   "id": "9",
   "nombre": "El prisma rosado",
-  "ancho": 5,
-  "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "ancho": 7,
+  "alto": 6,
+  "fuente": { "x": 5, "y": 0, "dir": "S" },
   "jugadoras": [
-    { "x": 4, "y": 1, "orientacion": "\\" },
-    { "x": 4, "y": 0, "orientacion": "/" }
+    { "x": 0, "y": 1, "orientacion": "\\" },
+    { "x": 2, "y": 2, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 1, "y": 0 },
-    { "tipo": "filtro", "x": 2, "y": 3, "color": "rosa" },
-    { "tipo": "prisma", "x": 2, "y": 4 }
+    { "tipo": "prisma", "x": 3, "y": 3 },
+    { "tipo": "roca", "x": 1, "y": 1 },
+    { "tipo": "roca", "x": 1, "y": 3 },
+    { "tipo": "arbusto", "x": 5, "y": 5 },
+    { "tipo": "agua", "x": 1, "y": 2 },
+    { "tipo": "agua", "x": 2, "y": 0 },
+    { "tipo": "hueco", "x": 1, "y": 4 },
+    { "tipo": "hueco", "x": 5, "y": 4 },
+    { "tipo": "filtro", "x": 4, "y": 3, "color": "rosa" }
   ],
   "flores": [
-    { "x": 0, "y": 4, "color": "rosa" },
-    { "x": 4, "y": 4, "color": "rosa" }
+    { "x": 5, "y": 2, "color": "rosa" },
+    { "x": 3, "y": 5 }
   ],
-  "movimientosOptimos": 3
+  "movimientosOptimos": 19
 }

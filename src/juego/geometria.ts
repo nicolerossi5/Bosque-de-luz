@@ -4,20 +4,25 @@ export interface Geometria {
   origenY: number;
 }
 
+/** Casillas de margen por lado, donde se dibuja el marco del tablero. */
+const MARGEN = 0.3;
+
 export function ajustarTamano(canvas: HTMLCanvasElement, columnas: number, filas: number): void {
   const padre = canvas.parentElement;
   if (!padre || columnas < 1 || filas < 1) return;
-  const altoTope = window.innerHeight * 0.6;
-  const escala = Math.min(padre.clientWidth / columnas, padre.clientHeight / filas, altoTope / filas);
+  const ancho = columnas + MARGEN * 2;
+  const alto = filas + MARGEN * 2;
+  const altoTope = window.innerHeight * 0.66;
+  const escala = Math.min(padre.clientWidth / ancho, padre.clientHeight / alto, altoTope / alto);
   if (escala <= 0) return;
-  canvas.style.width = `${Math.floor(escala * columnas)}px`;
-  canvas.style.height = `${Math.floor(escala * filas)}px`;
+  canvas.style.width = `${Math.floor(escala * ancho)}px`;
+  canvas.style.height = `${Math.floor(escala * alto)}px`;
 }
 
 export function medir(canvas: HTMLCanvasElement, columnas: number, filas: number): Geometria {
   const ancho = canvas.clientWidth;
   const alto = canvas.clientHeight;
-  const celda = Math.min(ancho / columnas, alto / filas);
+  const celda = Math.min(ancho / (columnas + MARGEN * 2), alto / (filas + MARGEN * 2));
   const tableroAncho = celda * columnas;
   const tableroAlto = celda * filas;
   return {

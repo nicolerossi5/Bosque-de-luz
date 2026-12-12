@@ -1,18 +1,24 @@
 {
   "id": "5",
   "nombre": "El claro de los dos caminos",
-  "ancho": 5,
-  "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "ancho": 6,
+  "alto": 6,
+  "fuente": { "x": 5, "y": 5, "dir": "O" },
   "jugadoras": [
-    { "x": 3, "y": 0, "orientacion": "\\" },
-    { "x": 0, "y": 4, "orientacion": "/" }
+    { "x": 2, "y": 0, "orientacion": "\\" },
+    { "x": 0, "y": 0, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 1, "y": 0 },
-    { "tipo": "prisma", "x": 3, "y": 3 }
+    { "tipo": "prisma", "x": 3, "y": 0 },
+    { "tipo": "roca", "x": 2, "y": 3 },
+    { "tipo": "roca", "x": 4, "y": 2 },
+    { "tipo": "agua", "x": 1, "y": 5 },
+    { "tipo": "agua", "x": 3, "y": 3 },
+    { "tipo": "hueco", "x": 1, "y": 1 }
   ],
-  "flores": [{ "x": 1, "y": 3 }, { "x": 4, "y": 3 }],
-  "movimientosOptimos": 2
+  "flores": [
+    { "x": 1, "y": 3 },
+    { "x": 3, "y": 4 }
+  ],
+  "movimientosOptimos": 11
 }

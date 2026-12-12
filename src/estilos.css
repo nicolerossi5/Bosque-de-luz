@@ -1,10 +1,12 @@
+@import './botones.css';
+@import './hud.css';
+
 :root {
   color-scheme: dark;
   --tinta: #f6f1e6;
   --oro: #ffd78a;
-  --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
-  --sans: "Segoe UI", system-ui, sans-serif;
-}
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --sans: "Segoe UI", system-ui, sans-serif;}
 
 * { box-sizing: border-box; }
 
@@ -32,25 +34,6 @@ button:focus-visible {
 
 [hidden] { display: none !important; }
 
-.boton-principal,
-.boton-fantasma {
-  min-height: 48px;
-  border-radius: 999px;
-  padding: 12px 18px;
-}
-
-.boton-principal {
-  border: 0;
-  background: var(--oro);
-  color: #2a2116;
-  font-weight: 650;
-}
-
-.boton-fantasma {
-  background: rgba(8, 10, 16, 0.45);
-  border: 1px solid rgba(246, 241, 230, 0.28);
-}
-
 #juego {
   position: fixed;
   inset: 0;
@@ -61,58 +44,17 @@ button:focus-visible {
   user-select: none;
 }
 
-#hud {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 10px;
-}
-.hud-datos {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-.placa {
-  font-family: var(--serif);
-  background: rgba(8, 12, 18, 0.32);
-  border: 1px solid rgba(244, 232, 206, 0.16);
-  border-radius: 999px;
-}
-#hud-nombre {
-  margin: 0;
-  padding: 4px 16px;
-  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
-}
-.hud-cifras {
-  margin: 0;
-  display: flex;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
-}
-.hud-cifras .placa { padding: 3px 12px; font-size: 0.86rem; }
-#hud .boton-fantasma {
-  width: auto;
-  min-height: 40px;
-  padding: 6px 14px;
-  font-family: var(--serif);
-  font-size: 0.95rem;
-  background: rgba(8, 12, 18, 0.32);
-  border-color: rgba(244, 232, 206, 0.16);
-}
 #lienzo-wrap {
   flex: 1;
   min-height: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 112px;
+  padding: 16px 0 112px;
 }
 #tablero {
   touch-action: none;
   max-width: 100%;
-  max-height: 60vh;
 }
 #controles {
   position: absolute;
@@ -141,11 +83,14 @@ button:focus-visible {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  border: 1px solid rgba(244, 232, 206, 0.22);
-  background: rgba(8, 12, 18, 0.38);
-  color: var(--tinta);
+  border: 1px solid rgba(232, 194, 122, 0.7);
+  background: radial-gradient(circle at 50% 30%, rgba(60, 48, 96, 0.9), rgba(16, 14, 34, 0.9) 75%);
+  color: #ffe08a;
   font-size: 0.85rem;
+  box-shadow: 0 0 10px rgba(255, 200, 110, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.15s ease;
 }
+.flecha:active, #btn-inclinar:active, #btn-cambiar:active { transform: scale(0.92); }
 #acciones {
   display: flex;
   flex-direction: column;
@@ -156,9 +101,17 @@ button:focus-visible {
 #btn-inclinar, #btn-cambiar {
   width: auto;
   min-height: 46px;
-  padding: 0 16px;
-  border-radius: 999px;
+  padding: 0 18px;
+  border-radius: 14px;
   font-family: var(--serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+#btn-inclinar {
+  border-color: #fff1c4;
+  background: linear-gradient(180deg, #fbe3a2 0%, #efc061 55%, #d99a3a 100%);
+  color: #3b2414;
+  box-shadow: 0 0 16px rgba(255, 196, 100, 0.45);
 }
 .error-fatal {
   position: fixed;
@@ -170,5 +123,11 @@ button:focus-visible {
   padding: 14px 16px;
   border-radius: 12px;
   background: #3a1616;
+}
+
+/* Con ratón y teclado no hacen falta los botones táctiles. */
+@media (hover: hover) and (pointer: fine) {
+  #controles { display: none; }
+  #lienzo-wrap { padding-bottom: 24px; }
 }
 

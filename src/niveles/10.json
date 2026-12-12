@@ -1,19 +1,30 @@
 {
   "id": "10",
   "nombre": "Donde el bosque recuerda",
-  "ancho": 6,
-  "alto": 6,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "ancho": 7,
+  "alto": 7,
+  "fuente": { "x": 1, "y": 6, "dir": "N" },
   "jugadoras": [
-    { "x": 4, "y": 0, "orientacion": "\\" },
-    { "x": 5, "y": 0, "orientacion": "\\" }
+    { "x": 5, "y": 5, "orientacion": "\\" },
+    { "x": 1, "y": 4, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 2, "y": 0 },
-    { "tipo": "hueco", "x": 0, "y": 5 },
-    { "tipo": "prisma", "x": 4, "y": 3 }
+    { "tipo": "prisma", "x": 5, "y": 0 },
+    { "tipo": "roca", "x": 2, "y": 2 },
+    { "tipo": "roca", "x": 3, "y": 5 },
+    { "tipo": "roca", "x": 4, "y": 5 },
+    { "tipo": "arbusto", "x": 2, "y": 4 },
+    { "tipo": "agua", "x": 4, "y": 2 },
+    { "tipo": "agua", "x": 5, "y": 4 },
+    { "tipo": "agua", "x": 2, "y": 3 },
+    { "tipo": "hueco", "x": 6, "y": 5 },
+    { "tipo": "hueco", "x": 0, "y": 4 },
+    { "tipo": "filtro", "x": 4, "y": 1, "color": "azul" }
   ],
-  "flores": [{ "x": 1, "y": 3 }, { "x": 5, "y": 5 }],
-  "movimientosOptimos": 5
+  "flores": [
+    { "x": 4, "y": 0, "color": "azul" },
+    { "x": 3, "y": 0, "color": "azul" },
+    { "x": 2, "y": 0 }
+  ],
+  "movimientosOptimos": 22
 }

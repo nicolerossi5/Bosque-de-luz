@@ -1,4 +1,5 @@
 import { formatearTiempo } from '../formato';
+import { divisor, esquinas } from './adornos';
 import { boton, filaEstrellas, parrafo, presentar, titulo } from './comun';
 
 export interface OpcionesCompletado {
@@ -31,6 +32,7 @@ export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
     const mov = opciones.movimientos === 1 ? '1 movimiento' : `${opciones.movimientos} movimientos`;
     caja.append(
       titulo('¡La luz vuelve al bosque!'),
+      divisor(),
       filaEstrellas(opciones.estrellas),
       parrafo(opciones.nombre),
       parrafo(mov, 'cifras'),
@@ -38,5 +40,6 @@ export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
     );
     if (opciones.haySiguiente) caja.append(boton('Siguiente nivel', opciones.alSiguiente, 'boton-principal'));
     caja.append(boton('Volver al mapa', opciones.alMapa, opciones.haySiguiente ? 'boton-fantasma' : 'boton-principal'));
+    esquinas(caja);
   }, 'completado');
 }

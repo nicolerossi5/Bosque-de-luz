@@ -1,6 +1,8 @@
 import type { ColorLuz, Nivel } from '../contrato';
 import { dibujarEspejoFijo, dibujarJugadora } from './cristales';
 import type { Geometria } from './geometria';
+import { trazarHaz, type Tinta } from './haz';
+import { dibujarMarco } from './marco';
 import { dibujarAgua, dibujarArbusto, dibujarFlor, dibujarFuente, dibujarHueco, dibujarRoca } from './naturaleza';
 import { anguloEspejo } from './piezas';
 import { paso, type ResultadoRayo, type TramoRayo } from './rayo';
@@ -30,8 +32,7 @@ function centro(geo: Geometria, x: number, y: number): Punto {
 
 export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const { geo, nivel } = escena;
-  dibujarBruma(ctx, geo, nivel.ancho, nivel.alto);
-  dibujarRejilla(ctx, geo, nivel.ancho, nivel.alto);
+  dibujarMarco(ctx, geo, nivel.ancho, nivel.alto);
   for (const pieza of nivel.piezas) {
     if (pieza.tipo === 'hueco') dibujarHueco(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
@@ -45,7 +46,7 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
     if (pieza.tipo === 'roca') dibujarRoca(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
   for (const pieza of nivel.piezas) {
-    if (pieza.tipo === 'filtro') dibujarFiltro(ctx, centro(geo, pieza.x, pieza.y), geo.celda, pieza.color);
+    if (pieza.tipo === 'filtro') dibujarFiltro(ctx, centro(geo, pieza.x, pieza.y), geo.celda, pieza.color, escena.ahora);
   }
   dibujarRayo(ctx, escena);
   for (const flor of nivel.flores) {
@@ -87,53 +88,7 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   dibujarFuente(ctx, fuente.x, fuente.y, geo.celda, escena.ahora);
 }
 
-function dibujarBruma(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
-  const pad = geo.celda * 0.85;
-  const x = geo.origenX - pad;
-  const y = geo.origenY - pad;
-  const ancho = geo.celda * columnas + pad * 2;
-  const alto = geo.celda * filas + pad * 2;
-  const alcance = Math.max(ancho, alto) * 0.58;
-  const bruma = ctx.createRadialGradient(x + ancho / 2, y + alto / 2, alcance * 0.2, x + ancho / 2, y + alto / 2, alcance);
-  bruma.addColorStop(0, 'rgba(5, 8, 14, 0.34)');
-  bruma.addColorStop(0.62, 'rgba(5, 8, 14, 0.14)');
-  bruma.addColorStop(1, 'rgba(5, 8, 14, 0)');
-  ctx.fillStyle = bruma;
-  ctx.fillRect(x, y, ancho, alto);
-}
-
-function dibujarRejilla(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
-  const x0 = geo.origenX;
-  const y0 = geo.origenY;
-  const ancho = geo.celda * columnas;
-  const alto = geo.celda * filas;
-  ctx.save();
-  ctx.strokeStyle = 'rgba(214, 226, 255, 0.09)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let columna = 0; columna <= columnas; columna += 1) {
-    const x = x0 + columna * geo.celda;
-    ctx.moveTo(x, y0);
-    ctx.lineTo(x, y0 + alto);
-  }
-  for (let fila = 0; fila <= filas; fila += 1) {
-    const y = y0 + fila * geo.celda;
-    ctx.moveTo(x0, y);
-    ctx.lineTo(x0 + ancho, y);
-  }
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255, 236, 206, 0.2)';
-  for (let fila = 0; fila <= filas; fila += 1) {
-    for (let columna = 0; columna <= columnas; columna += 1) {
-      ctx.beginPath();
-      ctx.arc(x0 + columna * geo.celda, y0 + fila * geo.celda, 1.25, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.restore();
-}
-
-const TINTA: Record<ColorLuz, { halo: string; nucleo: string; sombra: string }> = {
+const TINTA: Record<ColorLuz, Tinta> = {
   dorado: { halo: '255, 196, 90', nucleo: '255, 246, 214', sombra: '#ffc14d' },
   azul: { halo: '120, 190, 255', nucleo: '230, 244, 255', sombra: '#7ec8ff' },
   rosa: { halo: '255, 150, 190', nucleo: '255, 230, 240', sombra: '#ff9ec4' },
@@ -152,47 +107,10 @@ function puntosDelTramo(escena: Escena, tramo: TramoRayo): Punto[] {
   return puntos;
 }
 
-function largoDe(puntos: Punto[]): number {
-  let total = 0;
-  for (let i = 1; i < puntos.length; i += 1) {
-    total += Math.hypot(puntos[i].x - puntos[i - 1].x, puntos[i].y - puntos[i - 1].y);
-  }
-  return total;
-}
-
 function dibujarRayo(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const tramos = escena.resultado.tramos.length > 0 ? escena.resultado.tramos : [];
-  for (const tramo of tramos) trazarTramo(ctx, escena, tramo);
+  for (const tramo of tramos) {
+    trazarHaz(ctx, puntosDelTramo(escena, tramo), TINTA[tramo.color], escena.geo.celda, escena.ahora);
+  }
 }
 
-function trazarTramo(ctx: CanvasRenderingContext2D, escena: Escena, tramo: TramoRayo): void {
-  const puntos = puntosDelTramo(escena, tramo);
-  if (puntos.length < 2) return;
-  const camino = new Path2D();
-  camino.moveTo(puntos[0].x, puntos[0].y);
-  for (let i = 1; i < puntos.length; i += 1) camino.lineTo(puntos[i].x, puntos[i].y);
-  const tinta = TINTA[tramo.color];
-  const pulso = 0.75 + 0.25 * Math.sin(escena.ahora / 260);
-  const grosor = escena.geo.celda * 0.1;
-  const largo = largoDe(puntos);
-  ctx.save();
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.strokeStyle = `rgba(${tinta.halo}, ${0.5 * pulso})`;
-  ctx.lineWidth = grosor * 2.6;
-  ctx.shadowColor = tinta.sombra;
-  ctx.shadowBlur = 22 * pulso;
-  ctx.stroke(camino);
-  ctx.shadowBlur = 6;
-  ctx.strokeStyle = `rgba(${tinta.nucleo}, 0.95)`;
-  ctx.lineWidth = grosor * 0.42;
-  ctx.stroke(camino);
-  ctx.shadowBlur = 0;
-  ctx.setLineDash([escena.geo.celda * 0.22, Math.max(largo, 1)]);
-  ctx.lineDashOffset = -((escena.ahora * 0.16) % (largo + escena.geo.celda));
-  ctx.strokeStyle = 'rgba(255, 255, 245, 0.92)';
-  ctx.lineWidth = grosor * 0.55;
-  ctx.stroke(camino);
-  ctx.restore();
-}

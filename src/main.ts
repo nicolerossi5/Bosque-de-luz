@@ -1,5 +1,5 @@
 import './estilos.css';
-import { DEMORA_COMPLETADO_MS, TITULO_JUEGO } from './config';
+import { CONTEMPLAR_BOSQUE_MS, DEMORA_COMPLETADO_MS, TITULO_JUEGO } from './config';
 import type { Nivel } from './contrato';
 import { escuchar } from './eventos';
 import {
@@ -11,6 +11,7 @@ import {
   soltarTablero,
 } from './juego';
 import { cargarProgreso, estrellasDe, guardarProgreso, type Progreso } from './juego/progreso';
+import { cargarSprites } from './juego/sprites';
 import { niveles } from './niveles';
 import { iniciarBosque, setLuzDelBosque } from './mundo/bosque';
 import { iniciarEspiritu } from './espiritu/espiritu';
@@ -28,7 +29,9 @@ iniciarBosque(bosque);
 
 const progreso: Progreso = cargarProgreso();
 let vista = 0;
-const demora = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 280 : DEMORA_COMPLETADO_MS;
+const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const demora = menosMovimiento ? 280 : DEMORA_COMPLETADO_MS;
+const contemplar = menosMovimiento ? 300 : CONTEMPLAR_BOSQUE_MS;
 
 function actualizarLuz(): void {
   setLuzDelBosque(progreso.completados.length / niveles.length);
@@ -80,6 +83,7 @@ function irAlFinal(): void {
 }
 
 function arrancar(): void {
+  cargarSprites();
   prepararJuego();
   alReiniciar(() => {
     vista += 1;
@@ -96,21 +100,24 @@ function arrancar(): void {
       const siguiente = indice >= 0 ? niveles[indice + 1] : undefined;
       const esUltimo = indice === niveles.length - 1;
       ocultarTablero();
-      if (esUltimo && progreso.completados.length === niveles.length) {
-        irAlFinal();
-        return;
-      }
-      mostrarNivelCompletado({
-        nombre: actual?.nombre ?? 'Claro',
-        movimientos: datos.movimientos,
-        segundos: datos.segundos,
-        estrellas,
-        haySiguiente: Boolean(siguiente),
-        alSiguiente: () => {
-          if (siguiente) jugar(siguiente);
-        },
-        alMapa: irAlMapa,
-      });
+      window.setTimeout(() => {
+        if (marca !== vista) return;
+        if (esUltimo && progreso.completados.length === niveles.length) {
+          irAlFinal();
+          return;
+        }
+        mostrarNivelCompletado({
+          nombre: actual?.nombre ?? 'Claro',
+          movimientos: datos.movimientos,
+          segundos: datos.segundos,
+          estrellas,
+          haySiguiente: Boolean(siguiente),
+          alSiguiente: () => {
+            if (siguiente) jugar(siguiente);
+          },
+          alMapa: irAlMapa,
+        });
+      }, contemplar);
     }, demora);
   });
   setLuzDelBosque(0);

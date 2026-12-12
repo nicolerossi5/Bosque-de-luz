@@ -1,18 +1,24 @@
 {
   "id": "6",
   "nombre": "El velo rosa",
-  "ancho": 5,
-  "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "ancho": 6,
+  "alto": 6,
+  "fuente": { "x": 3, "y": 4, "dir": "N" },
   "jugadoras": [
-    { "x": 2, "y": 0, "orientacion": "\\" },
-    { "x": 4, "y": 0, "orientacion": "/" }
+    { "x": 4, "y": 4, "orientacion": "\\" },
+    { "x": 5, "y": 0, "orientacion": "\\" }
   ],
   "piezas": [
+    { "tipo": "roca", "x": 5, "y": 4 },
+    { "tipo": "roca", "x": 0, "y": 1 },
+    { "tipo": "arbusto", "x": 3, "y": 1 },
+    { "tipo": "agua", "x": 4, "y": 2 },
+    { "tipo": "agua", "x": 1, "y": 4 },
     { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 1, "y": 0 },
-    { "tipo": "filtro", "x": 2, "y": 3, "color": "rosa" }
+    { "tipo": "filtro", "x": 1, "y": 2, "color": "rosa" }
   ],
-  "flores": [{ "x": 2, "y": 4, "color": "rosa" }],
-  "movimientosOptimos": 2
+  "flores": [
+    { "x": 0, "y": 4, "color": "rosa" }
+  ],
+  "movimientosOptimos": 13
 }

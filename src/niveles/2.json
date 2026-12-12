@@ -3,15 +3,18 @@
   "nombre": "La inclinación",
   "ancho": 5,
   "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "fuente": { "x": 0, "y": 0, "dir": "E" },
   "jugadoras": [
-    { "x": 3, "y": 3, "orientacion": "/" },
-    { "x": 4, "y": 0, "orientacion": "/" }
+    { "x": 3, "y": 2, "orientacion": "/" },
+    { "x": 1, "y": 0, "orientacion": "\\" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 1, "y": 0 }
+    { "tipo": "hueco", "x": 4, "y": 2 },
+    { "tipo": "roca", "x": 2, "y": 0 },
+    { "tipo": "roca", "x": 2, "y": 2 }
   ],
-  "flores": [{ "x": 2, "y": 4 }],
-  "movimientosOptimos": 3
+  "flores": [
+    { "x": 3, "y": 4 }
+  ],
+  "movimientosOptimos": 5
 }

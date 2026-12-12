@@ -2,16 +2,18 @@
   "id": "1",
   "nombre": "El primer paso",
   "ancho": 5,
-  "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "alto": 4,
+  "fuente": { "x": 3, "y": 0, "dir": "S" },
   "jugadoras": [
-    { "x": 3, "y": 3, "orientacion": "\\" },
-    { "x": 4, "y": 0, "orientacion": "/" }
+    { "x": 0, "y": 0, "orientacion": "\\" },
+    { "x": 4, "y": 0, "orientacion": "\\" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 0, "y": 0 },
-    { "tipo": "hueco", "x": 1, "y": 0 }
+    { "tipo": "hueco", "x": 2, "y": 3 },
+    { "tipo": "roca", "x": 0, "y": 3 }
   ],
-  "flores": [{ "x": 2, "y": 4 }],
-  "movimientosOptimos": 2
+  "flores": [
+    { "x": 4, "y": 1 }
+  ],
+  "movimientosOptimos": 4
 }

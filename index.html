@@ -13,15 +13,18 @@
     <div id="pantallas"></div>
     <div id="juego" hidden>
       <header id="hud">
-        <button type="button" id="btn-mapa" class="boton-fantasma placa">Mapa</button>
-        <div class="hud-datos">
-          <p id="hud-nombre" class="placa"></p>
-          <p class="hud-cifras">
-            <span id="hud-movimientos" class="placa"></span>
-            <span id="hud-tiempo" class="placa"></span>
-          </p>
+        <button type="button" id="btn-mapa" class="boton-hud" aria-label="Volver al mapa">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14" /></svg>
+          <span class="etiqueta">Mapa</span>
+        </button>
+        <div class="hud-estandarte">
+          <p id="hud-nombre"></p>
+          <p class="hud-cifras"><span id="hud-movimientos"></span><span class="hud-sep" aria-hidden="true">✦</span><span id="hud-tiempo"></span></p>
         </div>
-        <button type="button" id="btn-reiniciar" class="boton-fantasma placa">Reiniciar nivel</button>
+        <button type="button" id="btn-reiniciar" class="boton-hud" aria-label="Reiniciar el nivel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7 M4 4v4h4" /></svg>
+          <span class="etiqueta">Reiniciar</span>
+        </button>
       </header>
       <div id="lienzo-wrap">
         <canvas id="tablero" aria-label="Tablero del bosque"></canvas>

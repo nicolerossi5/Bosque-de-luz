@@ -2,18 +2,23 @@
   "id": "4",
   "nombre": "El arroyo",
   "ancho": 6,
-  "alto": 5,
-  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "alto": 6,
+  "fuente": { "x": 5, "y": 0, "dir": "S" },
   "jugadoras": [
-    { "x": 5, "y": 0, "orientacion": "\\" },
-    { "x": 0, "y": 0, "orientacion": "/" }
+    { "x": 2, "y": 1, "orientacion": "/" },
+    { "x": 1, "y": 4, "orientacion": "/" }
   ],
   "piezas": [
-    { "tipo": "hueco", "x": 4, "y": 0 },
-    { "tipo": "agua", "x": 1, "y": 4 },
-    { "tipo": "agua", "x": 2, "y": 4 },
-    { "tipo": "agua", "x": 3, "y": 4 }
+    { "tipo": "agua", "x": 5, "y": 4 },
+    { "tipo": "agua", "x": 1, "y": 2 },
+    { "tipo": "agua", "x": 3, "y": 1 },
+    { "tipo": "agua", "x": 5, "y": 2 },
+    { "tipo": "roca", "x": 2, "y": 3 },
+    { "tipo": "roca", "x": 4, "y": 2 },
+    { "tipo": "arbusto", "x": 4, "y": 5 }
   ],
-  "flores": [{ "x": 5, "y": 4 }],
-  "movimientosOptimos": 2
+  "flores": [
+    { "x": 1, "y": 5 }
+  ],
+  "movimientosOptimos": 10
 }

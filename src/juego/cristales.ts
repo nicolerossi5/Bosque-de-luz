@@ -1,3 +1,6 @@
+import { lienzoDe } from './sprites';
+import { pintarCentrado } from './tenido';
+
 interface Punto {
   x: number;
   y: number;
@@ -71,37 +74,61 @@ export function dibujarJugadora(
 ): void {
   ctx.save();
   ctx.translate(punto.x + temblor * celda, punto.y);
-  const radio = celda * (tocada ? 0.5 : 0.32);
+  const radio = celda * (tocada ? 0.52 : 0.36);
   const halo = ctx.createRadialGradient(0, 0, 0, 0, 0, radio);
-  halo.addColorStop(0, `rgba(255, 244, 214, ${tocada ? 0.92 : 0.4})`);
-  halo.addColorStop(0.5, `rgba(255, 210, 140, ${tocada ? 0.34 : 0.1})`);
+  halo.addColorStop(0, `rgba(255, 244, 214, ${tocada ? 0.7 : 0.28})`);
+  halo.addColorStop(0.5, `rgba(255, 210, 140, ${tocada ? 0.26 : 0.08})`);
   halo.addColorStop(1, 'rgba(255, 200, 120, 0)');
   ctx.fillStyle = halo;
   ctx.beginPath();
   ctx.arc(0, 0, radio, 0, Math.PI * 2);
   ctx.fill();
-  ctx.save();
+  if (conCara) dibujarAnillo(ctx, celda, ahora);
   ctx.rotate(angulo);
-  ctx.shadowColor = tocada ? 'rgba(255, 228, 170, 0.95)' : 'rgba(198, 228, 255, 0.65)';
-  ctx.shadowBlur = tocada ? 18 : 8;
-  ctx.globalAlpha = conCara ? 1 : 0.78;
-  cristal(ctx, celda * (conCara ? 0.17 : 0.15), celda * 0.5, ahora);
-  ctx.restore();
-  if (!conCara) {
-    ctx.restore();
-    return;
+  const imagen = lienzoDe('cristal');
+  ctx.globalAlpha = conCara ? 1 : 0.8;
+  if (imagen) {
+    ctx.scale(1.5, 1);
+    pintarCentrado(ctx, imagen, celda * 1.22);
+    if (tocada) {
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.3 + 0.15 * Math.sin(ahora / 260);
+      pintarCentrado(ctx, imagen, celda * 1.22);
+    }
+  } else {
+    cristal(ctx, celda * 0.16, celda * 0.5, ahora);
   }
-  const parpadeo = Math.sin(ahora / 900) > 0.93 ? 0.3 : 1;
-  ctx.fillStyle = '#3a2e24';
-  ctx.beginPath();
-  ctx.ellipse(-celda * 0.045, -celda * 0.015, celda * 0.02, celda * 0.026 * parpadeo, 0, 0, Math.PI * 2);
-  ctx.ellipse(celda * 0.045, -celda * 0.015, celda * 0.02, celda * 0.026 * parpadeo, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = '#3a2e24';
-  ctx.lineWidth = Math.max(1, celda * 0.016);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.arc(0, celda * 0.028, celda * 0.034, 0.3, Math.PI - 0.3);
-  ctx.stroke();
   ctx.restore();
+}
+
+/** Anillo dorado bajo el cristal que se mueve, con tres chispas que lo rodean. */
+function dibujarAnillo(ctx: CanvasRenderingContext2D, celda: number, ahora: number): void {
+  const rx = celda * 0.3;
+  const ry = celda * 0.11;
+  const abajo = celda * 0.3;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255, 220, 140, ${0.55 + 0.25 * Math.sin(ahora / 420)})`;
+  ctx.shadowColor = 'rgba(255, 200, 110, 0.9)';
+  ctx.shadowBlur = celda * 0.12;
+  ctx.lineWidth = Math.max(1.5, celda * 0.022);
+  ctx.beginPath();
+  ctx.ellipse(0, abajo, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = '#fff4d0';
+  for (let i = 0; i < 3; i += 1) {
+    const giro = ahora / 1100 + (i * Math.PI * 2) / 3;
+    const tam = celda * (0.022 + 0.01 * Math.sin(ahora / 300 + i));
+    estrella(ctx, Math.cos(giro) * rx, abajo + Math.sin(giro) * ry, tam);
+  }
+  ctx.restore();
+}
+
+function estrella(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  ctx.beginPath();
+  ctx.moveTo(x, y - r * 2);
+  ctx.quadraticCurveTo(x, y, x + r * 2, y);
+  ctx.quadraticCurveTo(x, y, x, y + r * 2);
+  ctx.quadraticCurveTo(x, y, x - r * 2, y);
+  ctx.quadraticCurveTo(x, y, x, y - r * 2);
+  ctx.fill();
 }

@@ -1,0 +1,156 @@
+/* Mapa: piedras de los claros sobre una senda que se enciende al avanzar. */
+.tarjeta.mapa {
+  width: min(1240px, 100%);
+  height: calc(100dvh - 48px);
+  min-height: 540px;
+  padding: 0;
+  gap: 6px;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.tarjeta.mapa .encabezado h1 { white-space: nowrap; }
+.tarjeta.mapa .lema { color: #f6eedc; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+
+.senda { position: relative; flex: 1; min-height: 320px; }
+.senda-trazo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.tramo {
+  fill: none;
+  stroke: rgba(255, 236, 190, 0.5);
+  stroke-width: 3;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+  stroke-dasharray: 2 10;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.tramo-luz {
+  stroke: #ffe3a0;
+  stroke-width: 4;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 5px rgba(255, 205, 115, 0.95)) drop-shadow(0 0 14px rgba(255, 175, 80, 0.6));
+  animation: tramo-brillo 3.2s ease-in-out infinite;
+}
+@keyframes tramo-brillo { 50% { stroke: #fff4d2; } }
+
+.piedra {
+  position: absolute;
+  transform: translate(-50%, -44%);
+  width: clamp(96px, min(12vw, 21vh), 196px);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.piedra::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 135%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 150, 0.6), rgba(255, 180, 90, 0.18) 45%, transparent 70%);
+  opacity: 0;
+  z-index: -1;
+  transition: opacity 0.8s ease;
+}
+.piedra-img {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  transition: transform 0.25s ease, filter 0.8s ease;
+}
+.piedra:not(:disabled):hover .piedra-img { transform: translateY(-5px); }
+.piedra-cara {
+  position: absolute;
+  top: 25%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+.piedra-numero {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 2.8vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(52, 44, 62, 0.8);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.piedra-cara .estrellas { font-size: clamp(0.95rem, 1.4vw, 1.3rem); gap: 1px; }
+.piedra-cara .llena { color: #ffd65e; text-shadow: 0 0 2px #4a2a08, 0 0 2px #4a2a08, 0 0 8px rgba(255, 200, 90, 0.9); }
+.piedra-cara .vacia { color: rgba(40, 30, 50, 0.45); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25); }
+.piedra-placa {
+  margin-top: 8px;
+  width: max-content;
+  max-width: 170px;
+  padding: 5px 12px 6px;
+  border-radius: 10px;
+  border: 1px solid #c9a35a;
+  background: linear-gradient(180deg, #fff4dc, #e9cf9f);
+  color: #3a2214;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(0.76rem, 1vw, 0.95rem);
+  line-height: 1.2;
+  text-wrap: balance;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+.piedra-apagado { cursor: default; }
+.piedra-apagado .piedra-img { filter: grayscale(0.6) brightness(0.62); }
+.piedra-apagado .piedra-placa { filter: grayscale(0.7) brightness(0.7); }
+.piedra-apagado .piedra-numero { color: rgba(214, 206, 226, 0.45); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+.piedra-listo::before { opacity: 1; animation: piedra-latido 2.4s ease-in-out infinite; }
+.piedra-listo .piedra-placa { border-color: #f0c870; box-shadow: 0 0 14px rgba(255, 200, 110, 0.6); }
+
+.piedra-hecho::before { opacity: 1; }
+.piedra-hecho .piedra-img {
+  filter: brightness(1.18) sepia(0.28) saturate(1.25)
+    drop-shadow(0 0 8px rgba(255, 214, 130, 0.95)) drop-shadow(0 0 22px rgba(255, 180, 80, 0.55));
+}
+.piedra-hecho .piedra-numero { color: #fff6d8; text-shadow: 0 0 10px rgba(255, 196, 90, 1), 0 0 22px rgba(255, 170, 60, 0.8); }
+
+@keyframes piedra-latido {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.88); opacity: 0.55; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+}
+
+.mapa-pie { display: flex; justify-content: center; padding-bottom: 6px; }
+.boton-reinicio {
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 186, 140, 0.85);
+  background: linear-gradient(180deg, rgba(70, 34, 52, 0.94), rgba(30, 16, 34, 0.96));
+  color: #ffdcc0;
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  font-weight: 600;
+  box-shadow: inset 0 0 0 3px rgba(30, 16, 34, 0.9), inset 0 0 0 4px rgba(255, 170, 120, 0.3), 0 6px 18px rgba(0, 0, 0, 0.5), 0 0 16px rgba(255, 140, 100, 0.25);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+.boton-reinicio:hover { filter: brightness(1.12); box-shadow: inset 0 0 0 3px rgba(30, 16, 34, 0.9), inset 0 0 0 4px rgba(255, 170, 120, 0.5), 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 140, 100, 0.45); }
+.boton-reinicio svg { width: 22px; height: 22px; fill: none; stroke: #ffc49a; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+@media (max-width: 559px) {
+  .tarjeta.mapa { min-height: 600px; }
+  .piedra { width: 82px; }
+  .piedra-placa { max-width: 130px; font-size: 0.74rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tramo-luz, .piedra-listo::before { animation: none; }
+}

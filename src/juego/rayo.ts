@@ -62,9 +62,10 @@ function fuera(nivel: Pick<Nivel, 'ancho' | 'alto'>, x: number, y: number): bool
   return x < 0 || y < 0 || x >= nivel.ancho || y >= nivel.alto;
 }
 
-function frenaLuz(piezas: Pieza[], x: number, y: number): boolean {
+/** Rocas y arbustos tapan la luz. El agua y los huecos no se pisan, pero la luz pasa por encima. */
+export function frenaLuz(piezas: Pieza[], x: number, y: number): boolean {
   const tipo = piezaEn(piezas, x, y)?.tipo;
-  return tipo === 'roca' || tipo === 'arbusto' || tipo === 'agua' || tipo === 'hueco';
+  return tipo === 'roca' || tipo === 'arbusto';
 }
 
 function aceptaColor(flor: Flor, color: ColorLuz): boolean {
@@ -74,7 +75,7 @@ function aceptaColor(flor: Flor, color: ColorLuz): boolean {
 /**
  * Avanza desde la fuente. Puede haber varios rayos a la vez:
  * un prisma parte el rayo en dos, perpendiculares a la entrada.
- * Un filtro cambia el color. Rocas, arbustos, agua y huecos detienen la luz.
+ * Un filtro cambia el color. Rocas y arbustos detienen la luz.
  */
 export function trazarRayo(
   nivel: Pick<Nivel, 'ancho' | 'alto' | 'fuente' | 'flores'>,
@@ -136,7 +137,11 @@ export function trazarRayo(
           motivo = 'division';
           break;
         }
-        if (pieza?.tipo === 'filtro') color = pieza.color;
+        if (pieza?.tipo === 'filtro' && pieza.color !== color) {
+          tramos.push({ celdas: [...celdas], dirFinal: dir, motivoFin: 'division', color });
+          celdas.splice(0, celdas.length, { x, y });
+          color = pieza.color;
+        }
         if (pieza?.tipo === 'espejo') dir = reflejar(pieza.orientacion, dir);
         const cristal = jugadoras.find((candidata) => candidata.x === x && candidata.y === y);
         if (cristal) dir = reflejar(cristal.orientacion, dir);
