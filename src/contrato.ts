@@ -1,12 +1,22 @@
 export type Direccion = 'N' | 'E' | 'S' | 'O';
 
+export type Orientacion = '/' | '\\';
+
 export type Pieza =
-  | { tipo: 'espejo'; x: number; y: number; orientacion: '/' | '\\'; fija?: boolean }
-  | { tipo: 'roca'; x: number; y: number };
+  | { tipo: 'espejo'; x: number; y: number; orientacion: Orientacion }
+  | { tipo: 'roca'; x: number; y: number }
+  | { tipo: 'arbusto'; x: number; y: number }
+  | { tipo: 'agua'; x: number; y: number };
 
 export interface Flor {
   x: number;
   y: number;
+}
+
+export interface Jugadora {
+  x: number;
+  y: number;
+  orientacion: Orientacion;
 }
 
 export interface Nivel {
@@ -15,6 +25,7 @@ export interface Nivel {
   ancho: number;
   alto: number;
   fuente: { x: number; y: number; dir: Direccion };
+  jugadora: Jugadora;
   piezas: Pieza[];
   flores: Flor[];
   movimientosOptimos?: number;
@@ -22,10 +33,10 @@ export interface Nivel {
 
 export interface EstadoTablero {
   nivelId: string;
-  piezas: Pieza[];
-  caminoRayo: { x: number; y: number }[];
-  floresIluminadas: number;
+  jugadora: Jugadora;
+  floresDespiertas: Flor[];
   floresTotales: number;
   movimientos: number;
   segundos: number;
+  caminoRayo: { x: number; y: number }[];
 }

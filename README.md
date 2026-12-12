@@ -1,6 +1,6 @@
 # Bosque de Luz
 
-Puzzle de luz y espejos: hay que llevar el rayo desde la fuente hasta las flores.
+Puzzle de luz: la jugadora es un cristal que camina por el claro, se inclina y despierta las flores con el rayo.
 
 ## Ejecutar
 

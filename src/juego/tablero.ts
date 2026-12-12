@@ -1,26 +1,33 @@
-import type { EstadoTablero, Nivel, Pieza } from '../contrato';
+import type { Direccion, EstadoTablero, Nivel } from '../contrato';
 import { emitir } from '../eventos';
-import { dibujar } from './dibujo';
-import { ajustarTamano, celdaEn, medir, prepararLienzo } from './geometria';
-import { anguloVisual, duracionFlor, limpiarGiros, prepararGiro } from './giros';
+import { aperturaDeFlor, limpiarBrotes, sincronizarBrotes } from './brotes';
 import { pintarHud } from './hud';
 import { enlazarInput } from './input';
-import { copiarPiezas, esEspejoGiratorio, piezaEn } from './piezas';
-import { trazarRayo, type ResultadoRayo } from './rayo';
+import { anguloEspejo } from './piezas';
+import {
+  crearPartida,
+  deshacerJugadora,
+  estadoDe,
+  inclinarJugadora,
+  moverJugadora,
+  reiniciarPartida,
+  type Partida,
+  type ResultadoAccion,
+} from './partida';
+import { anguloDe, duracionPaso, pose, type GiroVisual, type Viaje } from './presencia';
+import { pintarVista } from './vista';
 
-let nivel: Nivel | null = null;
-let piezas: Pieza[] = [];
-let resultado: ResultadoRayo | null = null;
-let movimientos = 0;
+let partida: Partida | null = null;
 let segundos = 0;
 let inicioMs = 0;
 let corriendo = false;
-let completado = false;
 let frame = 0;
 let animando = false;
 let listo = false;
 let alReiniciarExtra: (() => void) | null = null;
-const brotes = new Map<string, number>();
+let viaje: Viaje | null = null;
+let giro: GiroVisual | null = null;
+let temblorInicio = 0;
 
 function lienzo(): HTMLCanvasElement {
   const canvas = document.getElementById('tablero');
@@ -28,17 +35,13 @@ function lienzo(): HTMLCanvasElement {
   return canvas;
 }
 
+function juegoVisible(): boolean {
+  const juego = document.getElementById('juego');
+  return Boolean(juego && !juego.hidden);
+}
+
 export function obtenerEstadoTablero(): EstadoTablero | null {
-  if (!nivel || !resultado) return null;
-  return {
-    nivelId: nivel.id,
-    piezas: copiarPiezas(piezas),
-    caminoRayo: resultado.camino.map((punto) => ({ x: punto.x, y: punto.y })),
-    floresIluminadas: resultado.floresIluminadas.length,
-    floresTotales: nivel.flores.length,
-    movimientos,
-    segundos,
-  };
+  return partida ? estadoDe(partida, segundos) : null;
 }
 
 function publicar(): void {
@@ -46,61 +49,97 @@ function publicar(): void {
   if (estado) emitir('tablero-cambio', estado);
 }
 
-function recalcular(): boolean {
-  if (!nivel) return false;
-  resultado = trazarRayo(nivel, piezas);
-  const todas = nivel.flores.length > 0 && resultado.floresIluminadas.length === nivel.flores.length;
-  if (!todas || completado) return false;
-  completado = true;
-  corriendo = false;
-  segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
-  return true;
-}
-
-function aperturaDeFlor(x: number, y: number, ahora: number): number {
-  const clave = `${x},${y}`;
-  const iluminada = resultado?.floresIluminadas.some((flor) => flor.x === x && flor.y === y) ?? false;
-  if (!iluminada) {
-    brotes.delete(clave);
-    return 0;
-  }
-  const inicio = brotes.get(clave);
-  if (inicio === undefined) {
-    brotes.set(clave, ahora);
-    return 0;
-  }
-  return Math.min(1, (ahora - inicio) / duracionFlor);
-}
-
 function anunciar(gano: boolean): void {
-  if (gano && nivel) emitir('nivel-completado', { nivelId: nivel.id, movimientos, segundos });
+  if (!gano || !partida) return;
+  segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
+  corriendo = false;
+  emitir('nivel-completado', { nivelId: partida.nivel.id, movimientos: partida.movimientos, segundos });
+}
+
+function ocupada(ahora: number): boolean {
+  if (viaje && ahora - viaje.inicio < duracionPaso) return true;
+  return Boolean(giro && ahora - giro.inicio < duracionPaso);
+}
+
+function trasAccion(resultado: ResultadoAccion, ahora: number): void {
+  if (!partida || resultado === 'vacio' || resultado === 'bloqueado') return;
+  sincronizarBrotes(partida.despiertas, ahora);
+  pintarHud(partida.nivel.nombre, partida.movimientos, segundos);
+  publicar();
+  anunciar(resultado === 'ganado');
+}
+
+function mover(dir: Direccion): void {
+  if (!partida || !juegoVisible() || partida.completada) return;
+  const ahora = performance.now();
+  if (ocupada(ahora)) return;
+  const desdeX = partida.jugadora.x;
+  const desdeY = partida.jugadora.y;
+  const resultado = moverJugadora(partida, dir);
+  if (resultado === 'bloqueado') {
+    temblorInicio = ahora;
+    return;
+  }
+  viaje = { x0: desdeX, y0: desdeY, x1: partida.jugadora.x, y1: partida.jugadora.y, inicio: ahora };
+  trasAccion(resultado, ahora);
+}
+
+function inclinar(): void {
+  if (!partida || !juegoVisible() || partida.completada) return;
+  const ahora = performance.now();
+  if (ocupada(ahora)) return;
+  const desde = anguloDe(giro, partida.jugadora.orientacion, ahora).angulo;
+  const resultado = inclinarJugadora(partida);
+  giro = { desde, hasta: anguloEspejo(partida.jugadora.orientacion), inicio: ahora };
+  trasAccion(resultado, ahora);
+}
+
+function deshacer(): void {
+  if (!partida || !juegoVisible()) return;
+  const ahora = performance.now();
+  const visual = pose(viaje, partida.jugadora.x, partida.jugadora.y, ahora);
+  const anguloPrevio = anguloDe(giro, partida.jugadora.orientacion, ahora).angulo;
+  const resultado = deshacerJugadora(partida);
+  if (resultado === 'vacio') return;
+  alReiniciarExtra?.();
+  viaje = { x0: visual.x, y0: visual.y, x1: partida.jugadora.x, y1: partida.jugadora.y, inicio: ahora };
+  giro = { desde: anguloPrevio, hasta: anguloEspejo(partida.jugadora.orientacion), inicio: ahora };
+  temblorInicio = 0;
+  if (!partida.completada) corriendo = true;
+  trasAccion(resultado, ahora);
+}
+
+function reiniciar(): void {
+  if (!partida || !juegoVisible()) return;
+  alReiniciarExtra?.();
+  reiniciarPartida(partida);
+  viaje = null;
+  giro = null;
+  temblorInicio = 0;
+  limpiarBrotes();
+  sincronizarBrotes(partida.despiertas, performance.now());
+  segundos = 0;
+  inicioMs = performance.now();
+  corriendo = true;
+  pintarHud(partida.nivel.nombre, partida.movimientos, segundos);
+  publicar();
+  anunciar(partida.completada);
 }
 
 function cuadro(ahora: number): void {
-  if (!animando) return;
+  if (!animando || !partida) return;
   frame = requestAnimationFrame(cuadro);
-  if (!nivel || !resultado) return;
   if (corriendo) {
     const transcurridos = Math.max(0, Math.floor((ahora - inicioMs) / 1000));
     if (transcurridos !== segundos) {
       segundos = transcurridos;
-      if (nivel) pintarHud(nivel.nombre, movimientos, segundos);
+      pintarHud(partida.nivel.nombre, partida.movimientos, segundos);
     }
   }
-  const canvas = lienzo();
-  ajustarTamano(canvas, nivel.ancho, nivel.alto);
-  if (canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
-  const geo = medir(canvas, nivel.ancho, nivel.alto);
-  dibujar(prepararLienzo(canvas), {
-    geo,
-    nivel,
-    piezas,
-    resultado,
-    ahora,
-    aperturaDe: (x, y) => aperturaDeFlor(x, y, ahora),
-    iluminadas: new Set(resultado.floresIluminadas.map((flor) => `${flor.x},${flor.y}`)),
-    anguloDe: (espejo) => anguloVisual(espejo, ahora),
-  });
+  const vista = pintarVista(lienzo(), partida, ahora, { viaje, giro, temblorInicio }, (x, y) => aperturaDeFlor(x, y, ahora));
+  viaje = vista.viaje;
+  giro = vista.giro;
+  temblorInicio = vista.temblorInicio;
 }
 
 function asegurarBucle(): void {
@@ -110,33 +149,19 @@ function asegurarBucle(): void {
 }
 
 export function iniciarTablero(nuevo: Nivel): void {
-  nivel = nuevo;
-  piezas = copiarPiezas(nuevo.piezas);
-  movimientos = 0;
+  partida = crearPartida(nuevo);
   segundos = 0;
   inicioMs = performance.now();
   corriendo = true;
-  completado = false;
-  brotes.clear();
-  limpiarGiros();
-  const gano = recalcular();
-  pintarHud(nuevo.nombre, movimientos, segundos);
+  viaje = null;
+  giro = null;
+  temblorInicio = 0;
+  limpiarBrotes();
+  sincronizarBrotes(partida.despiertas, inicioMs);
+  pintarHud(nuevo.nombre, 0, 0);
   publicar();
   asegurarBucle();
-  anunciar(gano);
-}
-
-function girar(x: number, y: number): void {
-  if (!nivel || completado) return;
-  const pieza = piezaEn(piezas, x, y);
-  if (!pieza || !esEspejoGiratorio(pieza)) return;
-  const ahora = performance.now();
-  pieza.orientacion = prepararGiro(pieza, ahora);
-  movimientos += 1;
-  const gano = recalcular();
-  if (nivel) pintarHud(nivel.nombre, movimientos, segundos);
-  publicar();
-  anunciar(gano);
+  anunciar(partida.completada);
 }
 
 export function alReiniciar(fn: () => void): void {
@@ -146,21 +171,8 @@ export function alReiniciar(fn: () => void): void {
 export function prepararJuego(): void {
   if (listo) return;
   listo = true;
-  const canvas = lienzo();
-  enlazarInput(
-    canvas,
-    girar,
-    (px, py) => (nivel ? celdaEn(medir(canvas, nivel.ancho, nivel.alto), px, py, nivel.ancho, nivel.alto) : null),
-    (x, y) => {
-      const pieza = piezaEn(piezas, x, y);
-      return !completado && Boolean(pieza && esEspejoGiratorio(pieza));
-    },
-  );
-  document.getElementById('btn-reiniciar')?.addEventListener('click', () => {
-    if (!nivel) return;
-    alReiniciarExtra?.();
-    iniciarTablero(nivel);
-  });
+  enlazarInput(lienzo(), { mover, inclinar, deshacer, reiniciar, activo: juegoVisible });
+  document.getElementById('btn-reiniciar')?.addEventListener('click', reiniciar);
 }
 
 export function mostrarTablero(): void {
@@ -178,6 +190,5 @@ export function ocultarTablero(): void {
 
 export function soltarTablero(): void {
   ocultarTablero();
-  nivel = null;
-  resultado = null;
+  partida = null;
 }

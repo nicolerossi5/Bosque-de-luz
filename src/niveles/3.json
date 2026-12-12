@@ -1,19 +1,14 @@
 {
   "id": "3",
-  "nombre": "Dos flores",
-  "ancho": 6,
-  "alto": 6,
-  "fuente": { "x": 0, "y": 4, "dir": "E" },
+  "nombre": "El susurro verde",
+  "ancho": 5,
+  "alto": 5,
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadora": { "x": 0, "y": 4, "orientacion": "\\" },
   "piezas": [
-    { "tipo": "espejo", "x": 2, "y": 4, "orientacion": "\\" },
-    { "tipo": "espejo", "x": 2, "y": 1, "orientacion": "\\" },
-    { "tipo": "espejo", "x": 5, "y": 1, "orientacion": "\\", "fija": true },
-    { "tipo": "roca", "x": 3, "y": 4 },
-    { "tipo": "roca", "x": 4, "y": 4 }
+    { "tipo": "arbusto", "x": 1, "y": 2 },
+    { "tipo": "arbusto", "x": 2, "y": 2 }
   ],
-  "flores": [
-    { "x": 2, "y": 2 },
-    { "x": 5, "y": 3 }
-  ],
-  "movimientosOptimos": 2
+  "flores": [{ "x": 4, "y": 4 }],
+  "movimientosOptimos": 6
 }

@@ -18,7 +18,7 @@ export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
   const mov = opciones.movimientos === 1 ? '1 movimiento' : `${opciones.movimientos} movimientos`;
   const optimo = opciones.optimo === undefined ? '' : ` · se puede en ${opciones.optimo}`;
   caja.append(
-    titulo('La flor se abre'),
+    titulo('El claro despierta'),
     parrafo(`${opciones.nombre}. La luz encontró el camino.`),
     parrafo(`${mov}${optimo}`, 'cifras'),
     parrafo(`Tiempo ${formatearTiempo(opciones.segundos)}`, 'cifras'),

@@ -1,0 +1,11 @@
+{
+  "id": "5",
+  "nombre": "El espejo dormido",
+  "ancho": 6,
+  "alto": 6,
+  "fuente": { "x": 0, "y": 1, "dir": "E" },
+  "jugadora": { "x": 4, "y": 3, "orientacion": "\\" },
+  "piezas": [{ "tipo": "espejo", "x": 2, "y": 4, "orientacion": "/" }],
+  "flores": [{ "x": 0, "y": 4 }],
+  "movimientosOptimos": 4
+}

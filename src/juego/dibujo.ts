@@ -1,18 +1,18 @@
 import type { Nivel } from '../contrato';
+import { dibujarEspejoFijo, dibujarJugadora } from './cristales';
 import type { Geometria } from './geometria';
-import type { Espejo } from './piezas';
+import { dibujarAgua, dibujarArbusto, dibujarFlor, dibujarFuente, dibujarRoca } from './naturaleza';
+import { anguloEspejo } from './piezas';
 import { paso, type ResultadoRayo } from './rayo';
-import { dibujarEspejo, dibujarFlor, dibujarFuente, dibujarMusgo, dibujarRoca } from './sprites';
 
 export interface Escena {
   geo: Geometria;
   nivel: Nivel;
-  piezas: Nivel['piezas'];
   resultado: ResultadoRayo;
   ahora: number;
   aperturaDe: (x: number, y: number) => number;
-  iluminadas: Set<string>;
-  anguloDe: (espejo: Espejo) => number;
+  despiertas: Set<string>;
+  jugadora: { x: number; y: number; angulo: number; temblor: number; tocada: boolean };
 }
 
 interface Punto {
@@ -31,8 +31,13 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const { geo, nivel } = escena;
   dibujarBruma(ctx, geo, nivel.ancho, nivel.alto);
   dibujarRejilla(ctx, geo, nivel.ancho, nivel.alto);
-  dibujarDescansos(ctx, escena);
-  for (const pieza of escena.piezas) {
+  for (const pieza of nivel.piezas) {
+    if (pieza.tipo === 'agua') dibujarAgua(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
+  }
+  for (const pieza of nivel.piezas) {
+    if (pieza.tipo === 'arbusto') dibujarArbusto(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
+  }
+  for (const pieza of nivel.piezas) {
     if (pieza.tipo === 'roca') dibujarRoca(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
   dibujarRayo(ctx, escena);
@@ -41,24 +46,27 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
       ctx,
       centro(geo, flor.x, flor.y),
       geo.celda,
-      escena.iluminadas.has(`${flor.x},${flor.y}`),
+      escena.despiertas.has(`${flor.x},${flor.y}`),
       escena.aperturaDe(flor.x, flor.y),
       escena.ahora,
     );
   }
-  for (const pieza of escena.piezas) {
+  for (const pieza of nivel.piezas) {
     if (pieza.tipo !== 'espejo') continue;
-    dibujarEspejo(ctx, centro(geo, pieza.x, pieza.y), geo.celda, escena.anguloDe(pieza), pieza.fija === true, escena.ahora);
+    dibujarEspejoFijo(ctx, centro(geo, pieza.x, pieza.y), geo.celda, anguloEspejo(pieza.orientacion), escena.ahora);
   }
+  const jugadora = escena.jugadora;
+  dibujarJugadora(
+    ctx,
+    centro(geo, jugadora.x, jugadora.y),
+    geo.celda,
+    jugadora.angulo,
+    jugadora.tocada,
+    escena.ahora,
+    jugadora.temblor,
+  );
   const fuente = centro(geo, nivel.fuente.x, nivel.fuente.y);
   dibujarFuente(ctx, fuente.x, fuente.y, geo.celda, escena.ahora);
-}
-
-function dibujarDescansos(ctx: CanvasRenderingContext2D, escena: Escena): void {
-  const { geo } = escena;
-  for (const pieza of escena.piezas) {
-    dibujarMusgo(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
-  }
 }
 
 function dibujarBruma(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
@@ -67,10 +75,8 @@ function dibujarBruma(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: n
   const y = geo.origenY - pad;
   const ancho = geo.celda * columnas + pad * 2;
   const alto = geo.celda * filas + pad * 2;
-  const cx = x + ancho / 2;
-  const cy = y + alto / 2;
   const alcance = Math.max(ancho, alto) * 0.58;
-  const bruma = ctx.createRadialGradient(cx, cy, alcance * 0.2, cx, cy, alcance);
+  const bruma = ctx.createRadialGradient(x + ancho / 2, y + alto / 2, alcance * 0.2, x + ancho / 2, y + alto / 2, alcance);
   bruma.addColorStop(0, 'rgba(5, 8, 14, 0.34)');
   bruma.addColorStop(0.62, 'rgba(5, 8, 14, 0.14)');
   bruma.addColorStop(1, 'rgba(5, 8, 14, 0)');
@@ -136,9 +142,9 @@ function dibujarRayo(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const camino = new Path2D();
   camino.moveTo(puntos[0].x, puntos[0].y);
   for (let i = 1; i < puntos.length; i += 1) camino.lineTo(puntos[i].x, puntos[i].y);
-
   const pulso = 0.75 + 0.25 * Math.sin(escena.ahora / 260);
   const grosor = escena.geo.celda * 0.1;
+  const largo = largoDe(puntos);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -153,8 +159,8 @@ function dibujarRayo(ctx: CanvasRenderingContext2D, escena: Escena): void {
   ctx.lineWidth = grosor * 0.42;
   ctx.stroke(camino);
   ctx.shadowBlur = 0;
-  ctx.setLineDash([escena.geo.celda * 0.22, Math.max(largoDe(puntos), 1)]);
-  ctx.lineDashOffset = -((escena.ahora * 0.16) % (largoDe(puntos) + escena.geo.celda));
+  ctx.setLineDash([escena.geo.celda * 0.22, Math.max(largo, 1)]);
+  ctx.lineDashOffset = -((escena.ahora * 0.16) % (largo + escena.geo.celda));
   ctx.strokeStyle = 'rgba(255, 255, 245, 0.92)';
   ctx.lineWidth = grosor * 0.55;
   ctx.stroke(camino);

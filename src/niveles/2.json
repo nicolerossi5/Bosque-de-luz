@@ -1,15 +1,11 @@
 {
   "id": "2",
-  "nombre": "El recodo",
+  "nombre": "La inclinación",
   "ancho": 5,
   "alto": 5,
-  "fuente": { "x": 0, "y": 1, "dir": "E" },
-  "piezas": [
-    { "tipo": "espejo", "x": 3, "y": 1, "orientacion": "/" },
-    { "tipo": "espejo", "x": 3, "y": 3, "orientacion": "\\" },
-    { "tipo": "roca", "x": 4, "y": 1 },
-    { "tipo": "roca", "x": 3, "y": 0 }
-  ],
-  "flores": [{ "x": 1, "y": 3 }],
-  "movimientosOptimos": 2
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadora": { "x": 3, "y": 3, "orientacion": "/" },
+  "piezas": [],
+  "flores": [{ "x": 2, "y": 4 }],
+  "movimientosOptimos": 3
 }

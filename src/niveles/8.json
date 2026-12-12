@@ -1,0 +1,18 @@
+{
+  "id": "8",
+  "nombre": "La última senda",
+  "ancho": 7,
+  "alto": 6,
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadora": { "x": 0, "y": 5, "orientacion": "\\" },
+  "piezas": [
+    { "tipo": "agua", "x": 3, "y": 2 },
+    { "tipo": "espejo", "x": 5, "y": 4, "orientacion": "/" }
+  ],
+  "flores": [
+    { "x": 2, "y": 0 },
+    { "x": 4, "y": 5 },
+    { "x": 0, "y": 4 }
+  ],
+  "movimientosOptimos": 12
+}

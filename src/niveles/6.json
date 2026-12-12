@@ -1,0 +1,14 @@
+{
+  "id": "6",
+  "nombre": "Dos luciérnagas",
+  "ancho": 6,
+  "alto": 5,
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadora": { "x": 0, "y": 4, "orientacion": "\\" },
+  "piezas": [],
+  "flores": [
+    { "x": 2, "y": 4 },
+    { "x": 5, "y": 0 }
+  ],
+  "movimientosOptimos": 8
+}

@@ -1,13 +1,11 @@
 {
   "id": "1",
-  "nombre": "El primer rayo",
+  "nombre": "El primer paso",
   "ancho": 5,
   "alto": 5,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
-  "piezas": [
-    { "tipo": "espejo", "x": 3, "y": 2, "orientacion": "/" },
-    { "tipo": "roca", "x": 3, "y": 0 }
-  ],
-  "flores": [{ "x": 3, "y": 4 }],
-  "movimientosOptimos": 1
+  "jugadora": { "x": 3, "y": 3, "orientacion": "\\" },
+  "piezas": [],
+  "flores": [{ "x": 2, "y": 4 }],
+  "movimientosOptimos": 2
 }

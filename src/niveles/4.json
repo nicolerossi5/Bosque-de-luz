@@ -1,0 +1,15 @@
+{
+  "id": "4",
+  "nombre": "El arroyo",
+  "ancho": 6,
+  "alto": 5,
+  "fuente": { "x": 0, "y": 1, "dir": "E" },
+  "jugadora": { "x": 4, "y": 4, "orientacion": "\\" },
+  "piezas": [
+    { "tipo": "agua", "x": 1, "y": 1 },
+    { "tipo": "agua", "x": 2, "y": 1 },
+    { "tipo": "agua", "x": 3, "y": 1 }
+  ],
+  "flores": [{ "x": 5, "y": 3 }],
+  "movimientosOptimos": 4
+}

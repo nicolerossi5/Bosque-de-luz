@@ -1,4 +1,4 @@
-import type { Direccion, Flor, Nivel, Pieza } from '../contrato';
+import type { Direccion, Flor, Jugadora, Nivel, Pieza } from '../contrato';
 import { piezaEn } from './piezas';
 
 export type MotivoFin = 'borde' | 'roca' | 'bucle' | 'limite';
@@ -41,12 +41,14 @@ function fuera(nivel: Pick<Nivel, 'ancho' | 'alto'>, x: number, y: number): bool
 
 /**
  * Avanza casilla por casilla desde la fuente.
- * Una flor en el camino queda iluminada y el rayo sigue.
- * Una roca, el borde o un estado repetido (bucle) lo detienen.
+ * La jugadora y los espejos fijos reflejan. Las rocas detienen la luz.
+ * Arbustos y agua no la detienen. Una flor en el camino se marca y el rayo sigue.
+ * El borde o un estado repetido (bucle) también lo paran.
  */
 export function trazarRayo(
   nivel: Pick<Nivel, 'ancho' | 'alto' | 'fuente' | 'flores'>,
   piezas: Pieza[],
+  jugadora: Jugadora,
 ): ResultadoRayo {
   const camino: { x: number; y: number }[] = [];
   const floresIluminadas: Flor[] = [];
@@ -89,6 +91,7 @@ export function trazarRayo(
     }
 
     if (pieza?.tipo === 'espejo') dir = reflejar(pieza.orientacion, dir);
+    if (x === jugadora.x && y === jugadora.y) dir = reflejar(jugadora.orientacion, dir);
 
     const avance = DELTA[dir];
     const nx = x + avance.x;

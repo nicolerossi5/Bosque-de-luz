@@ -182,12 +182,52 @@ button:focus-visible {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: max(3vh, 12px);
+  padding-bottom: 112px;
 }
 #tablero {
   touch-action: none;
   max-width: 100%;
   max-height: 60vh;
+}
+#controles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+#cruceta {
+  display: grid;
+  grid-template-columns: 46px 46px 46px;
+  grid-template-areas: ". norte ." "oeste sur este";
+  gap: 4px;
+  pointer-events: auto;
+}
+.flecha[data-dir="N"] { grid-area: norte; }
+.flecha[data-dir="O"] { grid-area: oeste; }
+.flecha[data-dir="S"] { grid-area: sur; }
+.flecha[data-dir="E"] { grid-area: este; }
+.flecha, #btn-inclinar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 232, 206, 0.22);
+  background: rgba(8, 12, 18, 0.38);
+  color: var(--tinta);
+  font-size: 0.85rem;
+}
+#btn-inclinar {
+  width: auto;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-family: var(--serif);
+  pointer-events: auto;
 }
 .error-fatal {
   position: fixed;

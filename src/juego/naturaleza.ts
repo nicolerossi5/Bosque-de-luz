@@ -1,0 +1,131 @@
+interface Punto {
+  x: number;
+  y: number;
+}
+
+export function dibujarRoca(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  ctx.save();
+  ctx.translate(punto.x, punto.y + celda * 0.02);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(0, celda * 0.12, celda * 0.22, celda * 0.06, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3c342c';
+  ctx.beginPath();
+  ctx.moveTo(-celda * 0.22, celda * 0.08);
+  ctx.quadraticCurveTo(-celda * 0.28, -celda * 0.08, -celda * 0.04, -celda * 0.18);
+  ctx.quadraticCurveTo(celda * 0.12, -celda * 0.26, celda * 0.22, -celda * 0.04);
+  ctx.quadraticCurveTo(celda * 0.26, celda * 0.1, celda * 0.04, celda * 0.14);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7a7268';
+  ctx.beginPath();
+  ctx.ellipse(-celda * 0.05, -celda * 0.06, celda * 0.07, celda * 0.035, -0.7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6d8f62';
+  ctx.beginPath();
+  ctx.ellipse(celda * 0.08, celda * 0.04, celda * 0.05, celda * 0.022, 0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function dibujarArbusto(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  ctx.save();
+  ctx.translate(punto.x, punto.y);
+  const copas = [
+    { x: -celda * 0.1, y: celda * 0.05, r: 0.16, color: '#2c6438' },
+    { x: celda * 0.11, y: celda * 0.04, r: 0.15, color: '#214e2e' },
+    { x: 0, y: -celda * 0.08, r: 0.18, color: '#3c8a48' },
+  ];
+  for (const copa of copas) {
+    ctx.fillStyle = copa.color;
+    ctx.beginPath();
+    ctx.arc(copa.x, copa.y, celda * copa.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(214, 236, 170, 0.55)';
+  ctx.beginPath();
+  ctx.arc(-celda * 0.02, -celda * 0.13, celda * 0.045, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function dibujarAgua(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  ctx.save();
+  ctx.translate(punto.x, punto.y + celda * 0.02);
+  const charco = ctx.createRadialGradient(0, 0, celda * 0.02, 0, 0, celda * 0.28);
+  charco.addColorStop(0, 'rgba(186, 228, 240, 0.62)');
+  charco.addColorStop(0.55, 'rgba(72, 150, 186, 0.4)');
+  charco.addColorStop(1, 'rgba(40, 90, 130, 0)');
+  ctx.fillStyle = charco;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, celda * 0.3, celda * 0.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(236, 250, 255, 0.7)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.ellipse(-celda * 0.02, -celda * 0.015, celda * 0.09, celda * 0.035, -0.4, Math.PI, Math.PI * 1.85);
+  ctx.stroke();
+  ctx.restore();
+}
+
+export function dibujarFlor(
+  ctx: CanvasRenderingContext2D,
+  punto: Punto,
+  celda: number,
+  despierta: boolean,
+  apertura: number,
+  ahora: number,
+): void {
+  const abierta = despierta ? apertura : 0;
+  ctx.save();
+  ctx.translate(punto.x, punto.y);
+  if (abierta > 0.02) {
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, celda * 0.42);
+    glow.addColorStop(0, `rgba(255, 186, 110, ${0.18 + abierta * 0.6})`);
+    glow.addColorStop(1, 'rgba(255, 186, 110, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, celda * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.scale(0.48 + abierta * 0.62, 0.48 + abierta * 0.62);
+  ctx.rotate(abierta * Math.sin(ahora / 480) * 0.1);
+  for (let petalo = 0; petalo < 5; petalo += 1) {
+    ctx.rotate((Math.PI * 2) / 5);
+    ctx.fillStyle = abierta > 0.08 ? `hsl(${330 + petalo * 8} 76% ${58 + abierta * 10}%)` : '#8d8a92';
+    ctx.beginPath();
+    ctx.ellipse(0, -celda * (0.08 + abierta * 0.08), celda * 0.055, celda * (0.08 + abierta * 0.07), 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = abierta > 0.08 ? '#ffe7a8' : '#6e6b73';
+  ctx.beginPath();
+  ctx.arc(0, 0, celda * 0.055, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function dibujarFuente(ctx: CanvasRenderingContext2D, cx: number, cy: number, celda: number, ahora: number): void {
+  const late = 0.84 + 0.16 * Math.sin(ahora / 460);
+  const radio = celda * 0.34 * late;
+  const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radio);
+  halo.addColorStop(0, `rgba(255, 244, 214, ${0.55 + late * 0.25})`);
+  halo.addColorStop(0.42, 'rgba(255, 196, 96, 0.28)');
+  halo.addColorStop(1, 'rgba(255, 180, 70, 0)');
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radio, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(late, late * 1.2);
+  ctx.fillStyle = '#fff8ea';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, celda * 0.055, celda * 0.08, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 214, 140, 0.85)';
+  ctx.beginPath();
+  ctx.ellipse(-celda * 0.012, -celda * 0.02, celda * 0.02, celda * 0.028, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}

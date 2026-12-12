@@ -2,7 +2,7 @@ import type { EstadoTablero } from './contrato';
 
 export interface EventosJuego {
   'nivel-completado': { nivelId: string; movimientos: number; segundos: number };
-  /** Al cargar un nivel, al reiniciarlo y cada vez que se gira una pieza. */
+  /** Al cargar un nivel, al reiniciarlo y tras cada movimiento. */
   'tablero-cambio': EstadoTablero;
 }
 
