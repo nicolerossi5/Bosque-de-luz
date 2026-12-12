@@ -114,13 +114,13 @@
 #espiritu-bosque .llamar, #espiritu-bosque .burbuja { pointer-events: auto; }
 #espiritu-bosque.hablando .burbuja { pointer-events: auto; }
 #espiritu-bosque:not(.hablando) .burbuja { pointer-events: none; }
-/* El botón va a la derecha, a media altura, para no tapar los controles del juego */
-#espiritu-bosque .llamar { top: 46%; bottom: auto; right: 18px; padding: 0; }
+/* El botón va arriba a la derecha, separado de la esquina, sin tapar el encabezado del nivel */
+#espiritu-bosque .llamar { top: clamp(22px, 4vh, 40px); bottom: auto; right: clamp(28px, 4vw, 64px); padding: 0; }
 #espiritu-bosque:not(.jugando) .llamar { display: none; }
 #espiritu-bosque .burbuja button[hidden] { display: none; }
 @media (max-width: 640px) {
   #espiritu-bosque { --ancho-espiritu: 150px; }
-  #espiritu-bosque .llamar { width: 60px; height: 60px; top: 38%; right: 10px; }
+  #espiritu-bosque .llamar { width: 60px; height: 60px; top: 96px; right: 16px; }
   #espiritu-bosque .llamar img { width: 48px; height: 48px; }
   #espiritu-bosque .burbuja { width: min(330px, 88vw); }
 }
