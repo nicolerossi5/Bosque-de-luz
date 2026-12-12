@@ -2,5 +2,8 @@ node_modules
 dist
 dist-server
 .amplify
+scripts/candidato-*.json
+.env
+.env.*
 *.local
 .DS_Store
