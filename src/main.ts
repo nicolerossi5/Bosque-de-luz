@@ -10,10 +10,11 @@ import {
   prepararJuego,
   soltarTablero,
 } from './juego';
+import { cargarProgreso, estrellasDe, guardarProgreso, type Progreso } from './juego/progreso';
 import { niveles } from './niveles';
 import { iniciarBosque, setLuzDelBosque } from './mundo/bosque';
 import { iniciarEspiritu } from './espiritu/espiritu';
-import { ocultarPantallas } from './pantallas/comun';
+import { despedir } from './pantallas/comun';
 import { mostrarNivelCompletado } from './pantallas/completado';
 import { mostrarFinal } from './pantallas/final';
 import { mostrarInicio } from './pantallas/inicio';
@@ -25,25 +26,34 @@ const bosque = document.getElementById('bosque');
 if (!bosque) throw new Error('Falta #bosque');
 iniciarBosque(bosque);
 
-const completados = new Set<string>();
+const progreso: Progreso = cargarProgreso();
 let vista = 0;
 const demora = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 280 : DEMORA_COMPLETADO_MS;
 
 function actualizarLuz(): void {
-  setLuzDelBosque(completados.size / niveles.length);
+  setLuzDelBosque(progreso.completados.length / niveles.length);
+}
+
+function anotarVictoria(nivelId: string, estrellas: 1 | 2 | 3): void {
+  if (!progreso.completados.includes(nivelId)) progreso.completados.push(nivelId);
+  const previas = progreso.estrellas[nivelId] ?? 0;
+  if (estrellas > previas) progreso.estrellas[nivelId] = estrellas;
+  guardarProgreso(progreso);
+  actualizarLuz();
 }
 
 function jugar(nivel: Nivel): void {
   vista += 1;
-  ocultarPantallas();
-  mostrarTablero();
-  iniciarTablero(nivel);
+  despedir(() => {
+    mostrarTablero();
+    iniciarTablero(nivel);
+  });
 }
 
 function irAlMapa(): void {
   vista += 1;
   soltarTablero();
-  mostrarMapa(niveles, completados, jugar);
+  mostrarMapa(niveles, progreso, jugar);
 }
 
 function irAlInicio(): void {
@@ -55,11 +65,8 @@ function irAlInicio(): void {
 function irAlFinal(): void {
   vista += 1;
   soltarTablero();
-  mostrarFinal(irAlMapa, () => {
-    completados.clear();
-    actualizarLuz();
-    irAlMapa();
-  });
+  const total = Object.values(progreso.estrellas).reduce((suma, n) => suma + n, 0);
+  mostrarFinal(total, niveles.length * 3, irAlMapa);
 }
 
 function arrancar(): void {
@@ -70,27 +77,29 @@ function arrancar(): void {
   document.getElementById('btn-mapa')?.addEventListener('click', irAlMapa);
   escuchar('nivel-completado', (datos) => {
     const marca = vista;
-    completados.add(datos.nivelId);
-    actualizarLuz();
     window.setTimeout(() => {
       if (marca !== vista) return;
       const indice = niveles.findIndex((nivel) => nivel.id === datos.nivelId);
       const actual = niveles[indice];
+      const estrellas = estrellasDe(datos.movimientos, actual?.movimientosOptimos);
+      anotarVictoria(datos.nivelId, estrellas);
       const siguiente = indice >= 0 ? niveles[indice + 1] : undefined;
-      const bosqueCompleto = completados.size === niveles.length;
+      const esUltimo = indice === niveles.length - 1;
       ocultarTablero();
+      if (esUltimo && progreso.completados.length === niveles.length) {
+        irAlFinal();
+        return;
+      }
       mostrarNivelCompletado({
         nombre: actual?.nombre ?? 'Claro',
         movimientos: datos.movimientos,
         segundos: datos.segundos,
-        optimo: actual?.movimientosOptimos,
-        bosqueCompleto,
-        haySiguiente: Boolean(siguiente) && !bosqueCompleto,
+        estrellas,
+        haySiguiente: Boolean(siguiente),
         alSiguiente: () => {
           if (siguiente) jugar(siguiente);
         },
         alMapa: irAlMapa,
-        alFinal: irAlFinal,
       });
     }, demora);
   });

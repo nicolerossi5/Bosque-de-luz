@@ -1,23 +1,82 @@
+import './pantallas.css';
+
+function reducido(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function raizPantallas(): HTMLElement {
+  const raiz = document.getElementById('pantallas');
+  if (!raiz) throw new Error('Falta #pantallas');
+  return raiz;
+}
+
+function alSalir(nodo: Element, despues: () => void): void {
+  if (reducido()) {
+    despues();
+    return;
+  }
+  nodo.classList.remove('entra');
+  nodo.classList.add('sale');
+  let listo = false;
+  const terminar = () => {
+    if (listo) return;
+    listo = true;
+    despues();
+  };
+  nodo.addEventListener('animationend', (evento: Event) => {
+    const animacion = evento as AnimationEvent;
+    if (animacion.target === nodo && animacion.animationName === 'pantalla-sale') terminar();
+  });
+  window.setTimeout(terminar, 380);
+}
+
 export function ocultarPantallas(): void {
   const raiz = document.getElementById('pantallas');
   if (!raiz) return;
   raiz.hidden = true;
+  raiz.style.pointerEvents = '';
   raiz.replaceChildren();
 }
 
-export function tarjeta(): HTMLElement {
+/** Sale la pantalla actual, si la hay, y entra la nueva. */
+export function presentar(armar: (caja: HTMLElement) => void, clase = ''): void {
+  const raiz = raizPantallas();
+  const mostrar = () => {
+    raiz.hidden = false;
+    raiz.style.pointerEvents = '';
+    raiz.replaceChildren();
+    const caja = document.createElement('section');
+    caja.className = ['tarjeta', 'entra', clase].filter(Boolean).join(' ');
+    armar(caja);
+    raiz.append(caja);
+    caja.querySelector<HTMLButtonElement>('.boton-principal, .claro:not(:disabled)')?.focus();
+  };
+  const actual = raiz.querySelector('.tarjeta');
+  if (raiz.hidden || !actual) {
+    mostrar();
+    return;
+  }
+  raiz.style.pointerEvents = 'none';
+  alSalir(actual, mostrar);
+}
+
+/** Deja ver el juego debajo mientras la pantalla se va. */
+export function despedir(despues: () => void): void {
   const raiz = document.getElementById('pantallas');
-  if (!raiz) throw new Error('Falta #pantallas');
-  raiz.hidden = false;
-  raiz.replaceChildren();
-  const caja = document.createElement('section');
-  caja.className = 'tarjeta';
-  raiz.append(caja);
-  return caja;
+  const actual = raiz?.querySelector('.tarjeta');
+  if (!raiz || raiz.hidden || !actual) {
+    ocultarPantallas();
+    despues();
+    return;
+  }
+  raiz.style.pointerEvents = 'none';
+  despues();
+  alSalir(actual, () => ocultarPantallas());
 }
 
-export function titulo(texto: string): HTMLHeadingElement {
+export function titulo(texto: string, clase?: string): HTMLHeadingElement {
   const nodo = document.createElement('h1');
+  if (clase) nodo.className = clase;
   nodo.textContent = texto;
   return nodo;
 }
@@ -36,4 +95,19 @@ export function boton(texto: string, alClick: () => void, clase: string): HTMLBu
   nodo.textContent = texto;
   nodo.addEventListener('click', alClick);
   return nodo;
+}
+
+export function filaEstrellas(llenas: number, total = 3): HTMLSpanElement {
+  const fila = document.createElement('span');
+  fila.className = 'estrellas';
+  fila.setAttribute('role', 'img');
+  fila.setAttribute('aria-label', `${llenas} de ${total} estrellas`);
+  for (let i = 1; i <= total; i += 1) {
+    const estrella = document.createElement('span');
+    estrella.className = i <= llenas ? 'llena' : 'vacia';
+    estrella.textContent = '★';
+    estrella.setAttribute('aria-hidden', 'true');
+    fila.append(estrella);
+  }
+  return fila;
 }

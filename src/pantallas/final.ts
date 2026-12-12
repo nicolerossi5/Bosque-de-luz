@@ -1,11 +1,12 @@
-import { boton, parrafo, tarjeta, titulo } from './comun';
+import { boton, parrafo, presentar, titulo } from './comun';
 
-export function mostrarFinal(alMapa: () => void, alEmpezar: () => void): void {
-  const caja = tarjeta();
-  caja.append(
-    titulo('El bosque respira'),
-    parrafo('Las flores devolvieron el color. La luz ya no se pierde entre los troncos.'),
-    boton('Volver al mapa', alMapa, 'boton-principal'),
-    boton('Recorrer otra vez', alEmpezar, 'boton-fantasma'),
-  );
+export function mostrarFinal(estrellas: number, maximo: number, alJugar: () => void): void {
+  presentar((caja) => {
+    caja.append(
+      titulo('El bosque ha despertado'),
+      parrafo(`${estrellas} de ${maximo} estrellas`, 'total-estrellas'),
+      parrafo('La luz ya recorre los claros.'),
+      boton('Volver a jugar', alJugar, 'boton-principal'),
+    );
+  }, 'final');
 }
