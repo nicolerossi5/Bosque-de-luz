@@ -26,10 +26,12 @@
   box-shadow: 0 0 18px rgba(255, 196, 100, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(140, 80, 20, 0.35);
 }
 .boton-principal::before,
-.boton-principal::after {
-  content: '✦';
+.boton-principal::after,
+.guia-siguiente::before,
+.guia-siguiente::after {
+  content: '✦' / '';
   font-size: 0.7rem;
-  color: #8a5a1c;
+  color: var(--color-estrella-boton, #8a5a1c);
 }
 
 .boton-fantasma {

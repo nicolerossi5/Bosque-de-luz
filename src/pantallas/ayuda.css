@@ -98,7 +98,17 @@
 }
 .guia-nav .guia-boton { min-width: 118px; }
 .guia-anterior { --claro-guia: #594978; --oscuro-guia: #3e315a; --borde-guia: #a08bbf; }
-.guia-siguiente { --claro-guia: #c4b1ea; --oscuro-guia: #a68bd4; --borde-guia: #e3d5ff; --texto-guia: #251637; }
+.guia-siguiente {
+  --claro-guia: #c4b1ea;
+  --oscuro-guia: #a68bd4;
+  --borde-guia: #e3d5ff;
+  --texto-guia: #251637;
+  --color-estrella-boton: #4b326b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 .guia-boton:hover:not(:disabled) { filter: brightness(1.13); }
 .guia-boton:disabled { opacity: 0.58; cursor: default; }
 .guia-puntos { display: flex; gap: 8px; }
@@ -112,12 +122,7 @@
   transition: background 0.2s ease, transform 0.2s ease;
 }
 .guia-punto.activo { background: #ffe08a; transform: scale(1.25); box-shadow: 0 0 8px rgba(255, 200, 100, 0.9); }
-.guia-volver {
-  --claro-guia: #3a555d;
-  --oscuro-guia: #293c49;
-  --borde-guia: #809ca5;
-  align-self: center;
-}
+.guia-volver { align-self: center; }
 
 @media (max-width: 680px) {
   .guia-cuerpo { grid-template-columns: 1fr; gap: 14px; }

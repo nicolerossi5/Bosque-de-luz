@@ -183,7 +183,7 @@ export function mostrarAyuda(alJugar: () => void, alVolver: () => void, textoVol
     navegacion.className = 'guia-nav';
     navegacion.append(anterior, puntos, siguiente);
     ir(0);
-    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton(textoVolver, alVolver, 'guia-boton guia-volver'));
+    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton(textoVolver, alVolver, 'boton-fantasma guia-volver'));
     esquinas(caja);
   }, 'ayuda');
 }
