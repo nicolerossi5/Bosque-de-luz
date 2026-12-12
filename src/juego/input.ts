@@ -26,6 +26,7 @@ function tecla(evento: KeyboardEvent): string {
 export interface Acciones {
   mover: (dir: Direccion) => void;
   inclinar: () => void;
+  cambiar: () => void;
   deshacer: () => void;
   reiniciar: () => void;
   activo: () => boolean;
@@ -45,6 +46,9 @@ export function enlazarInput(canvas: HTMLCanvasElement, acciones: Acciones): voi
     if (pulsada === 'Space' || pulsada === ' ') {
       evento.preventDefault();
       acciones.inclinar();
+    } else if (pulsada === 'ShiftLeft' || pulsada === 'ShiftRight' || pulsada === 'Shift') {
+      evento.preventDefault();
+      acciones.cambiar();
     } else if (pulsada === 'KeyZ' || pulsada === 'z' || pulsada === 'Z') {
       evento.preventDefault();
       acciones.deshacer();

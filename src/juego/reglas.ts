@@ -6,7 +6,7 @@ export function fueraDeTablero(nivel: Pick<Nivel, 'ancho' | 'alto'>, x: number, 
   return x < 0 || y < 0 || x >= nivel.ancho || y >= nivel.alto;
 }
 
-/** Rocas, arbustos, agua, espejos, flores y la fuente impiden caminar. */
+/** Rocas, arbustos, agua, huecos, espejos, flores y la fuente impiden caminar. */
 export function bloqueaPaso(nivel: Nivel, x: number, y: number): boolean {
   if (fueraDeTablero(nivel, x, y)) return true;
   if (nivel.fuente.x === x && nivel.fuente.y === y) return true;

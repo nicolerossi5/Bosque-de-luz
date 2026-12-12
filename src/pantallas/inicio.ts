@@ -5,7 +5,7 @@ export function mostrarInicio(alJugar: () => void): void {
   const caja = tarjeta();
   const sobre = parrafo('Un bosque sin su luz', 'sobre');
   const cuento = parrafo(
-    'Eres un cristal de luz. Camina con las flechas, inclínate con espacio y despierta las flores. Cada claro le devuelve un poco de color al bosque.',
+    'Camina e inclínate con espacio. Shift deja el cristal quieto y pasas al otro. La flor solo cuenta mientras el rayo la toca. Los cuadros oscuros no se pueden cruzar.',
   );
   caja.append(sobre, titulo(TITULO_JUEGO), cuento, boton('Entrar al bosque', alJugar, 'boton-principal'));
 }

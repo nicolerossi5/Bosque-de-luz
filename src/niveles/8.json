@@ -4,15 +4,18 @@
   "ancho": 7,
   "alto": 6,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
-  "jugadora": { "x": 0, "y": 5, "orientacion": "\\" },
+  "jugadoras": [
+    { "x": 6, "y": 1, "orientacion": "\\" },
+    { "x": 6, "y": 5, "orientacion": "/" }
+  ],
   "piezas": [
-    { "tipo": "agua", "x": 3, "y": 2 },
-    { "tipo": "espejo", "x": 5, "y": 4, "orientacion": "/" }
+    { "tipo": "hueco", "x": 2, "y": 1 },
+    { "tipo": "hueco", "x": 2, "y": 3 },
+    { "tipo": "hueco", "x": 4, "y": 0 },
+    { "tipo": "hueco", "x": 4, "y": 1 },
+    { "tipo": "agua", "x": 5, "y": 4 },
+    { "tipo": "agua", "x": 6, "y": 4 }
   ],
-  "flores": [
-    { "x": 2, "y": 0 },
-    { "x": 4, "y": 5 },
-    { "x": 0, "y": 4 }
-  ],
-  "movimientosOptimos": 12
+  "flores": [{ "x": 0, "y": 5 }],
+  "movimientosOptimos": 5
 }

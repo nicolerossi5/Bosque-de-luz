@@ -1,11 +1,20 @@
 {
   "id": "5",
-  "nombre": "El espejo dormido",
+  "nombre": "El relevo",
   "ancho": 6,
   "alto": 6,
   "fuente": { "x": 0, "y": 1, "dir": "E" },
-  "jugadora": { "x": 4, "y": 3, "orientacion": "\\" },
-  "piezas": [{ "tipo": "espejo", "x": 2, "y": 4, "orientacion": "/" }],
+  "jugadoras": [
+    { "x": 4, "y": 3, "orientacion": "\\" },
+    { "x": 5, "y": 5, "orientacion": "/" }
+  ],
+  "piezas": [
+    { "tipo": "hueco", "x": 2, "y": 0 },
+    { "tipo": "hueco", "x": 3, "y": 0 },
+    { "tipo": "hueco", "x": 5, "y": 2 },
+    { "tipo": "hueco", "x": 0, "y": 5 },
+    { "tipo": "hueco", "x": 1, "y": 5 }
+  ],
   "flores": [{ "x": 0, "y": 4 }],
   "movimientosOptimos": 4
 }

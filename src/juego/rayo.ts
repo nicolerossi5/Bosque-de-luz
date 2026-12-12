@@ -1,7 +1,7 @@
 import type { Direccion, Flor, Jugadora, Nivel, Pieza } from '../contrato';
 import { piezaEn } from './piezas';
 
-export type MotivoFin = 'borde' | 'roca' | 'bucle' | 'limite';
+export type MotivoFin = 'borde' | 'obstaculo' | 'bucle' | 'limite';
 
 export interface ResultadoRayo {
   camino: { x: number; y: number }[];
@@ -39,16 +39,21 @@ function fuera(nivel: Pick<Nivel, 'ancho' | 'alto'>, x: number, y: number): bool
   return x < 0 || y < 0 || x >= nivel.ancho || y >= nivel.alto;
 }
 
+function frenaLuz(piezas: Pieza[], x: number, y: number): boolean {
+  const tipo = piezaEn(piezas, x, y)?.tipo;
+  return tipo === 'roca' || tipo === 'arbusto' || tipo === 'agua' || tipo === 'hueco';
+}
+
 /**
  * Avanza casilla por casilla desde la fuente.
- * La jugadora y los espejos fijos reflejan. Las rocas detienen la luz.
- * Arbustos y agua no la detienen. Una flor en el camino se marca y el rayo sigue.
+ * Cada cristal y cada espejo fijo reflejan. Rocas, arbustos, agua y huecos detienen la luz.
+ * Una flor en el camino se marca y el rayo sigue.
  * El borde o un estado repetido (bucle) también lo paran.
  */
 export function trazarRayo(
   nivel: Pick<Nivel, 'ancho' | 'alto' | 'fuente' | 'flores'>,
   piezas: Pieza[],
-  jugadora: Jugadora,
+  jugadoras: Jugadora[],
 ): ResultadoRayo {
   const camino: { x: number; y: number }[] = [];
   const floresIluminadas: Flor[] = [];
@@ -77,7 +82,7 @@ export function trazarRayo(
     visitados.add(estado);
 
     const pieza = piezaEn(piezas, x, y);
-    if (pieza?.tipo === 'roca') return cerrar('roca');
+    if (frenaLuz(piezas, x, y)) return cerrar('obstaculo');
 
     camino.push({ x, y });
 
@@ -91,13 +96,14 @@ export function trazarRayo(
     }
 
     if (pieza?.tipo === 'espejo') dir = reflejar(pieza.orientacion, dir);
-    if (x === jugadora.x && y === jugadora.y) dir = reflejar(jugadora.orientacion, dir);
+    const cristal = jugadoras.find((candidata) => candidata.x === x && candidata.y === y);
+    if (cristal) dir = reflejar(cristal.orientacion, dir);
 
     const avance = DELTA[dir];
     const nx = x + avance.x;
     const ny = y + avance.y;
     if (fuera(nivel, nx, ny)) return cerrar('borde');
-    if (piezaEn(piezas, nx, ny)?.tipo === 'roca') return cerrar('roca');
+    if (frenaLuz(piezas, nx, ny)) return cerrar('obstaculo');
 
     x = nx;
     y = ny;

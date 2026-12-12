@@ -3,6 +3,19 @@ interface Punto {
   y: number;
 }
 
+export function dibujarHueco(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
+  ctx.save();
+  ctx.translate(punto.x, punto.y);
+  ctx.fillStyle = 'rgba(3, 4, 8, 0.82)';
+  ctx.beginPath();
+  ctx.roundRect(-celda * 0.5, -celda * 0.5, celda, celda, celda * 0.08);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function dibujarRoca(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
   ctx.save();
   ctx.translate(punto.x, punto.y + celda * 0.02);
@@ -53,10 +66,10 @@ export function dibujarArbusto(ctx: CanvasRenderingContext2D, punto: Punto, celd
 export function dibujarAgua(ctx: CanvasRenderingContext2D, punto: Punto, celda: number): void {
   ctx.save();
   ctx.translate(punto.x, punto.y + celda * 0.02);
-  const charco = ctx.createRadialGradient(0, 0, celda * 0.02, 0, 0, celda * 0.28);
-  charco.addColorStop(0, 'rgba(186, 228, 240, 0.62)');
-  charco.addColorStop(0.55, 'rgba(72, 150, 186, 0.4)');
-  charco.addColorStop(1, 'rgba(40, 90, 130, 0)');
+  const charco = ctx.createRadialGradient(0, 0, celda * 0.02, 0, 0, celda * 0.32);
+  charco.addColorStop(0, 'rgba(214, 242, 250, 0.9)');
+  charco.addColorStop(0.45, 'rgba(86, 176, 206, 0.72)');
+  charco.addColorStop(1, 'rgba(40, 100, 140, 0)');
   ctx.fillStyle = charco;
   ctx.beginPath();
   ctx.ellipse(0, 0, celda * 0.3, celda * 0.15, 0, 0, Math.PI * 2);

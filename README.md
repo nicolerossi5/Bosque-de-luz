@@ -1,6 +1,6 @@
 # Bosque de Luz
 
-Puzzle de luz: la jugadora es un cristal que camina por el claro, se inclina y despierta las flores con el rayo.
+Puzzle de luz: dejas cristales en el claro y cambias de uno a otro con Shift para guiar el rayo hasta una flor. La flor solo cuenta mientras el rayo la toca. Los cuadros oscuros, el agua, los arbustos y las rocas detienen la luz.
 
 ## Ejecutar
 

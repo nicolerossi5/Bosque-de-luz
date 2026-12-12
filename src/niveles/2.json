@@ -4,8 +4,14 @@
   "ancho": 5,
   "alto": 5,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
-  "jugadora": { "x": 3, "y": 3, "orientacion": "/" },
-  "piezas": [],
+  "jugadoras": [
+    { "x": 3, "y": 3, "orientacion": "/" },
+    { "x": 4, "y": 0, "orientacion": "/" }
+  ],
+  "piezas": [
+    { "tipo": "hueco", "x": 0, "y": 0 },
+    { "tipo": "hueco", "x": 1, "y": 0 }
+  ],
   "flores": [{ "x": 2, "y": 4 }],
   "movimientosOptimos": 3
 }

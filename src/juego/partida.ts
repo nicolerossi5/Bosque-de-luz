@@ -4,7 +4,8 @@ import { bloqueaPaso, casillaHacia } from './reglas';
 import { trazarRayo, type ResultadoRayo } from './rayo';
 
 interface Foto {
-  jugadora: Jugadora;
+  jugadoras: Jugadora[];
+  activa: number;
   despiertas: Flor[];
   movimientos: number;
 }
@@ -13,7 +14,8 @@ export type ResultadoAccion = 'ok' | 'bloqueado' | 'ganado' | 'vacio';
 
 export interface Partida {
   nivel: Nivel;
-  jugadora: Jugadora;
+  jugadoras: Jugadora[];
+  activa: number;
   despiertas: Flor[];
   movimientos: number;
   resultado: ResultadoRayo;
@@ -21,20 +23,23 @@ export interface Partida {
   historial: Foto[];
 }
 
-function copiarJugadora(jugadora: Jugadora): Jugadora {
-  return { x: jugadora.x, y: jugadora.y, orientacion: jugadora.orientacion };
+function copiarJugadoras(jugadoras: Jugadora[]): Jugadora[] {
+  return jugadoras.map((jugadora) => ({ x: jugadora.x, y: jugadora.y, orientacion: jugadora.orientacion }));
 }
 
 function copiarFlores(flores: Flor[]): Flor[] {
   return flores.map((flor) => ({ x: flor.x, y: flor.y }));
 }
 
+export function cristalActivo(partida: Partida): Jugadora {
+  const jugadora = partida.jugadoras[partida.activa];
+  if (!jugadora) throw new Error('No hay cristal activo');
+  return jugadora;
+}
+
 function aplicarRayo(partida: Partida): boolean {
-  partida.resultado = trazarRayo(partida.nivel, partida.nivel.piezas, partida.jugadora);
-  for (const flor of partida.resultado.floresIluminadas) {
-    const ya = partida.despiertas.some((despierta) => despierta.x === flor.x && despierta.y === flor.y);
-    if (!ya) partida.despiertas.push({ x: flor.x, y: flor.y });
-  }
+  partida.resultado = trazarRayo(partida.nivel, partida.nivel.piezas, partida.jugadoras);
+  partida.despiertas = partida.resultado.floresIluminadas.map((flor) => ({ x: flor.x, y: flor.y }));
   const gano = partida.nivel.flores.length > 0 && partida.despiertas.length === partida.nivel.flores.length;
   if (gano) partida.completada = true;
   return gano;
@@ -43,10 +48,11 @@ function aplicarRayo(partida: Partida): boolean {
 export function crearPartida(nivel: Nivel): Partida {
   const partida: Partida = {
     nivel,
-    jugadora: copiarJugadora(nivel.jugadora),
+    jugadoras: copiarJugadoras(nivel.jugadoras),
+    activa: 0,
     despiertas: [],
     movimientos: 0,
-    resultado: trazarRayo(nivel, nivel.piezas, nivel.jugadora),
+    resultado: trazarRayo(nivel, nivel.piezas, nivel.jugadoras),
     completada: false,
     historial: [],
   };
@@ -56,35 +62,52 @@ export function crearPartida(nivel: Nivel): Partida {
 
 function guardar(partida: Partida): void {
   partida.historial.push({
-    jugadora: copiarJugadora(partida.jugadora),
+    jugadoras: copiarJugadoras(partida.jugadoras),
+    activa: partida.activa,
     despiertas: copiarFlores(partida.despiertas),
     movimientos: partida.movimientos,
   });
 }
 
+function otroCristal(partida: Partida, x: number, y: number): boolean {
+  return partida.jugadoras.some((jugadora, indice) => indice !== partida.activa && jugadora.x === x && jugadora.y === y);
+}
+
 export function moverJugadora(partida: Partida, dir: Direccion): ResultadoAccion {
   if (partida.completada) return 'vacio';
-  const siguiente = casillaHacia(partida.jugadora.x, partida.jugadora.y, dir);
-  if (bloqueaPaso(partida.nivel, siguiente.x, siguiente.y)) return 'bloqueado';
+  const actual = cristalActivo(partida);
+  const siguiente = casillaHacia(actual.x, actual.y, dir);
+  if (bloqueaPaso(partida.nivel, siguiente.x, siguiente.y) || otroCristal(partida, siguiente.x, siguiente.y)) {
+    return 'bloqueado';
+  }
   guardar(partida);
-  partida.jugadora.x = siguiente.x;
-  partida.jugadora.y = siguiente.y;
+  actual.x = siguiente.x;
+  actual.y = siguiente.y;
   partida.movimientos += 1;
   return aplicarRayo(partida) ? 'ganado' : 'ok';
 }
 
 export function inclinarJugadora(partida: Partida): ResultadoAccion {
   if (partida.completada) return 'vacio';
+  const actual = cristalActivo(partida);
   guardar(partida);
-  partida.jugadora.orientacion = alternarOrientacion(partida.jugadora.orientacion);
+  actual.orientacion = alternarOrientacion(actual.orientacion);
   partida.movimientos += 1;
+  return aplicarRayo(partida) ? 'ganado' : 'ok';
+}
+
+export function cambiarCristal(partida: Partida): ResultadoAccion {
+  if (partida.completada || partida.jugadoras.length < 2) return 'vacio';
+  guardar(partida);
+  partida.activa = (partida.activa + 1) % partida.jugadoras.length;
   return aplicarRayo(partida) ? 'ganado' : 'ok';
 }
 
 export function deshacerJugadora(partida: Partida): ResultadoAccion {
   const previa = partida.historial.pop();
   if (!previa) return 'vacio';
-  partida.jugadora = copiarJugadora(previa.jugadora);
+  partida.jugadoras = copiarJugadoras(previa.jugadoras);
+  partida.activa = previa.activa;
   partida.despiertas = copiarFlores(previa.despiertas);
   partida.movimientos = previa.movimientos;
   partida.completada = false;
@@ -92,7 +115,8 @@ export function deshacerJugadora(partida: Partida): ResultadoAccion {
 }
 
 export function reiniciarPartida(partida: Partida): void {
-  partida.jugadora = copiarJugadora(partida.nivel.jugadora);
+  partida.jugadoras = copiarJugadoras(partida.nivel.jugadoras);
+  partida.activa = 0;
   partida.despiertas = [];
   partida.movimientos = 0;
   partida.historial = [];
@@ -103,7 +127,8 @@ export function reiniciarPartida(partida: Partida): void {
 export function estadoDe(partida: Partida, segundos: number): EstadoTablero {
   return {
     nivelId: partida.nivel.id,
-    jugadora: copiarJugadora(partida.jugadora),
+    jugadoras: copiarJugadoras(partida.jugadoras),
+    activa: partida.activa,
     floresDespiertas: copiarFlores(partida.despiertas),
     floresTotales: partida.nivel.flores.length,
     movimientos: partida.movimientos,
@@ -112,7 +137,6 @@ export function estadoDe(partida: Partida, segundos: number): EstadoTablero {
   };
 }
 
-export function tocadaPorLuz(partida: Partida): boolean {
-  const { x, y } = partida.jugadora;
+export function tocadaPorLuz(partida: Partida, x: number, y: number): boolean {
   return partida.resultado.camino.some((punto) => punto.x === x && punto.y === y);
 }

@@ -3,13 +3,17 @@
   "nombre": "El arroyo",
   "ancho": 6,
   "alto": 5,
-  "fuente": { "x": 0, "y": 1, "dir": "E" },
-  "jugadora": { "x": 4, "y": 4, "orientacion": "\\" },
-  "piezas": [
-    { "tipo": "agua", "x": 1, "y": 1 },
-    { "tipo": "agua", "x": 2, "y": 1 },
-    { "tipo": "agua", "x": 3, "y": 1 }
+  "fuente": { "x": 0, "y": 2, "dir": "E" },
+  "jugadoras": [
+    { "x": 5, "y": 0, "orientacion": "\\" },
+    { "x": 0, "y": 0, "orientacion": "/" }
   ],
-  "flores": [{ "x": 5, "y": 3 }],
-  "movimientosOptimos": 4
+  "piezas": [
+    { "tipo": "hueco", "x": 4, "y": 0 },
+    { "tipo": "agua", "x": 1, "y": 4 },
+    { "tipo": "agua", "x": 2, "y": 4 },
+    { "tipo": "agua", "x": 3, "y": 4 }
+  ],
+  "flores": [{ "x": 5, "y": 4 }],
+  "movimientosOptimos": 2
 }

@@ -1,7 +1,7 @@
 import type { Nivel } from '../contrato';
 import { dibujarEspejoFijo, dibujarJugadora } from './cristales';
 import type { Geometria } from './geometria';
-import { dibujarAgua, dibujarArbusto, dibujarFlor, dibujarFuente, dibujarRoca } from './naturaleza';
+import { dibujarAgua, dibujarArbusto, dibujarFlor, dibujarFuente, dibujarHueco, dibujarRoca } from './naturaleza';
 import { anguloEspejo } from './piezas';
 import { paso, type ResultadoRayo } from './rayo';
 
@@ -12,7 +12,7 @@ export interface Escena {
   ahora: number;
   aperturaDe: (x: number, y: number) => number;
   despiertas: Set<string>;
-  jugadora: { x: number; y: number; angulo: number; temblor: number; tocada: boolean };
+  cristales: Array<{ x: number; y: number; angulo: number; temblor: number; tocada: boolean; cara: boolean }>;
 }
 
 interface Punto {
@@ -31,6 +31,9 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const { geo, nivel } = escena;
   dibujarBruma(ctx, geo, nivel.ancho, nivel.alto);
   dibujarRejilla(ctx, geo, nivel.ancho, nivel.alto);
+  for (const pieza of nivel.piezas) {
+    if (pieza.tipo === 'hueco') dibujarHueco(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
+  }
   for (const pieza of nivel.piezas) {
     if (pieza.tipo === 'agua') dibujarAgua(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
@@ -55,16 +58,23 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
     if (pieza.tipo !== 'espejo') continue;
     dibujarEspejoFijo(ctx, centro(geo, pieza.x, pieza.y), geo.celda, anguloEspejo(pieza.orientacion), escena.ahora);
   }
-  const jugadora = escena.jugadora;
-  dibujarJugadora(
-    ctx,
-    centro(geo, jugadora.x, jugadora.y),
-    geo.celda,
-    jugadora.angulo,
-    jugadora.tocada,
-    escena.ahora,
-    jugadora.temblor,
-  );
+  const quietos = escena.cristales.filter((cristal) => !cristal.cara);
+  const activo = escena.cristales.find((cristal) => cristal.cara);
+  for (const cristal of quietos) {
+    dibujarJugadora(ctx, centro(geo, cristal.x, cristal.y), geo.celda, cristal.angulo, cristal.tocada, escena.ahora, 0, false);
+  }
+  if (activo) {
+    dibujarJugadora(
+      ctx,
+      centro(geo, activo.x, activo.y),
+      geo.celda,
+      activo.angulo,
+      activo.tocada,
+      escena.ahora,
+      activo.temblor,
+      true,
+    );
+  }
   const fuente = centro(geo, nivel.fuente.x, nivel.fuente.y);
   dibujarFuente(ctx, fuente.x, fuente.y, geo.celda, escena.ahora);
 }
@@ -120,7 +130,7 @@ function puntosDelRayo(escena: Escena): Punto[] {
   const ultimo = puntos[puntos.length - 1];
   if (!ultimo) return puntos;
   const avance = paso(escena.resultado.direccionFinal);
-  const factor = escena.resultado.motivoFin === 'roca' ? 0.72 : escena.resultado.motivoFin === 'borde' ? 0.46 : 0.16;
+  const factor = escena.resultado.motivoFin === 'obstaculo' ? 0.72 : escena.resultado.motivoFin === 'borde' ? 0.46 : 0.16;
   puntos.push({
     x: ultimo.x + avance.x * escena.geo.celda * factor,
     y: ultimo.y + avance.y * escena.geo.celda * factor,

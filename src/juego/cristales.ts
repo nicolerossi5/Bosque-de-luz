@@ -67,6 +67,7 @@ export function dibujarJugadora(
   tocada: boolean,
   ahora: number,
   temblor: number,
+  conCara: boolean,
 ): void {
   ctx.save();
   ctx.translate(punto.x + temblor * celda, punto.y);
@@ -83,8 +84,13 @@ export function dibujarJugadora(
   ctx.rotate(angulo);
   ctx.shadowColor = tocada ? 'rgba(255, 228, 170, 0.95)' : 'rgba(198, 228, 255, 0.65)';
   ctx.shadowBlur = tocada ? 18 : 8;
-  cristal(ctx, celda * 0.17, celda * 0.5, ahora);
+  ctx.globalAlpha = conCara ? 1 : 0.78;
+  cristal(ctx, celda * (conCara ? 0.17 : 0.15), celda * 0.5, ahora);
   ctx.restore();
+  if (!conCara) {
+    ctx.restore();
+    return;
+  }
   const parpadeo = Math.sin(ahora / 900) > 0.93 ? 0.3 : 1;
   ctx.fillStyle = '#3a2e24';
   ctx.beginPath();

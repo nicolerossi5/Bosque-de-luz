@@ -1,14 +1,18 @@
 {
   "id": "3",
-  "nombre": "El susurro verde",
+  "nombre": "El claro cerrado",
   "ancho": 5,
   "alto": 5,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
-  "jugadora": { "x": 0, "y": 4, "orientacion": "\\" },
+  "jugadoras": [
+    { "x": 1, "y": 4, "orientacion": "\\" },
+    { "x": 0, "y": 4, "orientacion": "/" }
+  ],
   "piezas": [
-    { "tipo": "arbusto", "x": 1, "y": 2 },
-    { "tipo": "arbusto", "x": 2, "y": 2 }
+    { "tipo": "hueco", "x": 2, "y": 3 },
+    { "tipo": "hueco", "x": 2, "y": 1 },
+    { "tipo": "hueco", "x": 3, "y": 1 }
   ],
   "flores": [{ "x": 4, "y": 4 }],
-  "movimientosOptimos": 6
+  "movimientosOptimos": 4
 }

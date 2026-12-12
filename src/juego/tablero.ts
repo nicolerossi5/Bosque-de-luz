@@ -5,7 +5,9 @@ import { pintarHud } from './hud';
 import { enlazarInput } from './input';
 import { anguloEspejo } from './piezas';
 import {
+  cambiarCristal,
   crearPartida,
+  cristalActivo,
   deshacerJugadora,
   estadoDe,
   inclinarJugadora,
@@ -73,14 +75,15 @@ function mover(dir: Direccion): void {
   if (!partida || !juegoVisible() || partida.completada) return;
   const ahora = performance.now();
   if (ocupada(ahora)) return;
-  const desdeX = partida.jugadora.x;
-  const desdeY = partida.jugadora.y;
+  const desdeX = cristalActivo(partida).x;
+  const desdeY = cristalActivo(partida).y;
   const resultado = moverJugadora(partida, dir);
   if (resultado === 'bloqueado') {
     temblorInicio = ahora;
     return;
   }
-  viaje = { x0: desdeX, y0: desdeY, x1: partida.jugadora.x, y1: partida.jugadora.y, inicio: ahora };
+  const llegada = cristalActivo(partida);
+  viaje = { x0: desdeX, y0: desdeY, x1: llegada.x, y1: llegada.y, inicio: ahora };
   trasAccion(resultado, ahora);
 }
 
@@ -88,24 +91,41 @@ function inclinar(): void {
   if (!partida || !juegoVisible() || partida.completada) return;
   const ahora = performance.now();
   if (ocupada(ahora)) return;
-  const desde = anguloDe(giro, partida.jugadora.orientacion, ahora).angulo;
+  const desde = anguloDe(giro, cristalActivo(partida).orientacion, ahora).angulo;
   const resultado = inclinarJugadora(partida);
-  giro = { desde, hasta: anguloEspejo(partida.jugadora.orientacion), inicio: ahora };
+  giro = { desde, hasta: anguloEspejo(cristalActivo(partida).orientacion), inicio: ahora };
   trasAccion(resultado, ahora);
 }
 
 function deshacer(): void {
   if (!partida || !juegoVisible()) return;
   const ahora = performance.now();
-  const visual = pose(viaje, partida.jugadora.x, partida.jugadora.y, ahora);
-  const anguloPrevio = anguloDe(giro, partida.jugadora.orientacion, ahora).angulo;
+  const antes = partida.activa;
+  const visual = pose(viaje, cristalActivo(partida).x, cristalActivo(partida).y, ahora);
+  const anguloPrevio = anguloDe(giro, cristalActivo(partida).orientacion, ahora).angulo;
   const resultado = deshacerJugadora(partida);
   if (resultado === 'vacio') return;
   alReiniciarExtra?.();
-  viaje = { x0: visual.x, y0: visual.y, x1: partida.jugadora.x, y1: partida.jugadora.y, inicio: ahora };
-  giro = { desde: anguloPrevio, hasta: anguloEspejo(partida.jugadora.orientacion), inicio: ahora };
+  const actual = cristalActivo(partida);
+  if (partida.activa === antes) {
+    viaje = { x0: visual.x, y0: visual.y, x1: actual.x, y1: actual.y, inicio: ahora };
+    giro = { desde: anguloPrevio, hasta: anguloEspejo(actual.orientacion), inicio: ahora };
+  } else {
+    viaje = null;
+    giro = null;
+  }
   temblorInicio = 0;
   if (!partida.completada) corriendo = true;
+  trasAccion(resultado, ahora);
+}
+
+function cambiar(): void {
+  if (!partida || !juegoVisible() || partida.completada || partida.jugadoras.length < 2) return;
+  const ahora = performance.now();
+  const resultado = cambiarCristal(partida);
+  viaje = null;
+  giro = null;
+  temblorInicio = 0;
   trasAccion(resultado, ahora);
 }
 
@@ -171,7 +191,11 @@ export function alReiniciar(fn: () => void): void {
 export function prepararJuego(): void {
   if (listo) return;
   listo = true;
-  enlazarInput(lienzo(), { mover, inclinar, deshacer, reiniciar, activo: juegoVisible });
+  enlazarInput(lienzo(), { mover, inclinar, cambiar, deshacer, reiniciar, activo: juegoVisible });
+  document.getElementById('btn-cambiar')?.addEventListener('pointerdown', (evento) => {
+    evento.preventDefault();
+    cambiar();
+  });
   document.getElementById('btn-reiniciar')?.addEventListener('click', reiniciar);
 }
 

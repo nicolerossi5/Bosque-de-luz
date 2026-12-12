@@ -1,14 +1,19 @@
 {
   "id": "6",
-  "nombre": "Dos luciérnagas",
+  "nombre": "La senda larga",
   "ancho": 6,
   "alto": 5,
   "fuente": { "x": 0, "y": 2, "dir": "E" },
-  "jugadora": { "x": 0, "y": 4, "orientacion": "\\" },
-  "piezas": [],
-  "flores": [
-    { "x": 2, "y": 4 },
-    { "x": 5, "y": 0 }
+  "jugadoras": [
+    { "x": 5, "y": 3, "orientacion": "\\" },
+    { "x": 5, "y": 0, "orientacion": "/" }
   ],
-  "movimientosOptimos": 8
+  "piezas": [
+    { "tipo": "hueco", "x": 2, "y": 0 },
+    { "tipo": "hueco", "x": 2, "y": 1 },
+    { "tipo": "hueco", "x": 3, "y": 0 },
+    { "tipo": "hueco", "x": 4, "y": 1 }
+  ],
+  "flores": [{ "x": 0, "y": 4 }],
+  "movimientosOptimos": 5
 }

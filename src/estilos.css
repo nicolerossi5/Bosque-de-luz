@@ -212,7 +212,7 @@ button:focus-visible {
 .flecha[data-dir="O"] { grid-area: oeste; }
 .flecha[data-dir="S"] { grid-area: sur; }
 .flecha[data-dir="E"] { grid-area: este; }
-.flecha, #btn-inclinar {
+.flecha, #btn-inclinar, #btn-cambiar {
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -221,13 +221,19 @@ button:focus-visible {
   color: var(--tinta);
   font-size: 0.85rem;
 }
-#btn-inclinar {
+#acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: auto;
+}
+#btn-inclinar, #btn-cambiar {
   width: auto;
   min-height: 46px;
   padding: 0 16px;
   border-radius: 999px;
   font-family: var(--serif);
-  pointer-events: auto;
 }
 .error-fatal {
   position: fixed;
