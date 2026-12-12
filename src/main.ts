@@ -12,6 +12,7 @@ import {
 } from './juego';
 import { niveles } from './niveles';
 import { iniciarBosque, setLuzDelBosque } from './mundo/bosque';
+import { iniciarEspiritu } from './espiritu/espiritu';
 import { ocultarPantallas } from './pantallas/comun';
 import { mostrarNivelCompletado } from './pantallas/completado';
 import { mostrarFinal } from './pantallas/final';
@@ -94,6 +95,7 @@ function arrancar(): void {
     }, demora);
   });
   actualizarLuz();
+  iniciarEspiritu();
   irAlInicio();
 }
 

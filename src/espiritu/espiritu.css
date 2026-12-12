@@ -1,0 +1,126 @@
+/* Espíritu del Bosque: botón, personaje y burbuja de diálogo (generado del prototipo aprobado). */
+#espiritu-bosque { --ancho-espiritu: clamp(170px, 24vw, 330px); }
+    /* Botón para llamar al Espíritu */
+    #espiritu-bosque .llamar {
+      position: fixed; right: 24px; bottom: 24px; z-index: 6; cursor: pointer;
+      width: 78px; height: 78px; border-radius: 50%; border: 2px solid #f6d28b;
+      background: radial-gradient(circle at 50% 40%, #fff5dc, #f3c47c 70%, #c98b3c);
+      box-shadow: 0 0 0 6px rgba(246,210,139,.18), 0 0 30px rgba(255,200,120,.6);
+      display: grid; place-items: center; animation: esp-latido 2.4s ease-in-out infinite;
+    }
+    #espiritu-bosque .llamar img { width: 64px; height: 64px; object-fit: cover; object-position: 30% 18%; border-radius: 50%; }
+    #espiritu-bosque .llamar span { position: absolute; bottom: -24px; font: 600 13px system-ui, sans-serif; color: #fff3da; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+    @keyframes esp-latido { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
+
+    /* Foco: oscurece el bosque alrededor cuando habla */
+    #espiritu-bosque .foco {
+      position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+      background: radial-gradient(ellipse 45% 55% at 22% 72%, rgba(10,5,25,0) 0%, rgba(10,5,25,.25) 45%, rgba(10,5,25,.72) 100%);
+    }
+    #espiritu-bosque.hablando .foco { opacity: 1; }
+
+    /* El Espíritu */
+    #espiritu-bosque .espiritu { position: fixed; left: 4%; bottom: 3%; z-index: 5; width: var(--ancho-espiritu);
+                opacity: 0; transform: translateX(-120%); transition: transform 1s cubic-bezier(.2,1.2,.3,1), opacity .6s ease; }
+    #espiritu-bosque.hablando .espiritu { opacity: 1; transform: none; }
+    #espiritu-bosque .espiritu .esp-flotar { position: relative; animation: esp-flotar 4s ease-in-out infinite; }
+    #espiritu-bosque .espiritu img { position: relative; width: 100%; display: block;
+      filter: drop-shadow(0 0 1.5px rgba(255,255,255,.8)) drop-shadow(0 0 8px rgba(255,236,190,.6)) drop-shadow(0 0 18px rgba(255,190,110,.4)); }
+    #espiritu-bosque .esp-halo { position: absolute; left: 50%; top: 52%; width: 125%; aspect-ratio: 1; transform: translate(-50%,-50%);
+      background: radial-gradient(circle, rgba(255,240,200,.5) 0%, rgba(255,200,140,.25) 30%, rgba(255,170,200,.08) 55%, transparent 70%);
+      animation: esp-halo 3s ease-in-out infinite; }
+    #espiritu-bosque .esp-portal { position: absolute; left: 50%; bottom: -4%; width: 80%; height: 16%; transform: translateX(-50%);
+      background: radial-gradient(ellipse, rgba(255,236,180,.6), rgba(255,190,120,.25) 45%, transparent 72%);
+      filter: blur(2px); animation: esp-halo 3s ease-in-out infinite; }
+    #espiritu-bosque .chispa { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+      background: #fff6cf; box-shadow: 0 0 6px 2px rgba(255,220,140,.6);
+      animation: esp-orbitar var(--t) linear infinite; animation-delay: var(--d); }
+    @keyframes esp-flotar { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+    @keyframes esp-halo { 0%,100% { opacity: .75; transform: translate(-50%,-50%) scale(.95) } 50% { opacity: 1; transform: translate(-50%,-50%) scale(1.05) } }
+    #espiritu-bosque .esp-portal { animation-name: esp-portal; }
+    @keyframes esp-portal { 0%,100% { opacity: .7 } 50% { opacity: 1 } }
+    @keyframes esp-orbitar {
+      from { transform: rotate(0deg) translateX(var(--r)) rotate(0deg) scale(1); opacity: .9 }
+      50% { opacity: .3 }
+      to { transform: rotate(360deg) translateX(var(--r)) rotate(-360deg) scale(1); opacity: .9 }
+    }
+
+    /* La burbuja de pergamino mágico */
+    #espiritu-bosque .burbuja {
+      /* Encima del zorrito (así no tapa su cola); la colita curva baja hacia su cabeza */
+      position: fixed; z-index: 5; left: calc(4% + var(--ancho-espiritu) * .04); bottom: calc(3% + var(--ancho-espiritu) * .69 + 40px);
+      width: min(380px, 46vw); padding: 28px 26px 16px; box-sizing: border-box;
+      background:
+        radial-gradient(ellipse at 25% 0%, rgba(255,255,255,.95), transparent 55%),
+        linear-gradient(170deg, #fffaf1 0%, #fcf0dc 55%, #f7e4c6 100%);
+      color: #4a2f3f; border-radius: 34px; border: 1.5px solid #e2b462;
+      box-shadow: 0 0 0 4px rgba(255,236,190,.22), 0 0 26px rgba(255,200,120,.5), 0 16px 34px rgba(0,0,0,.4);
+      opacity: 0; transform: translateY(14px) scale(.85); transform-origin: 15% 100%;
+      transition: opacity .45s ease .55s, transform .6s cubic-bezier(.2,1.5,.4,1) .55s;
+    }
+    #espiritu-bosque.hablando .burbuja { opacity: 1; transform: none; }
+    /* Colita curva: una sola forma que nace del borde inferior y apunta a la cabeza del zorrito */
+    #espiritu-bosque .colita { position: absolute; top: calc(100% - 2px); left: calc(var(--ancho-espiritu) * .17 + 2px);
+      width: 28px; height: 25px; overflow: visible; pointer-events: none; }
+    /* Marco interior muy suave, como un pergamino */
+    #espiritu-bosque .burbuja::before { content: ''; position: absolute; inset: 7px; border-radius: 27px; pointer-events: none;
+      border: 1px solid rgba(214, 166, 88, .28); }
+    #espiritu-bosque .nombre { position: absolute; top: -15px; left: 26px; padding: 5px 16px 6px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #b3477a, #e0799e); color: #fff6ec; font: italic 600 15px Georgia, serif;
+      box-shadow: 0 0 12px rgba(224,121,158,.45); border: 1.5px solid #ffd6e6; letter-spacing: .3px; }
+    #espiritu-bosque .nombre svg { width: 14px; height: 14px; }
+    /* Ramillete de flores de luz en la esquina */
+    #espiritu-bosque .flores-luz { position: absolute; top: -30px; right: -24px; width: 112px; height: 78px; pointer-events: none; overflow: visible; }
+    #espiritu-bosque .flores-luz .latir { animation: esp-latir-flor 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes esp-latir-flor { 0%,100% { opacity: .55; transform: scale(.92) } 50% { opacity: 1; transform: scale(1.08) } }
+    /* Dije de estrella que cuelga y se mece */
+    /* cuelga de la punta: la esquina inferior derecha */
+    #espiritu-bosque .dije { position: absolute; right: 12px; top: calc(100% - 9px); width: 26px; height: 56px; pointer-events: none;
+      transform-origin: 50% 0; animation: esp-mecer-dije 3.6s ease-in-out infinite; overflow: visible; }
+    @keyframes esp-mecer-dije { 0%,100% { transform: rotate(-7deg) } 50% { transform: rotate(7deg) } }
+    /* Reflejo de cristal que cruza la burbuja */
+    #espiritu-bosque .reflejo { position: absolute; inset: 0; border-radius: 34px; overflow: hidden; pointer-events: none; }
+    #espiritu-bosque .reflejo::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 32%; left: -45%;
+      background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent);
+      transform: skewX(-18deg); animation: esp-cruzar 7s ease-in-out infinite; animation-delay: 1.5s; }
+    @keyframes esp-cruzar { 0%, 70% { left: -45% } 100% { left: 125% } }
+    #espiritu-bosque .brillito { animation: esp-titilar 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes esp-titilar { 0%,100% { opacity: .2; transform: scale(.6) } 50% { opacity: 1; transform: scale(1) } }
+    #espiritu-bosque .latir-dije { animation: esp-latir-flor 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    /* Que el texto y los botones queden por encima del reflejo */
+    #espiritu-bosque .texto, #espiritu-bosque .pie { position: relative; z-index: 1; }
+    /* Luciérnagas que flotan alrededor de la burbuja */
+    #espiritu-bosque .luci { position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
+      background: #fff3b8; box-shadow: 0 0 8px 3px rgba(255, 214, 120, .55);
+      animation: luci-esp-flotar var(--t, 6s) ease-in-out infinite, esp-luci-brillo 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+    @keyframes luci-esp-flotar { 0%,100% { transform: translate(0,0) } 33% { transform: translate(8px,-10px) } 66% { transform: translate(-6px,-4px) } }
+    @keyframes esp-luci-brillo { 0%,100% { opacity: .35 } 50% { opacity: 1 } }
+    #espiritu-bosque .texto { font-size: clamp(16px, 1.55vw, 20px); line-height: 1.5; min-height: 3em; }
+    #espiritu-bosque .texto .cursor { display: inline-block; width: 2px; height: 1em; background: #b3477a; margin-left: 2px; vertical-align: -2px; animation: esp-parpadeo 1s step-end infinite; }
+    @keyframes esp-parpadeo { 50% { opacity: 0 } }
+    #espiritu-bosque .pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    #espiritu-bosque .pie small { font: 12px system-ui, sans-serif; color: #8a6a5c; }
+    #espiritu-bosque .botones { display: flex; gap: 8px; }
+    #espiritu-bosque .botones button { font: 600 14px system-ui, sans-serif; border-radius: 999px; padding: 8px 14px; cursor: pointer; border: 0; }
+    #espiritu-bosque .otra { display: inline-flex; align-items: center; gap: 6px;
+      background: linear-gradient(135deg, #9e3a6b, #d96b94); color: #fff6ec; box-shadow: 0 0 12px rgba(217,107,148,.55); }
+    #espiritu-bosque .otra svg { width: 16px; height: 16px; filter: drop-shadow(0 0 3px rgba(255,224,138,.9)); }
+    #espiritu-bosque .gracias { background: transparent; color: #8a5a6a; border: 1.5px solid #dcb7c2 !important; }
+    #espiritu-bosque .botones button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* --- Integración con el juego --- */
+#espiritu-bosque { position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; }
+#espiritu-bosque .llamar, #espiritu-bosque .burbuja { pointer-events: auto; }
+#espiritu-bosque.hablando .burbuja { pointer-events: auto; }
+#espiritu-bosque:not(.hablando) .burbuja { pointer-events: none; }
+/* El botón va a la derecha, a media altura, para no tapar los controles del juego */
+#espiritu-bosque .llamar { top: 46%; bottom: auto; right: 18px; padding: 0; }
+#espiritu-bosque:not(.jugando) .llamar { display: none; }
+#espiritu-bosque .burbuja button[hidden] { display: none; }
+@media (max-width: 640px) {
+  #espiritu-bosque { --ancho-espiritu: 150px; }
+  #espiritu-bosque .llamar { width: 60px; height: 60px; top: 38%; right: 10px; }
+  #espiritu-bosque .llamar img { width: 48px; height: 48px; }
+  #espiritu-bosque .burbuja { width: min(330px, 88vw); }
+}
