@@ -16,11 +16,11 @@ let segundos = 0;
 let inicioMs = 0;
 let corriendo = false;
 let completado = false;
-let florDesde = 0;
 let frame = 0;
 let animando = false;
 let listo = false;
 let alReiniciarExtra: (() => void) | null = null;
+const brotes = new Map<string, number>();
 
 function lienzo(): HTMLCanvasElement {
   const canvas = document.getElementById('tablero');
@@ -54,8 +54,22 @@ function recalcular(): boolean {
   completado = true;
   corriendo = false;
   segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
-  florDesde = performance.now();
   return true;
+}
+
+function aperturaDeFlor(x: number, y: number, ahora: number): number {
+  const clave = `${x},${y}`;
+  const iluminada = resultado?.floresIluminadas.some((flor) => flor.x === x && flor.y === y) ?? false;
+  if (!iluminada) {
+    brotes.delete(clave);
+    return 0;
+  }
+  const inicio = brotes.get(clave);
+  if (inicio === undefined) {
+    brotes.set(clave, ahora);
+    return 0;
+  }
+  return Math.min(1, (ahora - inicio) / duracionFlor);
 }
 
 function anunciar(gano: boolean): void {
@@ -77,14 +91,13 @@ function cuadro(ahora: number): void {
   ajustarTamano(canvas, nivel.ancho, nivel.alto);
   if (canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
   const geo = medir(canvas, nivel.ancho, nivel.alto);
-  const apertura = completado ? Math.min(1, (ahora - florDesde) / duracionFlor) : 0;
   dibujar(prepararLienzo(canvas), {
     geo,
     nivel,
     piezas,
     resultado,
     ahora,
-    apertura,
+    aperturaDe: (x, y) => aperturaDeFlor(x, y, ahora),
     iluminadas: new Set(resultado.floresIluminadas.map((flor) => `${flor.x},${flor.y}`)),
     anguloDe: (espejo) => anguloVisual(espejo, ahora),
   });
@@ -104,7 +117,7 @@ export function iniciarTablero(nuevo: Nivel): void {
   inicioMs = performance.now();
   corriendo = true;
   completado = false;
-  florDesde = 0;
+  brotes.clear();
   limpiarGiros();
   const gano = recalcular();
   pintarHud(nuevo.nombre, movimientos, segundos);

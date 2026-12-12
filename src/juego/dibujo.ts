@@ -2,7 +2,7 @@ import type { Nivel } from '../contrato';
 import type { Geometria } from './geometria';
 import type { Espejo } from './piezas';
 import { paso, type ResultadoRayo } from './rayo';
-import { dibujarEspejo, dibujarFlor, dibujarFuente, dibujarRoca } from './sprites';
+import { dibujarEspejo, dibujarFlor, dibujarFuente, dibujarMusgo, dibujarRoca } from './sprites';
 
 export interface Escena {
   geo: Geometria;
@@ -10,7 +10,7 @@ export interface Escena {
   piezas: Nivel['piezas'];
   resultado: ResultadoRayo;
   ahora: number;
-  apertura: number;
+  aperturaDe: (x: number, y: number) => number;
   iluminadas: Set<string>;
   anguloDe: (espejo: Espejo) => number;
 }
@@ -18,11 +18,6 @@ export interface Escena {
 interface Punto {
   x: number;
   y: number;
-}
-
-function trazo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
 }
 
 function centro(geo: Geometria, x: number, y: number): Punto {
@@ -34,62 +29,84 @@ function centro(geo: Geometria, x: number, y: number): Punto {
 
 export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   const { geo, nivel } = escena;
-  dibujarMarco(ctx, geo, nivel.ancho, nivel.alto);
-  dibujarCeldas(ctx, geo, nivel);
+  dibujarBruma(ctx, geo, nivel.ancho, nivel.alto);
+  dibujarRejilla(ctx, geo, nivel.ancho, nivel.alto);
+  dibujarDescansos(ctx, escena);
   for (const pieza of escena.piezas) {
     if (pieza.tipo === 'roca') dibujarRoca(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
   dibujarRayo(ctx, escena);
-  nivel.flores.forEach((flor, orden) => {
-    const apertura = escena.apertura === 0 ? 0 : Math.min(1, Math.max(0, escena.apertura * 1.25 - orden * 0.12));
+  for (const flor of nivel.flores) {
     dibujarFlor(
       ctx,
       centro(geo, flor.x, flor.y),
       geo.celda,
       escena.iluminadas.has(`${flor.x},${flor.y}`),
-      apertura,
+      escena.aperturaDe(flor.x, flor.y),
       escena.ahora,
     );
-  });
+  }
   for (const pieza of escena.piezas) {
     if (pieza.tipo !== 'espejo') continue;
-    dibujarEspejo(ctx, centro(geo, pieza.x, pieza.y), geo.celda, escena.anguloDe(pieza), pieza.fija === true);
+    dibujarEspejo(ctx, centro(geo, pieza.x, pieza.y), geo.celda, escena.anguloDe(pieza), pieza.fija === true, escena.ahora);
   }
   const fuente = centro(geo, nivel.fuente.x, nivel.fuente.y);
   dibujarFuente(ctx, fuente.x, fuente.y, geo.celda, escena.ahora);
 }
 
-function dibujarMarco(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
-  const pad = geo.celda * 0.16;
-  ctx.save();
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
-  ctx.shadowBlur = 28;
-  trazo(ctx, geo.origenX - pad, geo.origenY - pad, geo.celda * columnas + pad * 2, geo.celda * filas + pad * 2, 28);
-  ctx.fillStyle = 'rgba(7, 10, 22, 0.46)';
-  ctx.fill();
-  ctx.shadowBlur = 0;
-  ctx.strokeStyle = 'rgba(255, 220, 170, 0.18)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.restore();
+function dibujarDescansos(ctx: CanvasRenderingContext2D, escena: Escena): void {
+  const { geo } = escena;
+  for (const pieza of escena.piezas) {
+    dibujarMusgo(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
+  }
 }
 
-function dibujarCeldas(ctx: CanvasRenderingContext2D, geo: Geometria, nivel: Nivel): void {
-  const hueco = geo.celda * 0.1;
-  const lado = geo.celda - hueco;
-  for (let y = 0; y < nivel.alto; y += 1) {
-    for (let x = 0; x < nivel.ancho; x += 1) {
-      const px = geo.origenX + x * geo.celda + hueco / 2;
-      const py = geo.origenY + y * geo.celda + hueco / 2;
-      const esFuente = nivel.fuente.x === x && nivel.fuente.y === y;
-      trazo(ctx, px, py, lado, lado, geo.celda * 0.18);
-      ctx.fillStyle = esFuente ? 'rgba(255, 214, 140, 0.12)' : 'rgba(232, 236, 255, 0.05)';
+function dibujarBruma(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
+  const pad = geo.celda * 0.85;
+  const x = geo.origenX - pad;
+  const y = geo.origenY - pad;
+  const ancho = geo.celda * columnas + pad * 2;
+  const alto = geo.celda * filas + pad * 2;
+  const cx = x + ancho / 2;
+  const cy = y + alto / 2;
+  const alcance = Math.max(ancho, alto) * 0.58;
+  const bruma = ctx.createRadialGradient(cx, cy, alcance * 0.2, cx, cy, alcance);
+  bruma.addColorStop(0, 'rgba(5, 8, 14, 0.34)');
+  bruma.addColorStop(0.62, 'rgba(5, 8, 14, 0.14)');
+  bruma.addColorStop(1, 'rgba(5, 8, 14, 0)');
+  ctx.fillStyle = bruma;
+  ctx.fillRect(x, y, ancho, alto);
+}
+
+function dibujarRejilla(ctx: CanvasRenderingContext2D, geo: Geometria, columnas: number, filas: number): void {
+  const x0 = geo.origenX;
+  const y0 = geo.origenY;
+  const ancho = geo.celda * columnas;
+  const alto = geo.celda * filas;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(214, 226, 255, 0.09)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let columna = 0; columna <= columnas; columna += 1) {
+    const x = x0 + columna * geo.celda;
+    ctx.moveTo(x, y0);
+    ctx.lineTo(x, y0 + alto);
+  }
+  for (let fila = 0; fila <= filas; fila += 1) {
+    const y = y0 + fila * geo.celda;
+    ctx.moveTo(x0, y);
+    ctx.lineTo(x0 + ancho, y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(255, 236, 206, 0.2)';
+  for (let fila = 0; fila <= filas; fila += 1) {
+    for (let columna = 0; columna <= columnas; columna += 1) {
+      ctx.beginPath();
+      ctx.arc(x0 + columna * geo.celda, y0 + fila * geo.celda, 1.25, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(198, 214, 255, 0.16)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
     }
   }
+  ctx.restore();
 }
 
 function puntosDelRayo(escena: Escena): Punto[] {

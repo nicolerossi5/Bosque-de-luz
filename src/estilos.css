@@ -132,51 +132,62 @@ button:focus-visible {
   z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   user-select: none;
 }
 
 #hud {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 8px 10px;
 }
-.hud-datos { text-align: center; }
-
+.hud-datos {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.placa {
+  font-family: var(--serif);
+  background: rgba(8, 12, 18, 0.32);
+  border: 1px solid rgba(244, 232, 206, 0.16);
+  border-radius: 999px;
+}
 #hud-nombre {
   margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(1.2rem, 3vw, 1.7rem);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+  padding: 4px 16px;
+  font-size: clamp(1.05rem, 2.4vw, 1.35rem);
 }
-
 .hud-cifras {
-  margin: 2px 0 0;
+  margin: 0;
   display: flex;
-  justify-content: center;
-  gap: 14px;
-  font-size: 0.92rem;
+  gap: 8px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
 }
-
+.hud-cifras .placa { padding: 3px 12px; font-size: 0.86rem; }
 #hud .boton-fantasma {
   width: auto;
-  min-height: 44px;
-  padding: 8px 14px;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  background: rgba(8, 12, 18, 0.32);
+  border-color: rgba(244, 232, 206, 0.16);
 }
 #lienzo-wrap {
   flex: 1;
   min-height: 0;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: max(3vh, 12px);
 }
 #tablero {
   touch-action: none;
   max-width: 100%;
-  max-height: 100%;
+  max-height: 60vh;
 }
 .error-fatal {
   position: fixed;
@@ -190,9 +201,3 @@ button:focus-visible {
   background: #3a1616;
 }
 
-@media (max-width: 560px) {
-  #hud { grid-template-columns: 1fr 1fr; }
-  .hud-datos { grid-column: 1 / -1; grid-row: 1; }
-  #btn-mapa { grid-row: 2; }
-  #btn-reiniciar { grid-row: 2; justify-self: end; }
-}

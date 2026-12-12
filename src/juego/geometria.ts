@@ -7,7 +7,8 @@ export interface Geometria {
 export function ajustarTamano(canvas: HTMLCanvasElement, columnas: number, filas: number): void {
   const padre = canvas.parentElement;
   if (!padre || columnas < 1 || filas < 1) return;
-  const escala = Math.min(padre.clientWidth / columnas, padre.clientHeight / filas);
+  const altoTope = window.innerHeight * 0.6;
+  const escala = Math.min(padre.clientWidth / columnas, padre.clientHeight / filas, altoTope / filas);
   if (escala <= 0) return;
   canvas.style.width = `${Math.floor(escala * columnas)}px`;
   canvas.style.height = `${Math.floor(escala * filas)}px`;

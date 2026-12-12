@@ -14,9 +14,13 @@ export function alternarOrientacion(orientacion: '/' | '\\'): '/' | '\\' {
   return orientacion === '/' ? '\\' : '/';
 }
 
-/** '/' sube hacia la derecha; '\\' baja hacia la derecha. */
+/**
+ * Barra vertical, girada en el canvas (la Y crece hacia abajo).
+ * '/' queda de abajo-izquierda a arriba-derecha.
+ * '\\' queda de arriba-izquierda a abajo-derecha.
+ */
 export function anguloEspejo(orientacion: '/' | '\\'): number {
-  return orientacion === '/' ? -Math.PI / 4 : Math.PI / 4;
+  return orientacion === '/' ? Math.PI / 4 : -Math.PI / 4;
 }
 
 export function esEspejoGiratorio(pieza: Pieza): pieza is Espejo {
