@@ -5,7 +5,7 @@
 import type { Direccion, Nivel } from '../src/contrato';
 import { analizar } from '../src/juego/solver';
 import { frenaLuz, paso, trazarRayo } from '../src/juego/rayo';
-import { crear, OBSTACULOS, rng, sinPieza, type Plan, type Rng } from './disenador';
+import { crear, hayAtrapado, OBSTACULOS, rng, sinPieza, type Plan, type Rng } from './disenador';
 
 interface Nota {
   suave: number;
@@ -15,6 +15,7 @@ interface Nota {
 }
 
 function notaDe(plan: Plan, nivel: Nivel, umbral: number): Nota | null {
+  if (hayAtrapado(nivel)) return null;
   const { optimo, ganadoras } = analizar(nivel);
   if (optimo === null || optimo === 0) return null;
   if (trazarRayo(nivel, nivel.piezas, nivel.jugadoras).floresIluminadas.length > 0) return null;
@@ -76,7 +77,13 @@ function mutar(nivel: Nivel, azar: Rng): Nivel | null {
     return copia;
   }
   elegido -= 1;
-  if (elegido < copia.piezas.length) return Object.assign(copia.piezas[elegido], destino) && copia;
+  if (elegido < copia.piezas.length) {
+    const pieza = copia.piezas[elegido];
+    // Un espejo fijo a veces se gira en su lugar en vez de mudarse.
+    if (pieza.tipo === 'espejo' && azar() < 0.35) pieza.orientacion = pieza.orientacion === '/' ? '\\' : '/';
+    else Object.assign(pieza, destino);
+    return copia;
+  }
   elegido -= copia.piezas.length;
   if (elegido < copia.flores.length) return Object.assign(copia.flores[elegido], destino) && copia;
   elegido -= copia.flores.length;

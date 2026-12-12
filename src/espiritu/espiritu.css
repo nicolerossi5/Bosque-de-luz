@@ -14,15 +14,19 @@
 
     /* Foco: oscurece el bosque alrededor cuando habla */
     #espiritu-bosque .foco {
-      position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .8s ease;
+      position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .35s ease;
       background: radial-gradient(ellipse 45% 55% at 22% 72%, rgba(10,5,25,0) 0%, rgba(10,5,25,.25) 45%, rgba(10,5,25,.72) 100%);
     }
     #espiritu-bosque.hablando .foco { opacity: 1; }
 
     /* El Espíritu */
     #espiritu-bosque .espiritu { position: fixed; left: 4%; bottom: 3%; z-index: 5; width: var(--ancho-espiritu);
-                opacity: 0; transform: translateX(-120%); transition: transform 1s cubic-bezier(.2,1.2,.3,1), opacity .6s ease; }
-    #espiritu-bosque.hablando .espiritu { opacity: 1; transform: none; }
+                opacity: 0; transform: translateX(-120%);
+                /* Al irse: rápido y sin rebote */
+                transition: transform .4s cubic-bezier(.5,0,.8,.4), opacity .28s ease; }
+    #espiritu-bosque.hablando .espiritu { opacity: 1; transform: none;
+                /* Al llegar: entra ágil con un pequeño rebote */
+                transition: transform .55s cubic-bezier(.2,1.2,.3,1), opacity .3s ease; }
     #espiritu-bosque .espiritu .esp-flotar { position: relative; animation: esp-flotar 4s ease-in-out infinite; }
     #espiritu-bosque .espiritu img { position: relative; width: 100%; display: block;
       filter: drop-shadow(0 0 1.5px rgba(255,255,255,.8)) drop-shadow(0 0 8px rgba(255,236,190,.6)) drop-shadow(0 0 18px rgba(255,190,110,.4)); }
@@ -56,9 +60,12 @@
       color: #4a2f3f; border-radius: 34px; border: 1.5px solid #e2b462;
       box-shadow: 0 0 0 4px rgba(255,236,190,.22), 0 0 26px rgba(255,200,120,.5), 0 16px 34px rgba(0,0,0,.4);
       opacity: 0; transform: translateY(14px) scale(.85); transform-origin: 15% 100%;
-      transition: opacity .45s ease .55s, transform .6s cubic-bezier(.2,1.5,.4,1) .55s;
+      /* Al cerrar: se va al instante */
+      transition: opacity .18s ease, transform .2s ease;
     }
-    #espiritu-bosque.hablando .burbuja { opacity: 1; transform: none; }
+    /* Al abrir: aparece casi junto con el Espíritu, con un saltito */
+    #espiritu-bosque.hablando .burbuja { opacity: 1; transform: none;
+      transition: opacity .25s ease .15s, transform .38s cubic-bezier(.2,1.5,.4,1) .15s; }
     /* Colita curva: una sola forma que nace del borde inferior y apunta a la cabeza del zorrito */
     #espiritu-bosque .colita { position: absolute; top: calc(100% - 2px); left: calc(var(--ancho-espiritu) * .17 + 2px);
       width: 28px; height: 25px; overflow: visible; pointer-events: none; }

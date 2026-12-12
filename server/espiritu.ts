@@ -3,7 +3,7 @@
 // 2) La IA (Amazon Nova Lite en Bedrock) solo convierte esos datos en una pista poética.
 // 3) Se comprueba que la IA haya incluido la frase clave; si no, se usa una pista de respaldo.
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
-import type { Jugadora, Nivel } from '../src/contrato';
+import type { Jugadora, Nivel, Pieza } from '../src/contrato';
 import { trazarRayo } from '../src/juego/rayo';
 import { resolver } from './solucionador';
 
@@ -38,7 +38,10 @@ const ZONAS: Record<string, string> = {
   'sur|oeste': 'al suroeste', 'sur|': 'al sur', 'sur|este': 'al sureste',
 };
 const NOMBRE_DIR = { N: 'el norte', S: 'el sur', E: 'el este', O: 'el oeste' } as const;
-const NOMBRE_PIEZA = { roca: 'una roca', arbusto: 'un arbusto', agua: 'el agua', hueco: 'un hueco oscuro', espejo: 'un espejo del bosque' } as const;
+const NOMBRE_PIEZA: Record<Pieza['tipo'], string> = {
+  roca: 'una roca', arbusto: 'un arbusto', agua: 'el agua', hueco: 'un hueco oscuro', espejo: 'un espejo del bosque',
+  prisma: 'un prisma de cristal', filtro: 'un vitral de color',
+};
 
 function zonaDe(nivel: Nivel, x: number, y: number): string {
   const col = x < nivel.ancho / 3 ? 'oeste' : x >= (2 * nivel.ancho) / 3 ? 'este' : '';

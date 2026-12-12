@@ -4,10 +4,13 @@ import type { Nivel } from './contrato';
 import { escuchar } from './eventos';
 import {
   alReiniciar,
+  claroEnCurso,
   iniciarTablero,
   mostrarTablero,
   ocultarTablero,
+  pausarTablero,
   prepararJuego,
+  reanudarTablero,
   soltarTablero,
 } from './juego';
 import { cargarProgreso, estrellasDe, guardarProgreso, type Progreso } from './juego/progreso';
@@ -68,6 +71,27 @@ function irAlMapa(): void {
   mostrarMapa(niveles, progreso, jugar, empezarDeCero);
 }
 
+/** Desde un claro: el mapa se mira sin perder la partida, y se puede volver a ella. */
+function mirarMapa(): void {
+  const actual = claroEnCurso();
+  if (!actual) {
+    irAlMapa();
+    return;
+  }
+  vista += 1;
+  pausarTablero();
+  actualizarLuz();
+  mostrarMapa(niveles, progreso, jugar, empezarDeCero, {
+    nivel: actual,
+    alVolver: () => {
+      vista += 1;
+      despedir(() => {
+        if (!reanudarTablero()) irAlMapa();
+      });
+    },
+  });
+}
+
 function irAlInicio(): void {
   vista += 1;
   soltarTablero();
@@ -88,7 +112,7 @@ function arrancar(): void {
   alReiniciar(() => {
     vista += 1;
   });
-  document.getElementById('btn-mapa')?.addEventListener('click', irAlMapa);
+  document.getElementById('btn-mapa')?.addEventListener('click', mirarMapa);
   escuchar('nivel-completado', (datos) => {
     const marca = vista;
     window.setTimeout(() => {

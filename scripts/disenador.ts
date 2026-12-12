@@ -5,13 +5,14 @@
 import type { ColorLuz, Direccion, Jugadora, Nivel, Pieza } from '../src/contrato';
 import { analizar } from '../src/juego/solver';
 import { frenaLuz, paso, trazarRayo } from '../src/juego/rayo';
+import { bloqueaPaso } from '../src/juego/reglas';
 
 export interface Plan {
   id: string;
   nombre: string;
   ancho: number;
   alto: number;
-  piezas: Partial<Record<'roca' | 'arbusto' | 'agua' | 'hueco' | 'prisma', number>>;
+  piezas: Partial<Record<'roca' | 'arbusto' | 'agua' | 'hueco' | 'prisma' | 'espejo', number>>;
   filtros?: ColorLuz[];
   flores: (ColorLuz | null)[];
   optimo: [number, number];
@@ -53,7 +54,8 @@ export function crear(plan: Plan, azar: Rng): Nivel | null {
   for (const [tipo, cuantas] of Object.entries(plan.piezas)) {
     for (let i = 0; i < (cuantas ?? 0); i += 1) {
       const c = tomar();
-      piezas.push({ tipo: tipo as 'roca', x: c.x, y: c.y });
+      if (tipo === 'espejo') piezas.push({ tipo: 'espejo', x: c.x, y: c.y, orientacion: azar() < 0.5 ? '/' : '\\' });
+      else piezas.push({ tipo: tipo as 'roca', x: c.x, y: c.y });
     }
   }
   for (const color of plan.filtros ?? []) {
@@ -84,6 +86,35 @@ export function crear(plan: Plan, azar: Rng): Nivel | null {
 
 export const OBSTACULOS = new Set(['roca', 'arbusto', 'agua', 'hueco']);
 
+/** Ningún cristal puede nacer encerrado: cada uno debe poder recorrer al menos estas casillas. */
+export const CASILLAS_MINIMAS = 6;
+
+/** Casillas que alcanza caminando cada cristal (con los demás quietos en su lugar). */
+export function movilidad(nivel: Nivel): number[] {
+  return nivel.jugadoras.map((cristal, indice) => {
+    const otros = nivel.jugadoras.filter((_, k) => k !== indice);
+    const vistos = new Set([`${cristal.x},${cristal.y}`]);
+    const pila: [number, number][] = [[cristal.x, cristal.y]];
+    while (pila.length > 0) {
+      const [x, y] = pila.pop()!;
+      for (const dir of DIRS) {
+        const p = paso(dir);
+        const nx = x + p.x;
+        const ny = y + p.y;
+        const id = `${nx},${ny}`;
+        if (vistos.has(id) || bloqueaPaso(nivel, nx, ny) || otros.some((o) => o.x === nx && o.y === ny)) continue;
+        vistos.add(id);
+        pila.push([nx, ny]);
+      }
+    }
+    return vistos.size;
+  });
+}
+
+export function hayAtrapado(nivel: Nivel): boolean {
+  return movilidad(nivel).some((casillas) => casillas < CASILLAS_MINIMAS);
+}
+
 export function sinPieza(nivel: Nivel, indice: number): Nivel {
   return { ...nivel, piezas: nivel.piezas.filter((_, i) => i !== indice) };
 }
@@ -96,6 +127,7 @@ const rechazar = (motivo: string): null => {
 
 /** Puntúa un tablero; null si no cumple el plan. */
 function puntuar(plan: Plan, nivel: Nivel): { puntos: number; optimo: number; detalle: string } | null {
+  if (hayAtrapado(nivel)) return rechazar('cristal atrapado');
   const { optimo, ganadoras } = analizar(nivel);
   if (optimo === null) return rechazar('sin solución');
   if (optimo < plan.optimo[0]) return rechazar(`muy fácil (${optimo})`);

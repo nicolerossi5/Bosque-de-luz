@@ -4,6 +4,8 @@
 // La ilustración apagada no tiene animales: cada uno aparece cuando se ilumina su zona.
 // Con el lago llega el brillo del agua y, al final, sale la aurora. Con el bosque apagado titilan estrellas y cruza alguna fugaz.
 
+import { iniciarAgua, type Agua } from './agua';
+
 const ANCHO = 1536; // tamaño de la ilustración
 const ALTO = 1024;
 const NUM_LUCIERNAGAS = 60;
@@ -20,7 +22,7 @@ const ZONAS: ReadonlyArray<{ x: number; y: number; r: number }> = [
   { x: 650, y: 980, r: 300 }, // 3. flores del frente (lejos de los conejitos)
   { x: 420, y: 340, r: 300 }, // 4. ramas de la izquierda (búho)
   { x: 260, y: 790, r: 330 }, // 5. pradera (conejitos)
-  { x: 1230, y: 880, r: 380 }, // 6. el lago
+  { x: 1270, y: 860, r: 560 }, // 6. el lago (entero, para que el agua viva no tenga bordes)
   { x: 1250, y: 680, r: 340 }, // 7. venado y cascada
   { x: 110, y: 420, r: 420 }, // 8. bosque de la izquierda
   { x: 1250, y: 160, r: 460 }, // 9. cielo y luna
@@ -39,17 +41,6 @@ const LUCES_ARBOL: ReadonlyArray<[number, number]> = [
   [905, 430], [650, 445], [770, 380], [840, 470],
 ];
 
-// El lago y el arroyo de la cascada.
-const LAGO: ReadonlyArray<[number, number]> = [
-  [895, 850], [980, 835], [1100, 822], [1200, 810], [1260, 800], [1536, 800], [1536, 928],
-  [1460, 925], [1380, 935], [1250, 935], [1120, 915], [1000, 895], [900, 880],
-];
-const ARROYO: ReadonlyArray<[number, number]> = [
-  [1270, 792], [1300, 766], [1370, 756], [1400, 746], [1440, 750], [1490, 760], [1500, 786],
-];
-const CASCADA = { x1: 1392, x2: 1420, y1: 684, y2: 746 };
-const REFLEJO_LUNA = { x: 1335, y: 882 };
-
 // Zonas de cielo despejado (para estrellas y fugaces): [x, y, ancho, alto].
 const CIELO: ReadonlyArray<[number, number, number, number]> = [
   [120, 0, 260, 120], [300, 0, 900, 45], [1080, 0, 456, 70], [1360, 70, 176, 230], [1050, 200, 200, 90],
@@ -58,6 +49,27 @@ const CIELO: ReadonlyArray<[number, number, number, number]> = [
 let raiz: HTMLElement | null = null;
 let luzActual = 0;
 let zonasEncendidas = 0;
+let agua: Agua | null = null;
+
+// Dónde están los animales en la ilustración viva: [x, y, ancho, alto], con un margen.
+// Las luciérnagas no vuelan por encima de ellos (no les tapan la cara).
+const ANIMALES: ReadonlyArray<[number, number, number, number]> = [
+  [440, 305, 75, 95], // búho
+  [200, 700, 195, 140], // conejitos
+  [1115, 620, 155, 190], // venado
+];
+
+function cruzaAnimal(x: number, y: number, dx: number, dy: number): boolean {
+  const margen = 14;
+  for (let k = 0; k <= 8; k++) {
+    const px = x + (dx * k) / 8;
+    const py = y + (dy * k) / 8;
+    for (const [ax, ay, aw, ah] of ANIMALES) {
+      if (px > ax - margen && px < ax + aw + margen && py > ay - margen && py < ay + ah + margen) return true;
+    }
+  }
+  return false;
+}
 
 /** Números "aleatorios" repetibles: el bosque se ve igual cada vez. */
 function aleatorio(semilla: number): () => number {
@@ -66,54 +78,6 @@ function aleatorio(semilla: number): () => number {
     s = (s * 16807) % 2147483647;
     return (s - 1) / 2147483646;
   };
-}
-
-function dentro([x, y]: [number, number], poligono: ReadonlyArray<[number, number]>): boolean {
-  let adentro = false;
-  for (let i = 0, j = poligono.length - 1; i < poligono.length; j = i++) {
-    const [xi, yi] = poligono[i];
-    const [xj, yj] = poligono[j];
-    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) adentro = !adentro;
-  }
-  return adentro;
-}
-
-const puntos = (p: ReadonlyArray<[number, number]>) => p.map(([x, y]) => `${x},${y}`).join(' ');
-
-function construirAgua(r: () => number): string {
-  let brillos = '';
-  let n = 0;
-  while (n < 30) {
-    const x = 900 + r() * 636;
-    const y = 750 + r() * 185;
-    if (!dentro([x, y], LAGO) && !dentro([x, y], ARROYO)) continue;
-    const largo = 10 + r() * 26;
-    brillos += `<line class="bq-brillo-agua" x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${(x + largo).toFixed(0)}" y2="${y.toFixed(0)}"
-      style="animation-duration:${(3.5 + r() * 4).toFixed(1)}s;animation-delay:-${(r() * 7).toFixed(1)}s"/>`;
-    n++;
-  }
-
-  const ondas = [
-    [1010, 868], [1170, 850], [1440, 880], [1290, 915],
-  ].map(([x, y], i) => `<ellipse class="bq-onda-agua" cx="${x}" cy="${y}" rx="34" ry="7" style="animation-delay:-${(i * 1.6).toFixed(1)}s"/>`).join('');
-
-  let cascada = '';
-  for (let i = 0; i < 6; i++) {
-    const x = CASCADA.x1 + 3 + (i * (CASCADA.x2 - CASCADA.x1 - 6)) / 5;
-    cascada += `<line class="bq-chorro" x1="${x.toFixed(0)}" y1="${CASCADA.y1}" x2="${x.toFixed(0)}" y2="${CASCADA.y2}"
-      style="animation-duration:${(0.9 + r() * 0.6).toFixed(2)}s;animation-delay:-${r().toFixed(2)}s"/>`;
-  }
-
-  return `
-    <g class="bq-agua">
-      <g clip-path="url(#bq-clip-agua)">
-        <ellipse class="bq-luna-agua" cx="${REFLEJO_LUNA.x}" cy="${REFLEJO_LUNA.y}" rx="52" ry="44" fill="url(#bq-glow-luna)"/>
-        ${ondas}
-        ${brillos}
-      </g>
-      ${cascada}
-      <ellipse class="bq-espuma" cx="${(CASCADA.x1 + CASCADA.x2) / 2}" cy="${CASCADA.y2 + 2}" rx="30" ry="8" fill="url(#bq-glow-luna)"/>
-    </g>`;
 }
 
 function construirCielo(r: () => number): string {
@@ -143,10 +107,14 @@ function construir(): string {
 
   let luciernagas = '';
   for (let i = 0; i < NUM_LUCIERNAGAS; i++) {
-    const x = r() * ANCHO;
-    const y = 380 + r() * 600;
-    const dx = Math.round((r() - 0.5) * 130);
-    const dy = Math.round((r() - 0.5) * 90);
+    // Cada luciérnaga vuela de (x, y) a (x+dx, y+dy); se elige un vuelo que no cruce a ningún animal.
+    let x = 0, y = 0, dx = 0, dy = 0;
+    do {
+      x = r() * ANCHO;
+      y = 380 + r() * 600;
+      dx = Math.round((r() - 0.5) * 130);
+      dy = Math.round((r() - 0.5) * 90);
+    } while (cruzaAnimal(x, y, dx, dy));
     const dur = (5 + r() * 6).toFixed(1);
     const parpadeo = (1.2 + r() * 2).toFixed(1);
     const retraso = (r() * 6).toFixed(1);
@@ -193,22 +161,13 @@ function construir(): string {
           <stop offset=".35" stop-color="#ffd36e" stop-opacity=".6"/>
           <stop offset="1" stop-color="#ffd36e" stop-opacity="0"/>
         </radialGradient>
-        <radialGradient id="bq-glow-luna">
-          <stop offset="0" stop-color="#fff6ff" stop-opacity=".75"/>
-          <stop offset="1" stop-color="#ffd9f2" stop-opacity="0"/>
-        </radialGradient>
         <radialGradient id="bq-onda">
           <stop offset=".7" stop-color="#ffe9f6" stop-opacity="0"/>
           <stop offset=".92" stop-color="#ffe9f6" stop-opacity=".75"/>
           <stop offset="1" stop-color="#ffe9f6" stop-opacity="0"/>
         </radialGradient>
-        <clipPath id="bq-clip-agua">
-          <polygon points="${puntos(LAGO)}"/>
-          <polygon points="${puntos(ARROYO)}"/>
-        </clipPath>
       </defs>
       ${construirCielo(r)}
-      ${construirAgua(r)}
       <g>${luces}</g>
       <g>${chispas}</g>
       <g>${luciernagas}</g>
@@ -232,8 +191,11 @@ const ESTILOS = `
   .bosque-pintado .bq-brillo-zona.activo { animation: bq-brillo-zona 4.5s ease-out; }
   @keyframes bq-brillo-zona { 0% { opacity: 0; transform: scale(.2) } 30% { opacity: .55 } 100% { opacity: 0; transform: scale(1.1) } }
 
-  .bosque-pintado .bq-niebla { background: linear-gradient(to bottom, rgba(200,200,220,0) 45%, rgba(200,200,220,.5) 100%);
-    opacity: calc(1 - var(--luz)); transition: opacity 5s ease; animation: bq-niebla 18s ease-in-out infinite; }
+  /* Niebla lila del bosque dormido: más ancha que la pantalla (al moverse no deja bordes)
+     y se disipa rápido a medida que vuelve la luz. */
+  .bosque-pintado .bq-niebla { left: -4%; width: 108%;
+    background: linear-gradient(to bottom, rgba(170,160,215,0) 45%, rgba(170,160,215,.42) 100%);
+    opacity: max(0, calc(1 - var(--luz) * 1.6)); transition: opacity 5s ease; animation: bq-niebla 18s ease-in-out infinite; }
   @keyframes bq-niebla { 0%,100% { transform: translateX(0) } 50% { transform: translateX(-1.5%) } }
 
   /* Cielo: estrellas que titilan siempre y estrellas fugaces (más seguidas al despertar) */
@@ -259,23 +221,9 @@ const ESTILOS = `
   @keyframes bq-volar { 0%,100% { transform: translate(0,0) } 50% { transform: translate(var(--dx), var(--dy)) } }
   @keyframes bq-parpadear { 0%,100% { fill-opacity: .35 } 50% { fill-opacity: 1 } }
 
-  /* Agua: destellos, ondas, la luna temblando y la cascada (solo con el bosque iluminado) */
-  .bosque-pintado .bq-agua { opacity: 0; transition: opacity 4s ease; }
-  .bosque-pintado.agua-viva .bq-agua { opacity: 1; }
-  .bosque-pintado .bq-brillo-agua { stroke: #fff0fb; stroke-width: 2; stroke-linecap: round; opacity: 0;
-    animation-name: bq-brillo-agua; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
-  @keyframes bq-brillo-agua { 0%,100% { opacity: 0; transform: translateX(-8px) } 50% { opacity: .75; transform: translateX(8px) } }
-  .bosque-pintado .bq-onda-agua { fill: none; stroke: #ffe6fa; stroke-width: 1.5; opacity: 0;
-    transform-box: fill-box; transform-origin: center; animation: bq-onda-agua 6.4s ease-out infinite; }
-  @keyframes bq-onda-agua { 0% { opacity: 0; transform: scale(.25) } 15% { opacity: .55 } 100% { opacity: 0; transform: scale(1.5) } }
-  .bosque-pintado .bq-luna-agua { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center;
-    animation: bq-luna-agua 5s ease-in-out infinite; }
-  @keyframes bq-luna-agua { 0%,100% { transform: scaleX(1); opacity: .45 } 50% { transform: scaleX(1.18); opacity: .7 } }
-  .bosque-pintado .bq-chorro { stroke: #f4f2ff; stroke-width: 2; stroke-linecap: round; opacity: .55;
-    stroke-dasharray: 9 16; animation: bq-chorro 1.2s linear infinite; }
-  @keyframes bq-chorro { to { stroke-dashoffset: -25 } }
-  .bosque-pintado .bq-espuma { mix-blend-mode: screen; transform-box: fill-box; transform-origin: center; animation: bq-espuma 2.4s ease-in-out infinite; }
-  @keyframes bq-espuma { 0%,100% { transform: scale(1); opacity: .5 } 50% { transform: scale(1.2, 1.35); opacity: .85 } }
+  /* Agua: shader WebGL sobre el lago (ver agua.ts), aparece suave cuando se ilumina */
+  .bosque-pintado .bq-agua-gl { position: absolute; opacity: 0; transition: opacity 4s ease; }
+  .bosque-pintado .bq-agua-gl.activa { opacity: 1; }
 
   .bosque-pintado .bq-aurora { background: radial-gradient(ellipse 60% 28% at 55% 12%, rgba(124,255,203,.35), rgba(255,154,213,.15) 55%, transparent 75%);
     mix-blend-mode: screen; opacity: 0; transition: opacity 4s ease; }
@@ -305,6 +253,8 @@ export function iniciarBosque(contenedor: HTMLElement): void {
   contenedor.classList.add('bosque-pintado');
   contenedor.setAttribute('aria-hidden', 'true');
   contenedor.innerHTML = construir();
+  // El agua va justo encima del bosque vivo y debajo de la niebla y los efectos.
+  agua = iniciarAgua(contenedor, contenedor.querySelector('.bq-niebla'), IMG_VIVO);
   luzActual = 0;
   zonasEncendidas = 0;
   aplicarLuz(0, false);
@@ -363,9 +313,8 @@ function aplicarLuz(p: number, celebrar: boolean): void {
     }
   }
 
-  const agua = encendidas >= ZONA_AGUA;
-  if (!agua) r.classList.remove('agua-viva');
-  else luego(() => r.classList.add('agua-viva'));
+  if (encendidas < ZONA_AGUA) agua?.activar(false);
+  else luego(() => agua?.activar(true));
 
   const despierto = encendidas >= ZONAS.length;
   if (!despierto) r.classList.remove('despierto');

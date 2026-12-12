@@ -216,3 +216,28 @@ export function soltarTablero(): void {
   ocultarTablero();
   partida = null;
 }
+
+/** El claro que se está jugando y aún no se completa (para poder volver a él desde el mapa). */
+export function claroEnCurso(): Nivel | null {
+  return partida && !partida.completada ? partida.nivel : null;
+}
+
+/** Oculta el tablero sin perder la partida: los cristales y el reloj quedan como estaban. */
+export function pausarTablero(): void {
+  if (partida && corriendo) segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
+  ocultarTablero();
+}
+
+/** Vuelve a la partida pausada justo donde quedó; el reloj sigue desde donde se detuvo. */
+export function reanudarTablero(): boolean {
+  if (!partida || partida.completada) return false;
+  mostrarTablero();
+  inicioMs = performance.now() - segundos * 1000;
+  corriendo = true;
+  viaje = null;
+  giro = null;
+  pintarHud(partida.nivel.nombre, partida.movimientos, segundos);
+  publicar();
+  asegurarBucle();
+  return true;
+}

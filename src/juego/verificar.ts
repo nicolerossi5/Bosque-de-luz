@@ -1,12 +1,33 @@
 import type { Nivel } from '../contrato';
 import { niveles } from '../niveles';
 import { cambiarCristal, crearPartida, deshacerJugadora, moverJugadora } from './partida';
-import { bloqueaPaso } from './reglas';
+import { bloqueaPaso, casillaHacia } from './reglas';
 import { trazarRayo } from './rayo';
 import { resolver } from './solver';
 
 function assert(condicion: boolean, mensaje: string): void {
   if (!condicion) throw new Error(mensaje);
+}
+
+/** Casillas que alcanza caminando un cristal, con los demás quietos: si son pocas, nace encerrado. */
+function casillasAlcanzables(nivel: Nivel, indice: number): number {
+  const cristal = nivel.jugadoras[indice];
+  if (!cristal) return 0;
+  const otros = nivel.jugadoras.filter((_, k) => k !== indice);
+  const vistos = new Set([`${cristal.x},${cristal.y}`]);
+  const pila: { x: number; y: number }[] = [{ x: cristal.x, y: cristal.y }];
+  while (pila.length > 0) {
+    const actual = pila.pop()!;
+    for (const dir of ['N', 'E', 'S', 'O'] as const) {
+      const destino = casillaHacia(actual.x, actual.y, dir);
+      const id = `${destino.x},${destino.y}`;
+      if (vistos.has(id) || bloqueaPaso(nivel, destino.x, destino.y)) continue;
+      if (otros.some((otro) => otro.x === destino.x && otro.y === destino.y)) continue;
+      vistos.add(id);
+      pila.push(destino);
+    }
+  }
+  return vistos.size;
 }
 
 function nivelEn(indice: number): Nivel {
@@ -133,9 +154,10 @@ export function verificarNiveles(): void {
     assert(nivel.id === String(indice + 1), `El nivel ${indice + 1} no tiene el id esperado`);
     assert(nivel.jugadoras.length >= 2, `El nivel ${nivel.id} necesita al menos dos cristales`);
     assert(nivel.flores.length >= 1, `El nivel ${nivel.id} no tiene flores`);
-    for (const jugadora of nivel.jugadoras) {
+    nivel.jugadoras.forEach((jugadora, i) => {
       assert(!bloqueaPaso(nivel, jugadora.x, jugadora.y), `Un cristal del nivel ${nivel.id} nace bloqueado`);
-    }
+      assert(casillasAlcanzables(nivel, i) >= 6, `El cristal ${i + 1} del nivel ${nivel.id} nace encerrado`);
+    });
     const pasos = resolver(nivel) ?? 0;
     assert(pasos > 0, `El nivel ${nivel.id} no tiene solución o nace resuelto`);
     assert(pasos === nivel.movimientosOptimos, `Nivel ${nivel.id}: óptimo real ${pasos}, escrito ${nivel.movimientosOptimos}`);

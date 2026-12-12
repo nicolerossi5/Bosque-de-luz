@@ -6,12 +6,12 @@
   "fuente": { "x": 5, "y": 5, "dir": "N" },
   "jugadoras": [
     { "x": 4, "y": 5, "orientacion": "/" },
-    { "x": 0, "y": 1, "orientacion": "/" }
+    { "x": 0, "y": 3, "orientacion": "\\" }
   ],
   "piezas": [
     { "tipo": "roca", "x": 3, "y": 3 },
     { "tipo": "roca", "x": 1, "y": 4 },
-    { "tipo": "arbusto", "x": 0, "y": 2 },
+    { "tipo": "arbusto", "x": 1, "y": 3 },
     { "tipo": "agua", "x": 4, "y": 3 },
     { "tipo": "agua", "x": 2, "y": 3 },
     { "tipo": "agua", "x": 1, "y": 1 },
@@ -23,5 +23,5 @@
     { "x": 4, "y": 1, "color": "azul" },
     { "x": 0, "y": 0 }
   ],
-  "movimientosOptimos": 17
+  "movimientosOptimos": 18
 }

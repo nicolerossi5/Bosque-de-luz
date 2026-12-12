@@ -6,7 +6,7 @@
   "fuente": { "x": 3, "y": 0, "dir": "S" },
   "jugadoras": [
     { "x": 0, "y": 0, "orientacion": "\\" },
-    { "x": 4, "y": 0, "orientacion": "\\" }
+    { "x": 1, "y": 3, "orientacion": "/" }
   ],
   "piezas": [
     { "tipo": "hueco", "x": 2, "y": 3 },

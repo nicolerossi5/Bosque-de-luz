@@ -71,7 +71,7 @@ async function hablar(): Promise<void> {
   const frase = await obtenerPista(nivelPista);
   if (mio !== pedido || !raiz.classList.contains('hablando')) return;
   // Si la burbuja recién aparece, esperar a que termine de entrar antes de escribir.
-  const faltan = Math.max(0, (yaVisible ? 150 : 1100) - (performance.now() - inicio));
+  const faltan = Math.max(0, (yaVisible ? 120 : 450) - (performance.now() - inicio));
   espera = window.setTimeout(() => escribir(frase), faltan);
 }
 

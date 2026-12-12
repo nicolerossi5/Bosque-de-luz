@@ -1,5 +1,8 @@
 export {
   alReiniciar,
+  claroEnCurso,
+  pausarTablero,
+  reanudarTablero,
   iniciarTablero,
   mostrarTablero,
   obtenerEstadoTablero,

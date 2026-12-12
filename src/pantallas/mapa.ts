@@ -38,7 +38,8 @@ function posiciones(total: number, ancho: number): Punto[] {
     const columna = fila % 2 === 0 ? enFila : columnas - 1 - enFila;
     const margen = columnas === 2 ? 24 : 9;
     const x = margen + (columna / (columnas - 1)) * (100 - margen * 2);
-    const [arriba, alto] = columnas === 2 ? [9, 82] : [20, 60];
+    // La última fila queda un poco más arriba para que sus placas no choquen con los botones de abajo.
+    const [arriba, alto] = columnas === 2 ? [7, 80] : [19, 54];
     const base = filas === 1 ? 50 : arriba + (fila / (filas - 1)) * alto;
     return { x, y: base + (columna % 2 === 0 ? -3 : 3) };
   });
@@ -52,10 +53,22 @@ function curva(a: Punto, b: Punto): string {
     : `M ${a.x} ${a.y} C ${a.x + 9} ${medio}, ${b.x + 9} ${medio}, ${b.x} ${b.y}`;
 }
 
-function crearPiedra(nivel: Nivel, estado: EstadoClaro, progreso: Progreso, alElegir: (nivel: Nivel) => void): HTMLButtonElement {
+function crearPiedra(
+  nivel: Nivel,
+  estado: EstadoClaro,
+  progreso: Progreso,
+  alElegir: (nivel: Nivel) => void,
+  esActual: boolean,
+): HTMLButtonElement {
   const claro = document.createElement('button');
   claro.type = 'button';
-  claro.className = `piedra piedra-${estado}`;
+  claro.className = `piedra piedra-${estado}${esActual ? ' piedra-actual' : ''}`;
+  if (esActual) {
+    const aqui = document.createElement('span');
+    aqui.className = 'piedra-aqui';
+    aqui.textContent = 'Estás aquí';
+    claro.append(aqui);
+  }
   claro.disabled = estado === 'apagado';
   claro.setAttribute('aria-label', `Claro ${nivel.id}: ${nivel.nombre}`);
   const imagen = document.createElement('img');
@@ -79,9 +92,21 @@ function crearPiedra(nivel: Nivel, estado: EstadoClaro, progreso: Progreso, alEl
   return claro;
 }
 
-function botonReinicio(alEmpezarDeCero: () => void): HTMLElement {
+/** Botón para regresar al claro que se estaba jugando, tal como quedó. */
+function botonVolver(actual: Nivel, alVolver: () => void): HTMLButtonElement {
+  const volver = document.createElement('button');
+  volver.type = 'button';
+  volver.className = 'boton-volver';
+  volver.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span></span>';
+  volver.querySelector('span')!.textContent = `Volver a «${actual.nombre}»`;
+  volver.addEventListener('click', alVolver);
+  return volver;
+}
+
+function botonReinicio(alEmpezarDeCero: () => void, volver?: HTMLButtonElement): HTMLElement {
   const pie = document.createElement('div');
   pie.className = 'mapa-pie';
+  if (volver) pie.append(volver);
   const reinicio = document.createElement('button');
   reinicio.type = 'button';
   reinicio.className = 'boton-reinicio';
@@ -108,6 +133,7 @@ export function mostrarMapa(
   progreso: Progreso,
   alElegir: (nivel: Nivel) => void,
   alEmpezarDeCero: () => void,
+  enCurso?: { nivel: Nivel; alVolver: () => void },
 ): void {
   presentar((caja) => {
     const senda = document.createElement('div');
@@ -119,7 +145,9 @@ export function mostrarMapa(
     trazo.setAttribute('aria-hidden', 'true');
     senda.append(trazo);
     const estados = lista.map((_, indice) => estadoDe(lista, progreso, indice));
-    const piedras = lista.map((nivel, indice) => crearPiedra(nivel, estados[indice], progreso, alElegir));
+    const piedras = lista.map((nivel, indice) =>
+      crearPiedra(nivel, estados[indice], progreso, alElegir, nivel.id === enCurso?.nivel.id),
+    );
     senda.append(...piedras);
 
     const colocar = () => {
@@ -149,7 +177,7 @@ export function mostrarMapa(
       parrafo('El siguiente claro late. Los demás esperan su luz.', 'lema'),
       divisor(),
       senda,
-      botonReinicio(alEmpezarDeCero),
+      botonReinicio(alEmpezarDeCero, enCurso && botonVolver(enCurso.nivel, enCurso.alVolver)),
     );
   }, 'mapa');
 }

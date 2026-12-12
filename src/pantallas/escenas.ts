@@ -65,6 +65,17 @@ export const ESCENAS = {
       { cristales: [cristal(2, 1, '/')], nota: 'Busca el camino hasta la flor.' },
     ],
   },
+  espejo: {
+    nivel: {
+      ...base(5, 3, { x: 0, y: 0, dir: 'E' }),
+      piezas: [{ tipo: 'espejo', x: 3, y: 0, orientacion: '\\' }],
+      flores: [{ x: 1, y: 2 }],
+    },
+    cuadros: [
+      { cristales: [cristal(4, 2, '/')], nota: 'El espejo del bosque dobla la luz, pero no se mueve.' },
+      { cristales: [cristal(3, 2, '/')], nota: 'Recoge la luz donde cae y llévala a la flor.' },
+    ],
+  },
   prisma: {
     nivel: {
       ...base(5, 3, { x: 0, y: 0, dir: 'E' }),
