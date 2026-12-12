@@ -20,6 +20,7 @@ import { iniciarBosque, setLuzDelBosque } from './mundo/bosque';
 import { iniciarEspiritu } from './espiritu/espiritu';
 import { despedir } from './pantallas/comun';
 import { mostrarNivelCompletado } from './pantallas/completado';
+import { mostrarAyuda } from './pantallas/ayuda';
 import { mostrarFinal } from './pantallas/final';
 import { mostrarInicio } from './pantallas/inicio';
 import { mostrarMapa } from './pantallas/mapa';
@@ -68,7 +69,20 @@ function irAlMapa(): void {
   vista += 1;
   soltarTablero();
   actualizarLuz();
-  mostrarMapa(niveles, progreso, jugar, empezarDeCero);
+  mostrarMapa(niveles, progreso, jugar, empezarDeCero, irAlInicio);
+}
+
+/** Desde un claro: "Cómo se juega" se lee sin perder la partida; al terminar se vuelve a ella. */
+function verAyudaDesdeClaro(): void {
+  vista += 1;
+  pausarTablero();
+  const volver = () => {
+    vista += 1;
+    despedir(() => {
+      if (!reanudarTablero()) irAlMapa();
+    });
+  };
+  mostrarAyuda(volver, volver, 'Volver al claro');
 }
 
 /** Desde un claro: el mapa se mira sin perder la partida, y se puede volver a ella. */
@@ -81,7 +95,7 @@ function mirarMapa(): void {
   vista += 1;
   pausarTablero();
   actualizarLuz();
-  mostrarMapa(niveles, progreso, jugar, empezarDeCero, {
+  mostrarMapa(niveles, progreso, jugar, empezarDeCero, irAlInicio, {
     nivel: actual,
     alVolver: () => {
       vista += 1;
@@ -113,6 +127,7 @@ function arrancar(): void {
     vista += 1;
   });
   document.getElementById('btn-mapa')?.addEventListener('click', mirarMapa);
+  document.getElementById('btn-ayuda')?.addEventListener('click', verAyudaDesdeClaro);
   escuchar('nivel-completado', (datos) => {
     const marca = vista;
     window.setTimeout(() => {

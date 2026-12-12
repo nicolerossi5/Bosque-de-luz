@@ -133,9 +133,19 @@ export function mostrarMapa(
   progreso: Progreso,
   alElegir: (nivel: Nivel) => void,
   alEmpezarDeCero: () => void,
+  alInicio: () => void,
   enCurso?: { nivel: Nivel; alVolver: () => void },
 ): void {
   presentar((caja) => {
+    const inicio = document.createElement('button');
+    inicio.type = 'button';
+    inicio.className = 'boton-inicio';
+    inicio.setAttribute('aria-label', 'Volver a la pantalla de inicio');
+    inicio.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5 M6.5 9.8V19h4v-5h3v5h4V9.8" /></svg><span>Inicio</span>';
+    inicio.addEventListener('click', alInicio);
+    caja.append(inicio);
+
     const senda = document.createElement('div');
     senda.className = 'senda';
     const trazo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

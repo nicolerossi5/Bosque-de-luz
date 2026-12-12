@@ -124,6 +124,10 @@
 /* El botón va arriba a la derecha, separado de la esquina, sin tapar el encabezado del nivel */
 #espiritu-bosque .llamar { top: clamp(22px, 4vh, 40px); bottom: auto; right: clamp(28px, 4vw, 64px); padding: 0; }
 #espiritu-bosque:not(.jugando) .llamar { display: none; }
+/* Si la pantalla no deja espacio a la derecha del encabezado, el botón baja para no tapar "Reiniciar" */
+@media (max-width: 1320px) {
+  #espiritu-bosque .llamar { top: 104px; right: 22px; }
+}
 #espiritu-bosque .burbuja button[hidden] { display: none; }
 @media (max-width: 640px) {
   #espiritu-bosque { --ancho-espiritu: 150px; }

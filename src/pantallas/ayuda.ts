@@ -147,7 +147,8 @@ function armarPagina(pagina: Pagina): HTMLElement {
   return cuerpo;
 }
 
-export function mostrarAyuda(alJugar: () => void, alVolver: () => void): void {
+/** `textoVolver` cambia según desde dónde se abre (el inicio o un claro en curso). */
+export function mostrarAyuda(alJugar: () => void, alVolver: () => void, textoVolver = 'Volver al inicio'): void {
   presentar((caja) => {
     let actual = 0;
     const hoja = document.createElement('div');
@@ -175,7 +176,7 @@ export function mostrarAyuda(alJugar: () => void, alVolver: () => void): void {
     navegacion.className = 'guia-nav';
     navegacion.append(anterior, puntos, siguiente);
     ir(0);
-    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton('Volver al inicio', alVolver, 'guia-volver'));
+    caja.append(titulo('Cómo se juega'), divisor(), hoja, navegacion, boton(textoVolver, alVolver, 'guia-volver'));
     esquinas(caja);
   }, 'ayuda');
 }
