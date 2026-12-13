@@ -86,6 +86,46 @@
 .estrellas .vacia { color: rgba(246, 238, 220, 0.2); }
 .total-estrellas { font-family: var(--serif); font-size: clamp(1.6rem, 4vw, 2.1rem) !important; color: #ffe08a; }
 
+.completado .estrellas {
+  gap: clamp(12px, 4vw, 22px);
+  font-size: clamp(2.7rem, 9vw, 3.5rem);
+}
+.completado .estrellas .llena {
+  background: linear-gradient(155deg, #fffce7 15%, #ffe4a2 42%, #edb459 66%, #bd783a 90%);
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 8px rgba(255, 197, 102, 0.52));
+  animation: estrella-completado 560ms ease-out both;
+}
+.completado .estrellas .llena:nth-child(2) { animation-delay: 120ms; }
+.completado .estrellas .llena:nth-child(3) { animation-delay: 240ms; }
+.completado .estrellas .vacia {
+  color: #252033;
+  -webkit-text-stroke: 1px rgba(232, 194, 122, 0.65);
+}
+@keyframes estrella-completado {
+  0% { opacity: 0.2; transform: translateY(6px) scale(0.82); }
+  55% { opacity: 1; transform: translateY(-3px) scale(1.1); }
+  100% { opacity: 1; transform: none; }
+}
+.tarjeta.completado .completado-nombre {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.completado-cifras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+.completado-acciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 152px), 1fr));
+  gap: 10px;
+}
+.completado-acciones button { padding-inline: 12px; }
+
 .particulas { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
 .particulas span {
   position: absolute;
@@ -106,5 +146,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tarjeta.entra, .tarjeta.sale, .titulo-grande h1, .particulas span { animation: none; }
+  .completado .estrellas .llena { animation: none; }
   .particulas { display: none; }
 }

@@ -134,9 +134,10 @@ function arrancar(): void {
       if (marca !== vista) return;
       const indice = niveles.findIndex((nivel) => nivel.id === datos.nivelId);
       const actual = niveles[indice];
-      const estrellas = estrellasDe(datos.movimientos, actual?.movimientosOptimos);
+      if (!actual) return;
+      const estrellas = estrellasDe(datos.movimientos, actual.movimientosOptimos);
       anotarVictoria(datos.nivelId, estrellas);
-      const siguiente = indice >= 0 ? niveles[indice + 1] : undefined;
+      const siguiente = niveles[indice + 1];
       const esUltimo = indice === niveles.length - 1;
       ocultarTablero();
       window.setTimeout(() => {
@@ -146,7 +147,7 @@ function arrancar(): void {
           return;
         }
         mostrarNivelCompletado({
-          nombre: actual?.nombre ?? 'Claro',
+          nombre: actual.nombre,
           movimientos: datos.movimientos,
           segundos: datos.segundos,
           estrellas,
@@ -154,6 +155,7 @@ function arrancar(): void {
           alSiguiente: () => {
             if (siguiente) jugar(siguiente);
           },
+          alRepetir: () => jugar(actual),
           alMapa: irAlMapa,
         });
       }, contemplar);
