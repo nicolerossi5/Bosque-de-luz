@@ -8,7 +8,10 @@
   align-items: center;
   gap: clamp(20px, 3vw, 44px);
 }
-#btn-mapa { justify-self: end; }
+#btn-mapa {
+  justify-self: end;
+  min-height: clamp(44px, calc(31px + 1.2vw), 62px);
+}
 .hud-lado { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); }
 .hud-derecha { justify-self: start; }
 
@@ -75,7 +78,7 @@
 .hud-estandarte {
   position: relative;
   width: clamp(240px, 29vw, 520px);
-  padding: 10px 46px 11px;
+  padding: clamp(10px, 1.2vh, 16px) 50px clamp(16px, 1.6vh, 20px);
   text-align: center;
   border-radius: 18px;
   border: 1px solid rgba(240, 204, 134, 0.9);
@@ -94,7 +97,7 @@
   top: 50%;
   transform: translateY(-50%);
   color: #e8c27a;
-  font-size: 1.3rem;
+  font-size: clamp(1.3rem, 1.45vw, 1.95rem);
   text-shadow: 0 0 8px rgba(255, 196, 100, 0.6);
 }
 .hud-estandarte::before { left: 16px; transform: translateY(-50%) scaleX(-1); }
@@ -124,10 +127,10 @@
 
 @media (max-width: 1140px) {
   .hud-lado { gap: 14px; }
-  .hud-estandarte { padding: 8px 27px 9px; }
+  .hud-estandarte { padding: 8px 35px 15px; }
   .hud-estandarte::before { left: 9px; }
   .hud-estandarte::after { right: 9px; }
-  .hud-estandarte::before, .hud-estandarte::after { font-size: 1rem; }
+  .hud-estandarte::before, .hud-estandarte::after { font-size: clamp(1rem, 2.4vw, 1.35rem); }
   .hud-cifras { gap: 3px 6px; }
 }
 
@@ -140,13 +143,19 @@
   .hud-estandarte {
     grid-area: 1 / 1 / 2 / -1;
     justify-self: center;
-    width: min(440px, calc(100% - 2 * (var(--pista-ancho) + 26px)));
+    width: min(440px, calc(100% - 2 * (var(--pista-ancho) + 12px)));
   }
 }
 
 @media (max-width: 400px) {
   .hud-estandarte { padding-inline: 10px; }
-  .hud-estandarte::before, .hud-estandarte::after { display: none; }
+  #hud-nombre { padding-inline: 12px; }
+  .hud-estandarte::before { top: 10px; left: 4px; transform: scaleX(-1); }
+  .hud-estandarte::after { top: 10px; right: 4px; transform: none; }
+}
+
+@media (max-width: 360px) {
+  .hud-sep { display: none; }
 }
 
 /* Pantallas anchas: "?" y Reiniciar van al costado derecho del tablero, abajo, uno sobre otro.

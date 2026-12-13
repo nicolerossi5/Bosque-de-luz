@@ -7,7 +7,7 @@
   --oro: #ffd78a;
   --hud-descenso: clamp(8px, 2vh, 24px);
   --pista-margen-lateral: max(clamp(14px, 3vw, 48px), env(safe-area-inset-right));
-  --pista-ancho: 64px;
+  --pista-ancho: clamp(72px, 4vw, 90px);
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --sans: "Segoe UI", system-ui, sans-serif;}
 
@@ -66,7 +66,7 @@ button:focus-visible {
   #juego { --tamano-boton-hud: clamp(52px, 14vw, 58px); }
   :root {
     --hud-descenso: 8px;
-    --pista-ancho: 50px;
+    --pista-ancho: clamp(56px, 15vw, 64px);
   }
 }
 @media (min-width: 1280px) {
