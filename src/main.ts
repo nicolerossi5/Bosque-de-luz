@@ -122,7 +122,23 @@ function irAlFinal(): void {
   mostrarFinal(total, niveles.length * 3, irAlMapa);
 }
 
+/**
+ * En pantallas anchas "?" y Reiniciar van al costado del tablero; en celular se quedan en la
+ * barra de arriba, junto al Mapa (al lado del tablero no hay espacio).
+ */
+function acomodarControles(): void {
+  const controles = document.getElementById('controles-claro');
+  const hud = document.getElementById('hud');
+  const lienzo = document.getElementById('lienzo-wrap');
+  if (!controles || !hud || !lienzo) return;
+  const ancha = window.matchMedia('(min-width: 761px)');
+  const colocar = () => (ancha.matches ? lienzo : hud).append(controles);
+  ancha.addEventListener('change', colocar);
+  colocar();
+}
+
 function arrancar(): void {
+  acomodarControles();
   cargarSprites();
   prepararJuego();
   alReiniciar(() => {
