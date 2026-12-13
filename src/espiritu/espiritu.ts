@@ -110,6 +110,7 @@ export function iniciarEspiritu(): void {
   const llamar = elemento<HTMLButtonElement>('llamar');
   const gracias = elemento<HTMLButtonElement>('gracias');
   for (const b of [llamar, botonOtra, gracias]) b.type = 'button';
+  document.getElementById('hud-pista')?.append(llamar);
 
   llamar.addEventListener('click', () => { nivelPista = 1; void hablar(); });
   botonOtra.addEventListener('click', () => { nivelPista = Math.min(TOTAL_PISTAS, nivelPista + 1); void hablar(); });

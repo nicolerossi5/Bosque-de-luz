@@ -1,15 +1,15 @@
 /* Espíritu del Bosque: botón, personaje y burbuja de diálogo (generado del prototipo aprobado). */
 #espiritu-bosque { --ancho-espiritu: clamp(170px, 24vw, 330px); }
     /* Botón para llamar al Espíritu */
-    #espiritu-bosque .llamar {
-      position: fixed; right: 24px; bottom: 24px; z-index: 6; cursor: pointer;
-      width: 78px; height: 78px; border-radius: 50%; border: 2px solid #f6d28b;
+    #hud-pista .llamar {
+      position: relative; padding: 0; margin-bottom: 18px;
+      width: 64px; height: 64px; border-radius: 50%; border: 2px solid #f6d28b;
       background: radial-gradient(circle at 50% 40%, #fff5dc, #f3c47c 70%, #c98b3c);
       box-shadow: 0 0 0 6px rgba(246,210,139,.18), 0 0 30px rgba(255,200,120,.6);
       display: grid; place-items: center; animation: esp-latido 2.4s ease-in-out infinite;
     }
-    #espiritu-bosque .llamar img { width: 64px; height: 64px; object-fit: cover; object-position: 30% 18%; border-radius: 50%; }
-    #espiritu-bosque .llamar span { position: absolute; bottom: -24px; font: 600 13px system-ui, sans-serif; color: #fff3da; text-shadow: 0 1px 4px #000; white-space: nowrap; }
+    #hud-pista .llamar img { width: 82%; height: 82%; object-fit: cover; object-position: 30% 18%; border-radius: 50%; }
+    #hud-pista .llamar span { position: absolute; top: calc(100% + 5px); font: 600 12px system-ui, sans-serif; color: #fff3da; text-shadow: 0 1px 4px #000; white-space: nowrap; }
     @keyframes esp-latido { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 
     /* Foco: oscurece el bosque alrededor cuando habla */
@@ -122,26 +122,24 @@
 
 /* --- Integración con el juego --- */
 #espiritu-bosque { position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; }
-#espiritu-bosque .llamar, #espiritu-bosque .burbuja { pointer-events: auto; }
+#espiritu-bosque .burbuja { pointer-events: auto; }
 #espiritu-bosque.hablando .burbuja { pointer-events: auto; }
 #espiritu-bosque:not(.hablando) .burbuja { pointer-events: none; }
 /* El botón va arriba a la derecha, separado de la esquina, sin tapar el encabezado del nivel */
-#espiritu-bosque .llamar { top: clamp(22px, 4vh, 40px); bottom: auto; right: clamp(28px, 4vw, 64px); padding: 0; }
 #espiritu-bosque:not(.jugando) .llamar { display: none; }
 /* Cada palabra de la pista aparece con un fundido corto */
 #espiritu-bosque .texto .palabra { opacity: 0; filter: blur(2px); transition: opacity .32s ease, filter .32s ease; }
 #espiritu-bosque .texto .palabra.vista { opacity: 1; filter: none; }
 @media (prefers-reduced-motion: reduce) {
+  #hud-pista .llamar { animation: none; }
   #espiritu-bosque .texto .palabra { opacity: 1; filter: none; transition: none; }
 }
 /* Si la pantalla no deja espacio a la derecha del encabezado, el botón baja para no tapar "Reiniciar" ni el "?" */
-@media (max-width: 1420px) {
-  #espiritu-bosque .llamar { top: 104px; right: 22px; }
+@media (max-width: 940px) {
+  #hud-pista .llamar { width: 50px; height: 50px; }
 }
 #espiritu-bosque .burbuja button[hidden] { display: none; }
 @media (max-width: 640px) {
   #espiritu-bosque { --ancho-espiritu: 150px; }
-  #espiritu-bosque .llamar { width: 60px; height: 60px; top: 96px; right: 16px; }
-  #espiritu-bosque .llamar img { width: 48px; height: 48px; }
   #espiritu-bosque .burbuja { width: min(330px, 88vw); }
 }

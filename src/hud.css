@@ -1,13 +1,13 @@
 /* Barra superior de la partida: botones a los lados y un estandarte con el nombre del claro. */
 #hud {
   width: min(1100px, 100%);
-  margin: 0 auto;
+  margin: clamp(8px, 2vh, 24px) auto 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 14px;
 }
-/* Mapa a la izquierda; Reiniciar y "?" juntos a la derecha; el estandarte queda centrado */
+/* El botón de pista comparte la fila con los controles de la partida. */
 #btn-mapa { justify-self: start; }
 .hud-lado { display: flex; align-items: center; gap: 20px; }
 .hud-derecha { justify-self: end; }
@@ -120,7 +120,7 @@
 }
 .hud-sep { color: #e8c27a; font-size: 0.7rem; }
 
-@media (max-width: 720px) {
+@media (max-width: 940px) {
   #hud { gap: 8px; }
   .boton-hud { min-height: 50px; padding: 0 13px; }
   .boton-hud .etiqueta { display: none; }
@@ -131,4 +131,12 @@
   .hud-estandarte::after { right: 9px; }
   .hud-estandarte::before, .hud-estandarte::after { font-size: 1rem; }
   .hud-cifras { font-size: 0.82rem; gap: 6px; }
+}
+
+@media (max-width: 640px) {
+  #hud {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin-top: 8px;
+  }
+  .hud-estandarte { grid-area: 1 / 1 / 2 / -1; }
 }
