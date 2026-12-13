@@ -67,7 +67,7 @@ Prueba en escritorio y en celular (375 px de ancho) que nada se encime.
 
 ## Git
 
-- Rama principal: `main`. Siempre **`git pull` antes de empezar** y **`git push` al terminar**:
+- Rama principal: `main`. Siempre **`git pull` antes de empezar** y **`git push` cuando el usuario lo indique**:
   dos personas (y sus agentes) trabajan en el mismo repo.
 - Commits pequeños, con mensaje en español que diga qué cambió y por qué.
 - Si trabajas en una rama aparte (por ejemplo desde Codex en la nube), avisa antes de juntarla
