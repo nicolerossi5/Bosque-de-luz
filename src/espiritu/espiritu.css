@@ -1,18 +1,5 @@
 /* Espíritu del Bosque: botón, personaje y burbuja de diálogo (generado del prototipo aprobado). */
 #espiritu-bosque { --ancho-espiritu: clamp(170px, 24vw, 330px); }
-    /* Botón para llamar al Espíritu */
-    #espiritu-bosque .llamar {
-      position: fixed; padding: 0; z-index: 6;
-      top: calc(max(12px, env(safe-area-inset-top)) + var(--hud-descenso));
-      right: var(--pista-margen-lateral);
-      width: var(--pista-ancho); height: var(--pista-ancho); border-radius: 50%; border: 2px solid #f6d28b;
-      background: radial-gradient(circle at 50% 40%, #fff5dc, #f3c47c 70%, #c98b3c);
-      box-shadow: 0 0 0 6px rgba(246,210,139,.18), 0 0 30px rgba(255,200,120,.6);
-      display: grid; place-items: center; animation: esp-latido 2.4s ease-in-out infinite;
-    }
-    #espiritu-bosque .llamar img { width: 82%; height: 82%; object-fit: cover; object-position: 30% 18%; border-radius: 50%; }
-    #espiritu-bosque .llamar span { position: absolute; top: calc(100% + 5px); font: 600 12px system-ui, sans-serif; color: #fff3da; text-shadow: 0 1px 4px #000; white-space: nowrap; }
-    @keyframes esp-latido { 0%,100% { transform: scale(1) } 50% { transform: scale(1.06) } }
 
     /* Foco: oscurece el bosque alrededor cuando habla */
     #espiritu-bosque .foco {
@@ -124,33 +111,47 @@
 
 /* --- Integración con el juego --- */
 #espiritu-bosque { position: fixed; inset: 0; z-index: 30; pointer-events: none; font-family: Georgia, 'Times New Roman', serif; }
-#espiritu-bosque .llamar { pointer-events: auto; }
 #espiritu-bosque .burbuja { pointer-events: auto; }
 #espiritu-bosque.hablando .burbuja { pointer-events: auto; }
 #espiritu-bosque:not(.hablando) .burbuja { pointer-events: none; }
-/* El botón va arriba a la derecha, separado de la esquina, sin tapar el encabezado del nivel */
-#espiritu-bosque:not(.jugando) .llamar { display: none; }
 /* Cada palabra de la pista aparece con un fundido corto */
 #espiritu-bosque .texto .palabra { opacity: 0; filter: blur(2px); transition: opacity .32s ease, filter .32s ease; }
 #espiritu-bosque .texto .palabra.vista { opacity: 1; filter: none; }
 @media (prefers-reduced-motion: reduce) {
-  #espiritu-bosque .llamar { animation: none; }
   #espiritu-bosque .texto .palabra { opacity: 1; filter: none; transition: none; }
 }
-/* Si la pantalla no deja espacio a la derecha del encabezado, el botón baja para no tapar "Reiniciar" ni el "?" */
 #espiritu-bosque .burbuja button[hidden] { display: none; }
 @media (max-width: 640px) {
   #espiritu-bosque { --ancho-espiritu: 150px; }
   #espiritu-bosque .burbuja { width: min(330px, 88vw); }
 }
 
-/* --- Botón "Pedir pista": el zorrito completo con un letrero claro (reemplaza al globo) --- */
-#espiritu-bosque { --zorro-ancho: clamp(104px, 9vw, 148px); }
+/* El zorrito aparece en la esquina y se despide al mismo tiempo que el tablero. */
 #espiritu-bosque .llamar {
-  width: var(--zorro-ancho); height: auto; padding: 0; border: 0; border-radius: 0;
+  position: fixed; z-index: 6;
+  top: calc(max(12px, env(safe-area-inset-top)) + var(--hud-descenso));
+  right: var(--pista-margen-lateral);
+  width: var(--pista-ancho); padding: 0; border: 0;
   background: none; box-shadow: none; cursor: pointer;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   animation: esp-flotar 4s ease-in-out infinite;
+  animation-play-state: paused;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 -8px;
+  visibility: hidden;
+  transition:
+    opacity var(--duracion-salida-claro) ease-in-out,
+    translate var(--duracion-salida-claro) ease-in-out,
+    visibility 0s linear var(--duracion-salida-claro);
+}
+#espiritu-bosque.jugando:not(.sale-claro):not(.hablando) .llamar {
+  animation-play-state: running;
+  pointer-events: auto;
+  opacity: 1;
+  translate: none;
+  visibility: visible;
+  transition-delay: 0s;
 }
 #espiritu-bosque .llamar img {
   width: 100%; height: auto; object-fit: contain; border-radius: 0;
@@ -181,13 +182,12 @@
 #espiritu-bosque .llamar:focus-visible { outline: none; }
 #espiritu-bosque .llamar:focus-visible span { outline: 2px solid #fff1c9; outline-offset: 2px; }
 @media (max-width: 760px) {
-  #espiritu-bosque { --zorro-ancho: 58px; }
   #espiritu-bosque .llamar { right: max(10px, env(safe-area-inset-right)); align-items: flex-end; }
   #espiritu-bosque .llamar span { padding: 3px 7px 4px; font-size: 10px; }
   #espiritu-bosque .llamar span::before { display: none; }
-}@media (prefers-reduced-motion: reduce) {
-  #espiritu-bosque .llamar { animation: none; }
 }
-/* Mientras habla, el zorrito ya está abajo con su burbuja: el de arriba se esconde. */
-#espiritu-bosque .llamar { transition: opacity .3s ease; }
-#espiritu-bosque.hablando .llamar { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  #espiritu-bosque .llamar,
+  #espiritu-bosque .llamar img,
+  #espiritu-bosque .llamar span { animation: none; transition: none; }
+}

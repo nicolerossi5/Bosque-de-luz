@@ -7,7 +7,6 @@ import {
   claroEnCurso,
   iniciarTablero,
   mostrarTablero,
-  ocultarTablero,
   pausarTablero,
   prepararJuego,
   reanudarTablero,
@@ -75,9 +74,10 @@ function irAlMapa(): void {
 }
 
 /** Desde un claro: "Cómo se juega" se lee sin perder la partida; al terminar se vuelve a ella. */
-function verAyudaDesdeClaro(): void {
-  vista += 1;
-  pausarTablero();
+async function verAyudaDesdeClaro(): Promise<void> {
+  const marca = ++vista;
+  await pausarTablero();
+  if (marca !== vista) return;
   const volver = () => {
     vista += 1;
     despedir(() => {
@@ -88,14 +88,15 @@ function verAyudaDesdeClaro(): void {
 }
 
 /** Desde un claro: el mapa se mira sin perder la partida, y se puede volver a ella. */
-function mirarMapa(): void {
+async function mirarMapa(): Promise<void> {
   const actual = claroEnCurso();
+  const marca = ++vista;
+  await pausarTablero();
+  if (marca !== vista) return;
   if (!actual) {
     irAlMapa();
     return;
   }
-  vista += 1;
-  pausarTablero();
   actualizarLuz();
   mostrarMapa(niveles, progreso, jugar, empezarDeCero, irAlInicio, {
     nivel: actual,
@@ -177,14 +178,9 @@ function arrancar(): void {
 
     const completar = async () => {
       if (marca !== vista) return;
-      const juego = document.getElementById('juego');
-      if (!menosMovimiento && juego) {
-        const salida = juego.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in-out' });
-        await salida.finished.catch(() => undefined);
-        if (marca !== vista) return;
-      }
+      await pausarTablero();
+      if (marca !== vista) return;
       anotarVictoria(datos.nivelId, estrellas);
-      ocultarTablero();
       if (primeraVictoria) window.setTimeout(mostrarResultado, contemplar);
       else mostrarResultado();
     };

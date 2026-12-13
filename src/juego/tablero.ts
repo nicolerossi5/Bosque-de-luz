@@ -39,7 +39,7 @@ function lienzo(): HTMLCanvasElement {
 
 function juegoVisible(): boolean {
   const juego = document.getElementById('juego');
-  return Boolean(juego && !juego.hidden);
+  return Boolean(juego && !juego.hidden && !juego.inert);
 }
 
 export function obtenerEstadoTablero(): EstadoTablero | null {
@@ -206,7 +206,11 @@ export function mostrarTablero(): void {
 
 export function ocultarTablero(): void {
   const juego = document.getElementById('juego');
-  if (juego) juego.hidden = true;
+  if (juego) {
+    juego.hidden = true;
+    juego.inert = false;
+    juego.classList.remove('sale-claro');
+  }
   corriendo = false;
   animando = false;
   cancelAnimationFrame(frame);
@@ -222,10 +226,16 @@ export function claroEnCurso(): Nivel | null {
   return partida && !partida.completada ? partida.nivel : null;
 }
 
-/** Oculta el tablero sin perder la partida: los cristales y el reloj quedan como estaban. */
-export function pausarTablero(): void {
+/** Congela la partida y deja que el tablero se desvanezca antes de ocultarlo. */
+export async function pausarTablero(): Promise<void> {
+  const juego = document.getElementById('juego');
+  if (!juego || juego.hidden || juego.inert) return;
   if (partida && corriendo) segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
-  ocultarTablero();
+  corriendo = false;
+  juego.inert = true;
+  juego.classList.add('sale-claro');
+  await Promise.allSettled(juego.getAnimations().map((salida) => salida.finished));
+  if (juego.classList.contains('sale-claro')) ocultarTablero();
 }
 
 /** Vuelve a la partida pausada justo donde quedó; el reloj sigue desde donde se detuvo. */

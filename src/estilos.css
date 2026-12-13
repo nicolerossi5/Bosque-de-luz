@@ -7,7 +7,8 @@
   --oro: #ffd78a;
   --hud-descenso: clamp(8px, 2vh, 24px);
   --pista-margen-lateral: max(clamp(14px, 3vw, 48px), env(safe-area-inset-right));
-  --pista-ancho: clamp(72px, 4vw, 90px);
+  --pista-ancho: clamp(104px, 9.5vw, 176px);
+  --duracion-salida-claro: 320ms;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --sans: "Segoe UI", system-ui, sans-serif;}
 
@@ -64,6 +65,9 @@ button:focus-visible {
 
 @media (prefers-reduced-motion: no-preference) {
   #juego:not([hidden]) #lienzo-wrap { animation: entrada-tablero 480ms ease-out; }
+  #juego:not([hidden]) #hud { animation: entrada-hud 420ms ease-out 45ms both; }
+  #juego:not([hidden]) #controles { animation: entrada-tablero 420ms ease-out 70ms both; }
+  #juego.sale-claro { animation: salida-claro var(--duracion-salida-claro) ease-in-out both; }
 }
 
 @keyframes entrada-tablero {
@@ -71,11 +75,20 @@ button:focus-visible {
   to { opacity: 1; transform: none; }
 }
 
+@keyframes entrada-hud {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes salida-claro {
+  to { opacity: 0; }
+}
+
 @media (max-width: 760px) {
   #juego { --tamano-boton-hud: clamp(52px, 14vw, 58px); }
   :root {
     --hud-descenso: 8px;
-    --pista-ancho: clamp(56px, 15vw, 64px);
+    --pista-ancho: clamp(60px, 17vw, 76px);
   }
 }
 @media (min-width: 1280px) {
