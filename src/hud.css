@@ -10,7 +10,7 @@
 }
 #btn-mapa {
   justify-self: end;
-  min-height: clamp(44px, calc(31px + 1.2vw), 62px);
+  min-height: clamp(50px, calc(37px + 1.2vw), 68px);
 }
 .hud-lado { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); }
 .hud-derecha { justify-self: start; }
@@ -78,7 +78,7 @@
 .hud-estandarte {
   position: relative;
   width: clamp(240px, 29vw, 520px);
-  padding: clamp(10px, 1.2vh, 16px) 50px clamp(16px, 1.6vh, 20px);
+  padding: clamp(10px, 1.2vh, 16px) clamp(12px, 2vw, 32px) clamp(16px, 1.6vh, 20px);
   text-align: center;
   border-radius: 18px;
   border: 1px solid rgba(240, 204, 134, 0.9);
@@ -90,19 +90,12 @@
     inset 0 0 0 4px rgba(232, 194, 122, 0.35),
     0 8px 22px rgba(0, 0, 0, 0.5);
 }
-.hud-estandarte::before,
-.hud-estandarte::after {
-  content: '❦';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #e8c27a;
-  font-size: clamp(1.3rem, 1.45vw, 1.95rem);
-  text-shadow: 0 0 8px rgba(255, 196, 100, 0.6);
-}
-.hud-estandarte::before { left: 16px; transform: translateY(-50%) scaleX(-1); }
-.hud-estandarte::after { right: 16px; }
 #hud-nombre {
+  display: grid;
+  grid-template-columns: auto minmax(0, max-content) auto;
+  justify-content: center;
+  align-items: center;
+  column-gap: clamp(6px, 0.9vw, 18px);
   margin: 0;
   font-family: var(--serif);
   font-size: clamp(1.2rem, 1.55vw, 2rem);
@@ -111,6 +104,15 @@
   color: #ffe6a8;
   text-shadow: 0 0 12px rgba(255, 196, 100, 0.55);
 }
+#hud-nombre::before,
+#hud-nombre::after {
+  content: '❦' / '';
+  color: #e8c27a;
+  font-size: clamp(1.1rem, 1.75vw, 2.35rem);
+  line-height: 1;
+  text-shadow: 0 0 8px rgba(255, 196, 100, 0.6);
+}
+#hud-nombre::before { transform: scaleX(-1); }
 .hud-cifras {
   margin: 4px 0 0;
   display: flex;
@@ -127,10 +129,7 @@
 
 @media (max-width: 1140px) {
   .hud-lado { gap: 14px; }
-  .hud-estandarte { padding: 8px 35px 15px; }
-  .hud-estandarte::before { left: 9px; }
-  .hud-estandarte::after { right: 9px; }
-  .hud-estandarte::before, .hud-estandarte::after { font-size: clamp(1rem, 2.4vw, 1.35rem); }
+  .hud-estandarte { padding: 8px 12px 15px; }
   .hud-cifras { gap: 3px 6px; }
 }
 
@@ -149,9 +148,6 @@
 
 @media (max-width: 400px) {
   .hud-estandarte { padding-inline: 10px; }
-  #hud-nombre { padding-inline: 12px; }
-  .hud-estandarte::before { top: 10px; left: 4px; transform: scaleX(-1); }
-  .hud-estandarte::after { top: 10px; right: 4px; transform: none; }
 }
 
 @media (max-width: 360px) {
