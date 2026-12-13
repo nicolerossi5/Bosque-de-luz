@@ -28,7 +28,7 @@ Antes de hacer commit: `npm run build` y, si tocaste niveles o reglas, `npm run 
 | `src/niveles/` | los 10 claros en JSON (`1.json` … `10.json`) | novia + generador |
 | `src/mundo/` | bosque pintado de fondo (`bosque.ts`) y shader del lago (`agua.ts`) | Claude |
 | `src/espiritu/` | botón "Pedir pista", zorrito y burbuja | Claude |
-| `server/` | API de pistas: solver + Bedrock (Nova Lite) | Claude |
+| `server/` | API de pistas: solver + Bedrock (Nova Lite). Corre en AWS Lambda (`lambda.ts`) y guarda pistas y límite en DynamoDB (`memoria.ts`); en local usa memoria | Claude |
 | `scripts/` | generador y verificador de niveles | ambos |
 | `public/arte/` | ilustraciones del bosque, piezas y Espíritu | — |
 

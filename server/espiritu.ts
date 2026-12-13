@@ -5,6 +5,7 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import type { Jugadora, Nivel, Pieza } from '../src/contrato';
 import { trazarRayo } from '../src/juego/rayo';
+import { guardarPista, leerPista } from './memoria';
 import { resolver } from './solucionador';
 
 const REGION = process.env.BEDROCK_REGION || 'us-east-2';
@@ -151,18 +152,17 @@ export function calcularHechos(nivel: Nivel, estado: EstadoJuego, nivelDePista: 
 export interface Pista {
   texto: string;
   nivelDePista: number;
-  origen: 'ia' | 'respaldo' | 'codigo';
+  origen: 'ia' | 'respaldo' | 'codigo' | 'cache';
   uso: { tokensEntrada: number; tokensSalida: number; costoUSD: number } | null;
 }
 
 // Caché: el mismo tablero y nivel de pista no vuelven a llamar a la IA (ahorra costos).
-const cache = new Map<string, Pista>();
-
+// En AWS vive en DynamoDB (ver memoria.ts), compartida entre todas las copias de la Lambda.
 export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista: number): Promise<Pista> {
   const n = Math.min(3, Math.max(1, Math.round(nivelDePista) || 1));
   const k = `${nivel.id}|${n}|${estado.activa}|${estado.jugadoras.map((j) => `${j.x},${j.y},${j.orientacion}`).join(';')}`;
-  const guardada = cache.get(k);
-  if (guardada) return guardada;
+  const guardada = await leerPista<Pista>(k).catch(() => null);
+  if (guardada) return { ...guardada, origen: 'cache', uso: null };
 
   const analisis = calcularHechos(nivel, estado, n);
   let pista: Pista;
@@ -190,7 +190,7 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
     uso.costoUSD = Number(((uso.tokensEntrada * PRECIO.entrada + uso.tokensSalida * PRECIO.salida) / 1e6).toFixed(6));
     pista = { texto: texto ?? analisis.respaldo!, nivelDePista: n, origen: texto ? 'ia' : 'respaldo', uso };
   }
-  if (cache.size > 2000) cache.clear();
-  cache.set(k, pista);
+  // Si guardar falla, la pista igual llega a la jugadora.
+  await guardarPista(k, pista).catch((e) => console.error(JSON.stringify({ nivel: 'error', evento: 'guardar-pista', mensaje: String(e) })));
   return pista;
 }
