@@ -42,16 +42,18 @@
   background: rgba(112, 86, 155, 0.18);
   border: 1px solid rgba(232, 194, 122, 0.2);
 }
-/* La frase nueva aparece mientras se desvanece la anterior. */
+/* La entrada espera a que termine la salida de la frase anterior. */
 .escena-frase {
+  --duracion-fundido: 120ms;
   grid-area: 1 / 1;
   opacity: 0;
-  transition: opacity 0.65s ease-out;
+  transition: opacity var(--duracion-fundido) ease-out;
   pointer-events: none;
   user-select: none;
 }
 .escena-frase.visible {
   opacity: 1;
+  transition-delay: var(--duracion-fundido);
   transition-timing-function: ease-in;
   pointer-events: auto;
   user-select: text;
@@ -65,7 +67,7 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
-  .escena-frase { transition: none; }
+  .escena-frase { --duracion-fundido: 0ms; }
 }
 
 .guia-texto { display: flex; flex-direction: column; gap: 12px; }
