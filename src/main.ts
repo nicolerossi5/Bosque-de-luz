@@ -1,5 +1,6 @@
 import '@fontsource/eagle-lake/latin-400.css';
 import './estilos.css';
+import { ajustarMusica, iniciarAudio, sonarTablero } from './audio';
 import { CONTEMPLAR_BOSQUE_MS, DEMORA_COMPLETADO_MS, DEMORA_REPETICION_MS, TITULO_JUEGO } from './config';
 import type { Nivel } from './contrato';
 import { escuchar } from './eventos';
@@ -37,9 +38,14 @@ const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').ma
 const demora = menosMovimiento ? 280 : DEMORA_COMPLETADO_MS;
 const demoraRepeticion = menosMovimiento ? 0 : DEMORA_REPETICION_MS;
 const contemplar = menosMovimiento ? 300 : CONTEMPLAR_BOSQUE_MS;
+const esperaSonidoLuz = Math.min(550, contemplar / 2);
+// La restauración dura 3.5 s. Deja un margen antes de anunciar el siguiente claro.
+const esperaDesbloqueo = Math.max(1500, esperaSonidoLuz + 3800 - contemplar);
 
 function actualizarLuz(): void {
-  setLuzDelBosque(progreso.completados.length / niveles.length);
+  const fraccion = progreso.completados.length / niveles.length;
+  setLuzDelBosque(fraccion);
+  ajustarMusica(fraccion);
 }
 
 function anotarVictoria(nivelId: string, estrellas: 1 | 2 | 3): void {
@@ -153,6 +159,8 @@ function acomodarControles(): void {
 }
 
 function arrancar(): void {
+  iniciarAudio();
+  ajustarMusica(progreso.completados.length / niveles.length);
   ajustarEscalaUI();
   window.addEventListener('resize', ajustarEscalaUI);
   acomodarControles();
@@ -175,6 +183,7 @@ function arrancar(): void {
 
     const mostrarResultado = () => {
       if (marca !== vista) return;
+      if (!primeraVictoria) sonarTablero('nivel_completado');
       if (esUltimo && progreso.completados.length === niveles.length) {
         irAlFinal();
         return;
@@ -190,6 +199,11 @@ function arrancar(): void {
         alRepetir: () => jugar(actual),
         alMapa: irAlMapa,
       });
+      if (primeraVictoria && siguiente && !progreso.completados.includes(siguiente.id)) {
+        window.setTimeout(() => {
+          if (marca === vista) sonarTablero('nivel_desbloqueado');
+        }, esperaDesbloqueo);
+      }
     };
 
     const completar = async () => {
@@ -197,8 +211,12 @@ function arrancar(): void {
       await pausarTablero();
       if (marca !== vista) return;
       anotarVictoria(datos.nivelId, estrellas);
-      if (primeraVictoria) window.setTimeout(mostrarResultado, contemplar);
-      else mostrarResultado();
+      if (primeraVictoria) {
+        window.setTimeout(() => {
+          if (marca === vista) sonarTablero('zona_restaurada');
+        }, esperaSonidoLuz);
+        window.setTimeout(mostrarResultado, contemplar);
+      } else mostrarResultado();
     };
     window.setTimeout(completar, primeraVictoria ? demora : demoraRepeticion);
   });

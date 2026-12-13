@@ -1,3 +1,4 @@
+import { sonar } from '../audio';
 import { esquinas } from './adornos';
 import './modal.css';
 
@@ -43,6 +44,7 @@ export function confirmar(opciones: Confirmacion): Promise<boolean> {
     let respuesta = false;
     cancelar.addEventListener('click', () => modal.close());
     aceptar.addEventListener('click', () => {
+      sonar('confirmacion');
       respuesta = true;
       modal.close();
     });

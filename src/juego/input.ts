@@ -35,6 +35,7 @@ export interface Acciones {
 export function enlazarInput(canvas: HTMLCanvasElement, acciones: Acciones): void {
   window.addEventListener('keydown', (evento) => {
     if (!acciones.activo()) return;
+    if (evento.target instanceof Element && evento.target.closest('#control-sonido')) return;
     const dir = FLECHAS[tecla(evento)];
     if (dir) {
       evento.preventDefault();

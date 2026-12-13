@@ -1,4 +1,5 @@
 import type { Direccion, EstadoTablero, Nivel } from '../contrato';
+import { sonarTablero } from '../audio';
 import { emitir } from '../eventos';
 import { aperturaDeFlor, limpiarBrotes, sincronizarBrotes } from './brotes';
 import { pintarHud } from './hud';
@@ -13,6 +14,7 @@ import {
   inclinarJugadora,
   moverJugadora,
   reiniciarPartida,
+  tocadaPorLuz,
   type Partida,
   type ResultadoAccion,
 } from './partida';
@@ -71,19 +73,51 @@ function trasAccion(resultado: ResultadoAccion, ahora: number): void {
   anunciar(resultado === 'ganado');
 }
 
+function sonarCambioDeLuz(actual: Partida, previa: EstadoTablero, seInclino = false): void {
+  const tocaba = (x: number, y: number) => previa.caminoRayo.some((punto) => punto.x === x && punto.y === y);
+  if (actual.despiertas.some((flor) => !previa.floresDespiertas.some((otra) => otra.x === flor.x && otra.y === flor.y))) {
+    sonarTablero('capullo_abrir');
+    return;
+  }
+  const enciendeCristal = actual.jugadoras.some(({ x, y }, indice) => {
+    const cristal = previa.jugadoras[indice];
+    return cristal && !tocaba(cristal.x, cristal.y) && tocadaPorLuz(actual, x, y);
+  });
+  const enciendeEspejo = actual.nivel.piezas.some(({ tipo, x, y }) =>
+    tipo === 'espejo' && !tocaba(x, y) && tocadaPorLuz(actual, x, y),
+  );
+  if (enciendeEspejo) {
+    sonarTablero('espejo_activar');
+    return;
+  }
+  const cristalPrevio = previa.jugadoras[previa.activa];
+  const cristalActual = cristalActivo(actual);
+  const estabaIluminado = cristalPrevio && tocaba(cristalPrevio.x, cristalPrevio.y);
+  if (estabaIluminado && !tocadaPorLuz(actual, cristalActual.x, cristalActual.y)) {
+    sonarTablero('haz_luz_desconexion');
+    return;
+  }
+  const extiendeHaz = actual.resultado.camino.some(({ x, y }) => !tocaba(x, y));
+  if (enciendeCristal || (!estabaIluminado && extiendeHaz)) sonarTablero('haz_luz_conectar');
+  else if (seInclino) sonarTablero('espejo_girar');
+}
+
 function mover(dir: Direccion): void {
   if (!partida || !juegoVisible() || partida.completada) return;
   const ahora = performance.now();
   if (ocupada(ahora)) return;
   const desdeX = cristalActivo(partida).x;
   const desdeY = cristalActivo(partida).y;
+  const previa = estadoDe(partida, segundos);
   const resultado = moverJugadora(partida, dir);
   if (resultado === 'bloqueado') {
     temblorInicio = ahora;
+    sonarTablero('accion_incorrecta');
     return;
   }
   const llegada = cristalActivo(partida);
   viaje = { x0: desdeX, y0: desdeY, x1: llegada.x, y1: llegada.y, inicio: ahora };
+  sonarCambioDeLuz(partida, previa);
   trasAccion(resultado, ahora);
 }
 
@@ -92,7 +126,9 @@ function inclinar(): void {
   const ahora = performance.now();
   if (ocupada(ahora)) return;
   const desde = anguloDe(giro, cristalActivo(partida).orientacion, ahora).angulo;
+  const previa = estadoDe(partida, segundos);
   const resultado = inclinarJugadora(partida);
+  sonarCambioDeLuz(partida, previa, true);
   giro = { desde, hasta: anguloEspejo(cristalActivo(partida).orientacion), inicio: ahora };
   trasAccion(resultado, ahora);
 }
@@ -123,6 +159,7 @@ function cambiar(): void {
   if (!partida || !juegoVisible() || partida.completada || partida.jugadoras.length < 2) return;
   const ahora = performance.now();
   const resultado = cambiarCristal(partida);
+  sonarTablero('cristal_seleccionar');
   viaje = null;
   giro = null;
   temblorInicio = 0;
