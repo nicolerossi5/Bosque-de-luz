@@ -117,28 +117,18 @@
 .guia-boton {
   min-height: 44px;
   padding-block: 7px;
-  border: 1px solid var(--borde-guia);
+  border: 1px solid #77634e;
   border-radius: 12px;
   color: #f6e3b4;
-  background: linear-gradient(180deg, var(--claro-guia), var(--oscuro-guia));
+  background: linear-gradient(180deg, #302842, #201a30);
   box-shadow: inset 0 1px rgba(255, 236, 190, 0.1), 0 3px 8px rgba(0, 0, 0, 0.28);
   font: 600 1rem var(--serif);
-}
-.guia-anterior {
-  --claro-guia: #302842;
-  --oscuro-guia: #201a30;
-  --borde-guia: #77634e;
-}
-.guia-siguiente {
-  --claro-guia: #443442;
-  --oscuro-guia: #2b2234;
-  --borde-guia: #a58559;
-  --color-estrella-boton: #dbb777;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
+.guia-siguiente { --color-estrella-boton: #dbb777; }
 .guia-boton:hover:not(:disabled) { filter: brightness(1.13); }
 .guia-boton:disabled { opacity: 0.58; cursor: default; }
 .guia-puntos { display: flex; gap: 8px; }
