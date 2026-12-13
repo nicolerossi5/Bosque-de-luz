@@ -1,5 +1,5 @@
 import './estilos.css';
-import { CONTEMPLAR_BOSQUE_MS, DEMORA_COMPLETADO_MS, TITULO_JUEGO } from './config';
+import { CONTEMPLAR_BOSQUE_MS, DEMORA_COMPLETADO_MS, DEMORA_REPETICION_MS, TITULO_JUEGO } from './config';
 import type { Nivel } from './contrato';
 import { escuchar } from './eventos';
 import {
@@ -35,6 +35,7 @@ const progreso: Progreso = cargarProgreso();
 let vista = 0;
 const menosMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const demora = menosMovimiento ? 280 : DEMORA_COMPLETADO_MS;
+const demoraRepeticion = menosMovimiento ? 0 : DEMORA_REPETICION_MS;
 const contemplar = menosMovimiento ? 300 : CONTEMPLAR_BOSQUE_MS;
 
 function actualizarLuz(): void {
@@ -165,8 +166,7 @@ function arrancar(): void {
       if (primeraVictoria) window.setTimeout(mostrarResultado, contemplar);
       else mostrarResultado();
     };
-    if (primeraVictoria) window.setTimeout(completar, demora);
-    else completar();
+    window.setTimeout(completar, primeraVictoria ? demora : demoraRepeticion);
   });
   setLuzDelBosque(0);
   iniciarEspiritu();
