@@ -143,3 +143,51 @@
   #espiritu-bosque { --ancho-espiritu: 150px; }
   #espiritu-bosque .burbuja { width: min(330px, 88vw); }
 }
+
+/* --- Botón "Pedir pista": el zorrito completo con un letrero claro (reemplaza al globo) --- */
+#espiritu-bosque { --zorro-ancho: clamp(104px, 9vw, 148px); }
+#espiritu-bosque .llamar {
+  width: var(--zorro-ancho); height: auto; padding: 0; border: 0; border-radius: 0;
+  background: none; box-shadow: none; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  animation: esp-flotar 4s ease-in-out infinite;
+}
+#espiritu-bosque .llamar img {
+  width: 100%; height: auto; object-fit: contain; border-radius: 0;
+  filter: drop-shadow(0 0 1.5px rgba(255,255,255,.8)) drop-shadow(0 0 8px rgba(255,236,190,.55)) drop-shadow(0 0 16px rgba(255,190,110,.35));
+  transition: transform .25s ease, filter .25s ease;
+}
+#espiritu-bosque .llamar span {
+  position: static; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 15px 7px; border-radius: 999px; white-space: nowrap;
+  font: 700 15px/1 Georgia, 'Times New Roman', serif; letter-spacing: .02em;
+  color: #3d2613; text-shadow: 0 1px 0 rgba(255,240,205,.6);
+  background: linear-gradient(180deg, #f6dca6, #e4b36d 55%, #c98d4b);
+  border: 1px solid rgba(255,238,200,.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 4px 12px rgba(10,6,24,.45), 0 0 16px rgba(255,200,120,.35);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+#espiritu-bosque .llamar span::before { content: '✦'; font-size: .8em; color: #7a4a1c; }
+#espiritu-bosque .llamar:hover img,
+#espiritu-bosque .llamar:focus-visible img {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 12px rgba(255,236,190,.75)) drop-shadow(0 0 24px rgba(255,190,110,.5));
+}
+#espiritu-bosque .llamar:hover span,
+#espiritu-bosque .llamar:focus-visible span {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 14px rgba(10,6,24,.5), 0 0 22px rgba(255,200,120,.55);
+}
+#espiritu-bosque .llamar:focus-visible { outline: none; }
+#espiritu-bosque .llamar:focus-visible span { outline: 2px solid #fff1c9; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #espiritu-bosque { --zorro-ancho: 58px; }
+  #espiritu-bosque .llamar { right: max(10px, env(safe-area-inset-right)); align-items: flex-end; }
+  #espiritu-bosque .llamar span { padding: 3px 7px 4px; font-size: 10px; }
+  #espiritu-bosque .llamar span::before { display: none; }
+}@media (prefers-reduced-motion: reduce) {
+  #espiritu-bosque .llamar { animation: none; }
+}
+/* Mientras habla, el zorrito ya está abajo con su burbuja: el de arriba se esconde. */
+#espiritu-bosque .llamar { transition: opacity .3s ease; }
+#espiritu-bosque.hablando .llamar { opacity: 0; pointer-events: none; }
