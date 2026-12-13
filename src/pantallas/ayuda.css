@@ -118,8 +118,9 @@
 .guia-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .guia-nav .guia-boton,
 .tarjeta.ayuda .guia-volver {
-  width: min(150px, calc((100% - 12px) / 2));
+  width: min(180px, calc((100% - 15px) / 2));
   padding-inline: 10px;
+  margin-top: 10px;
 }
 .guia-boton {
   min-height: 44px;

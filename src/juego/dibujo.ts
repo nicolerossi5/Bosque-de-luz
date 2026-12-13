@@ -1,9 +1,10 @@
 import type { ColorLuz, Nivel } from '../contrato';
 import { dibujarEspejoFijo, dibujarJugadora } from './cristales';
+import { dibujarEstanques } from './estanque';
 import type { Geometria } from './geometria';
 import { trazarHaz, type Tinta } from './haz';
 import { dibujarMarco } from './marco';
-import { dibujarAgua, dibujarArbusto, dibujarFlor, dibujarFuente, dibujarHueco, dibujarRoca } from './naturaleza';
+import { dibujarArbusto, dibujarFlor, dibujarFuente, dibujarHueco, dibujarRoca } from './naturaleza';
 import { anguloEspejo } from './piezas';
 import { paso, type ResultadoRayo, type TramoRayo } from './rayo';
 import { dibujarFiltro, dibujarPrisma } from './vidrio';
@@ -36,9 +37,7 @@ export function dibujar(ctx: CanvasRenderingContext2D, escena: Escena): void {
   for (const pieza of nivel.piezas) {
     if (pieza.tipo === 'hueco') dibujarHueco(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }
-  for (const pieza of nivel.piezas) {
-    if (pieza.tipo === 'agua') dibujarAgua(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
-  }
+  dibujarEstanques(ctx, geo, nivel);
   for (const pieza of nivel.piezas) {
     if (pieza.tipo === 'arbusto') dibujarArbusto(ctx, centro(geo, pieza.x, pieza.y), geo.celda);
   }

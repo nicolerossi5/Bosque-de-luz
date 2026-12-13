@@ -42,7 +42,7 @@ export function dibujarFlorPintada(
   if (apertura < 0.98) {
     const respiro = 1 + Math.sin(ahora / 900 + punto.x) * 0.02;
     ctx.globalAlpha = (1 - apertura) * 0.92;
-    pintarCentrado(ctx, dormida, celda * 1.0 * respiro, celda * 0.06);
+    pintarCentrado(ctx, dormida, celda * 1.18 * respiro, celda * 0.06);
   }
   if (apertura > 0.02) {
     ctx.globalAlpha = apertura;

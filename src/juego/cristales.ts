@@ -36,6 +36,18 @@ export function dibujarEspejoFijo(
   angulo: number,
   ahora: number,
 ): void {
+  const imagen = lienzoDe('espejo');
+  if (imagen) {
+    ctx.save();
+    ctx.translate(punto.x, punto.y);
+    ctx.rotate(angulo);
+    pintarCentrado(ctx, imagen, celda * 1.2);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.12 + 0.1 * Math.sin(ahora / 900 + punto.x);
+    pintarCentrado(ctx, imagen, celda * 1.2);
+    ctx.restore();
+    return;
+  }
   const largo = celda * 0.58;
   const grosor = celda * 0.15;
   ctx.save();

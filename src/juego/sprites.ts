@@ -12,7 +12,11 @@ export type NombreSprite =
   | 'flor-dormida'
   | 'flor-abierta'
   | 'vitral'
-  | 'fuente';
+  | 'fuente'
+  | 'espejo'
+  | 'agua-horizontal'
+  | 'agua-vertical'
+  | 'agua-grande';
 
 const NOMBRES: NombreSprite[] = [
   'roca',
@@ -25,6 +29,10 @@ const NOMBRES: NombreSprite[] = [
   'flor-abierta',
   'vitral',
   'fuente',
+  'espejo',
+  'agua-horizontal',
+  'agua-vertical',
+  'agua-grande',
 ];
 const LADO = 320;
 /** Tamaño de todas las piezas pintadas respecto a la casilla. */
@@ -46,7 +54,8 @@ export function cargarSprites(): void {
   for (const nombre of NOMBRES) {
     const imagen = new Image();
     imagen.decoding = 'async';
-    imagen.onload = () => listos.set(nombre, recortarFondo(imagen));
+    const lado = nombre.startsWith('agua-') ? LADO * 2 : LADO;
+    imagen.onload = () => listos.set(nombre, recortarFondo(imagen, UMBRAL_SOLIDO, lado));
     imagen.onerror = () => console.warn(`No se pudo cargar la pieza ${nombre}; se dibuja a mano.`);
     imagen.src = `${import.meta.env.BASE_URL}arte/piezas/${nombre}.jpg`;
   }
@@ -82,22 +91,22 @@ export function imagenSinFondo(ruta: string, solido = UMBRAL_SOLIDO): Promise<st
   });
 }
 
-function recortarFondo(imagen: HTMLImageElement, solido = UMBRAL_SOLIDO): HTMLCanvasElement {
+function recortarFondo(imagen: HTMLImageElement, solido = UMBRAL_SOLIDO, lado = LADO): HTMLCanvasElement {
   const lienzo = document.createElement('canvas');
-  lienzo.width = LADO;
-  lienzo.height = LADO;
+  lienzo.width = lado;
+  lienzo.height = lado;
   const ctx = lienzo.getContext('2d', { willReadFrequently: true });
   if (!ctx) return lienzo;
-  ctx.drawImage(imagen, 0, 0, LADO, LADO);
-  const datos = ctx.getImageData(0, 0, LADO, LADO);
+  ctx.drawImage(imagen, 0, 0, lado, lado);
+  const datos = ctx.getImageData(0, 0, lado, lado);
   const px = datos.data;
-  const fondo = colorDeEsquinas(px);
+  const fondo = colorDeEsquinas(px, lado);
   const distancia = (i: number) =>
     Math.max(Math.abs(px[i] - fondo[0]), Math.abs(px[i + 1] - fondo[1]), Math.abs(px[i + 2] - fondo[2]));
 
-  const visto = new Uint8Array(LADO * LADO);
+  const visto = new Uint8Array(lado * lado);
   const pila: number[] = [];
-  for (let k = 0; k < LADO; k += 1) pila.push(k, (LADO - 1) * LADO + k, k * LADO, k * LADO + LADO - 1);
+  for (let k = 0; k < lado; k += 1) pila.push(k, (lado - 1) * lado + k, k * lado, k * lado + lado - 1);
   while (pila.length > 0) {
     const celda = pila.pop() as number;
     if (visto[celda]) continue;
@@ -110,23 +119,23 @@ function recortarFondo(imagen: HTMLImageElement, solido = UMBRAL_SOLIDO): HTMLCa
       px[i + c] = alfa > 0 ? Math.min(255, Math.max(0, fondo[c] + (px[i + c] - fondo[c]) / alfa)) : 0;
     }
     px[i + 3] = Math.round(alfa * 255);
-    const x = celda % LADO;
+    const x = celda % lado;
     if (x > 0) pila.push(celda - 1);
-    if (x < LADO - 1) pila.push(celda + 1);
-    if (celda >= LADO) pila.push(celda - LADO);
-    if (celda < LADO * (LADO - 1)) pila.push(celda + LADO);
+    if (x < lado - 1) pila.push(celda + 1);
+    if (celda >= lado) pila.push(celda - lado);
+    if (celda < lado * (lado - 1)) pila.push(celda + lado);
   }
   ctx.putImageData(datos, 0, 0);
   return lienzo;
 }
 
-function colorDeEsquinas(px: Uint8ClampedArray): [number, number, number] {
+function colorDeEsquinas(px: Uint8ClampedArray, lado: number): [number, number, number] {
   const suma = [0, 0, 0];
-  const esquinas = [0, LADO - 4, LADO * (LADO - 4), LADO * (LADO - 4) + LADO - 4];
+  const esquinas = [0, lado - 4, lado * (lado - 4), lado * (lado - 4) + lado - 4];
   for (const base of esquinas) {
     for (let dy = 0; dy < 4; dy += 1) {
       for (let dx = 0; dx < 4; dx += 1) {
-        const i = (base + dy * LADO + dx) * 4;
+        const i = (base + dy * lado + dx) * 4;
         for (let c = 0; c < 3; c += 1) suma[c] += px[i + c];
       }
     }
