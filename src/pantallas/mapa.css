@@ -3,9 +3,11 @@
   --duracion-salida: 310ms;
   --movimiento-salida: translateY(-6px) scale(0.985);
   width: min(1240px, 100%);
-  height: calc(100dvh - 48px);
+  /* En pantallas grandes la interfaz lleva zoom (--escala-ui): la altura se divide para que siga cabiendo. */
+  height: calc(100dvh / var(--escala-ui, 1) - 48px);
   min-height: 540px;
-  padding: 0;
+  /* Aire arriba y abajo en pantallas altas: Inicio, el título y Empezar de cero no quedan pegados al borde. */
+  padding: clamp(0px, calc(2.2vh - 10px), 26px) 0;
   gap: 6px;
   background: none;
   border: 0;
@@ -13,7 +15,19 @@
   backdrop-filter: none;
 }
 .tarjeta.mapa .encabezado h1 { white-space: nowrap; }
-.tarjeta.mapa .lema { color: #f6eedc; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
+/* Título y subtítulo en blanco perla con contorno morado: no se pierden con las luces del bosque. */
+.tarjeta.mapa .encabezado h1 {
+  background: linear-gradient(180deg, #ffffff 15%, #fbf1ff 55%, #ead8fb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  filter: drop-shadow(0 2px 3px rgba(30, 14, 52, 0.9)) drop-shadow(0 0 12px rgba(70, 34, 110, 0.7)) drop-shadow(0 0 20px rgba(214, 180, 255, 0.4));
+}
+.tarjeta.mapa .encabezado { color: #f3e6ff; }
+.tarjeta.mapa .lema {
+  color: #fffaf2;
+  font-size: clamp(1.08rem, 1.6vw, 1.3rem);
+  text-shadow: 0 1px 3px rgba(30, 14, 52, 0.95), 0 0 14px rgba(40, 20, 70, 0.85);
+}
 
 .senda { position: relative; flex: 1; min-height: 320px; }
 .senda-trazo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -68,6 +82,9 @@
   transition: transform 0.25s ease, filter 0.8s ease;
 }
 .piedra:not(:disabled):hover .piedra-img { transform: translateY(-5px); }
+/* Foco con teclado: en vez de un recuadro alrededor de toda la roca, se marca su placa con el nombre. */
+.piedra:focus-visible { outline: none; }
+.piedra:focus-visible .piedra-placa { outline: 2px solid #fff1c9; outline-offset: 3px; }
 .piedra-cara {
   position: absolute;
   top: 25%;
@@ -202,7 +219,7 @@
 .tarjeta.mapa { position: relative; }
 .boton-inicio {
   position: absolute;
-  top: 6px;
+  top: calc(6px + clamp(0px, calc(2.2vh - 10px), 26px));
   left: 8px;
   z-index: 2;
   min-height: 44px;
@@ -239,4 +256,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tramo-luz, .piedra-listo::before, .piedra-actual .piedra-img { animation: none; }
+}
+
+/* En celular las floritas del título empujaban la pantalla y el subtítulo se salía por la derecha. */
+@media (max-width: 420px) {
+  .tarjeta.mapa .floritura { display: none; }
+  .tarjeta.mapa .encabezado h1 { font-size: 1.5rem; }
+}
+
+/* La roca del siguiente claro: halo más amplio y la piedra misma respira con luz dorada,
+   para que se note desde el principio cuál toca. */
+.piedra-listo::before {
+  width: 165%;
+  background: radial-gradient(circle, rgba(255, 232, 170, 0.85), rgba(255, 190, 100, 0.35) 40%, rgba(255, 170, 90, 0.08) 62%, transparent 72%);
+  animation-duration: 2.2s;
+}
+.piedra-listo:not(.piedra-actual) .piedra-img { animation: piedra-llama 2.2s ease-in-out infinite; }
+@keyframes piedra-llama {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(255, 214, 130, 0.5)); }
+  50% { filter: drop-shadow(0 0 14px rgba(255, 220, 140, 0.95)) drop-shadow(0 0 28px rgba(255, 190, 100, 0.55)) brightness(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .piedra-listo:not(.piedra-actual) .piedra-img { animation: none; filter: drop-shadow(0 0 12px rgba(255, 220, 140, 0.85)); }
 }

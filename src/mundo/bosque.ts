@@ -9,6 +9,8 @@ import { iniciarAgua, type Agua } from './agua';
 const ANCHO = 1536; // tamaño de la ilustración
 const ALTO = 1024;
 const NUM_LUCIERNAGAS = 60;
+/** Unas pocas luciérnagas tenues en lo que sigue apagado: el bosque dormido no está muerto. */
+const NUM_NOCTURNAS = 9;
 const BASE = import.meta.env.BASE_URL;
 const IMG_VIVO = `${BASE}arte/bosque-vivo.webp`;
 const IMG_APAGADO = `${BASE}arte/bosque-apagado.webp`;
@@ -50,6 +52,8 @@ let raiz: HTMLElement | null = null;
 let luzActual = 0;
 let zonasEncendidas = 0;
 let agua: Agua | null = null;
+/** El mismo shader del lago, sobre la pintura apagada: el agua se mueve aunque esté oscuro. */
+let aguaDormida: Agua | null = null;
 
 // Dónde están los animales en la ilustración viva: [x, y, ancho, alto], con un margen.
 // Las luciérnagas no vuelan por encima de ellos (no les tapan la cara).
@@ -118,10 +122,25 @@ function construir(): string {
     const dur = (5 + r() * 6).toFixed(1);
     const parpadeo = (1.2 + r() * 2).toFixed(1);
     const retraso = (r() * 6).toFixed(1);
-    const radio = (2.5 + r() * 2.5).toFixed(1);
+    const radio = ((2.5 + r() * 2.5) * 2.6).toFixed(1); // incluye el halo del degradado
     luciernagas += `
       <g class="bq-luciernaga" data-x="${x.toFixed(0)}" data-y="${y.toFixed(0)}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})">
         <circle r="${radio}" style="--dx:${dx}px;--dy:${dy}px;animation-duration:${dur}s,${parpadeo}s;animation-delay:-${retraso}s,-${retraso}s"/>
+      </g>`;
+  }
+
+  let nocturnas = '';
+  for (let i = 0; i < NUM_NOCTURNAS; i++) {
+    const x = 120 + r() * (ANCHO - 240);
+    const y = 430 + r() * 520;
+    const dx = Math.round((r() - 0.5) * 110);
+    const dy = Math.round((r() - 0.5) * 70);
+    const dur = (8 + r() * 6).toFixed(1);
+    const parpadeo = (2.4 + r() * 2.4).toFixed(1);
+    const retraso = (r() * 8).toFixed(1);
+    nocturnas += `
+      <g class="bq-nocturna" data-x="${x.toFixed(0)}" data-y="${y.toFixed(0)}" transform="translate(${x.toFixed(0)},${y.toFixed(0)})">
+        <circle r="${((2.6 + r() * 1.6) * 2.6).toFixed(1)}" style="--dx:${dx}px;--dy:${dy}px;animation-duration:${dur}s,${parpadeo}s;animation-delay:-${retraso}s,-${retraso}s"/>
       </g>`;
   }
 
@@ -129,7 +148,7 @@ function construir(): string {
   for (let i = 0; i < 26; i++) {
     const x = 250 + r() * 1050;
     const y = 650 + r() * 330;
-    chispas += `<circle class="bq-chispa" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(1.5 + r() * 2).toFixed(1)}" style="animation-delay:-${(r() * 7).toFixed(1)}s;animation-duration:${(5 + r() * 4).toFixed(1)}s"/>`;
+    chispas += `<circle class="bq-chispa" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${((1.5 + r() * 2) * 2.4).toFixed(1)}" style="animation-delay:-${(r() * 7).toFixed(1)}s;animation-duration:${(5 + r() * 4).toFixed(1)}s"/>`;
   }
 
   const zonas = ZONAS.map(
@@ -161,6 +180,18 @@ function construir(): string {
           <stop offset=".35" stop-color="#ffd36e" stop-opacity=".6"/>
           <stop offset="1" stop-color="#ffd36e" stop-opacity="0"/>
         </radialGradient>
+        <!-- Brillo de luciérnagas y chispas pintado con degradado: mucho más barato que un filtro de sombra -->
+        <radialGradient id="bq-luci">
+          <stop offset="0" stop-color="#fffbe6" stop-opacity="1"/>
+          <stop offset=".28" stop-color="#fff0a0" stop-opacity=".95"/>
+          <stop offset=".5" stop-color="#ffe066" stop-opacity=".35"/>
+          <stop offset="1" stop-color="#ffe066" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bq-chispa-grad">
+          <stop offset="0" stop-color="#fff2fa" stop-opacity="1"/>
+          <stop offset=".35" stop-color="#ffc4e6" stop-opacity=".7"/>
+          <stop offset="1" stop-color="#ff9ad5" stop-opacity="0"/>
+        </radialGradient>
         <radialGradient id="bq-onda">
           <stop offset=".7" stop-color="#ffe9f6" stop-opacity="0"/>
           <stop offset=".92" stop-color="#ffe9f6" stop-opacity=".75"/>
@@ -171,6 +202,7 @@ function construir(): string {
       <g>${luces}</g>
       <g>${chispas}</g>
       <g>${luciernagas}</g>
+      <g>${nocturnas}</g>
       <g>${brillosZona}</g>
       <circle class="bq-onda" cx="${ZONAS[0].x}" cy="${ZONAS[0].y}" r="500" fill="url(#bq-onda)"/>
     </svg>`;
@@ -217,14 +249,20 @@ const ESTILOS = `
   .bosque-pintado .bq-luz-arbol.encendida { opacity: .9; animation: bq-latir 2.6s ease-in-out infinite; }
   @keyframes bq-latir { 0%,100% { transform: scale(.75); opacity: .55 } 50% { transform: scale(1.25); opacity: 1 } }
 
-  .bosque-pintado .bq-chispa { fill: #ffe6f6; opacity: 0; filter: drop-shadow(0 0 4px #ff9ad5); }
+  .bosque-pintado .bq-chispa { fill: url(#bq-chispa-grad); opacity: 0; }
   .bosque-pintado.con-chispas .bq-chispa { animation: bq-subir 6s linear infinite; }
   @keyframes bq-subir { 0% { transform: translateY(0); opacity: 0 } 15% { opacity: .9 } 100% { transform: translateY(-260px); opacity: 0 } }
 
-  .bosque-pintado .bq-luciernaga circle { fill: #fff6b0; opacity: 0; filter: drop-shadow(0 0 7px #ffe66d) drop-shadow(0 0 3px #fff);
+  /* Las luciérnagas solo se animan donde hay luz: apagadas no gastan nada. */
+  .bosque-pintado .bq-luciernaga circle { fill: url(#bq-luci); opacity: 0; animation-play-state: paused;
     animation-name: bq-volar, bq-parpadear; animation-iteration-count: infinite, infinite;
     animation-timing-function: ease-in-out, ease-in-out; transition: opacity 1.5s ease; }
-  .bosque-pintado .bq-luciernaga.activa circle { opacity: 1; }
+  .bosque-pintado .bq-luciernaga.activa circle { opacity: 1; animation-play-state: running; }
+  /* Luciérnagas del bosque dormido: pocas, más tenues y lentas, solo donde aún no llegó la luz */
+  .bosque-pintado .bq-nocturna circle { fill: url(#bq-luci); opacity: 0; animation-play-state: paused;
+    animation-name: bq-volar, bq-parpadear; animation-iteration-count: infinite, infinite;
+    animation-timing-function: ease-in-out, ease-in-out; transition: opacity 2s ease; }
+  .bosque-pintado .bq-nocturna.activa circle { opacity: .95; animation-play-state: running; }
   @keyframes bq-volar { 0%,100% { transform: translate(0,0) } 50% { transform: translate(var(--dx), var(--dy)) } }
   @keyframes bq-parpadear { 0%,100% { fill-opacity: .35 } 50% { fill-opacity: 1 } }
 
@@ -241,6 +279,11 @@ const ESTILOS = `
   .bosque-pintado .bq-onda.activa { animation: bq-onda 2.6s ease-out; }
   @keyframes bq-onda { 0% { transform: scale(.05); opacity: 1 } 100% { transform: scale(1); opacity: 0 } }
 
+  /* Celular: pantalla chica y menos potencia; con la mitad de estrellas y luciérnagas se ve igual de vivo. */
+  @media (max-width: 760px) {
+    .bosque-pintado .bq-estrella:nth-child(2n),
+    .bosque-pintado .bq-luciernaga:nth-child(2n) { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .bosque-pintado, .bosque-pintado * { animation: none !important; transition: none !important; }
   }
@@ -262,6 +305,8 @@ export function iniciarBosque(contenedor: HTMLElement): void {
   contenedor.innerHTML = construir();
   // El agua va justo encima del bosque vivo y debajo de la niebla y los efectos.
   agua = iniciarAgua(contenedor, contenedor.querySelector('.bq-niebla'), IMG_VIVO);
+  // Debajo del bosque vivo: cuando el lago se ilumina, la pintura viva (con su propia agua) la tapa.
+  aguaDormida = iniciarAgua(contenedor, contenedor.querySelector('.bq-vivo'), IMG_APAGADO);
   luzActual = 0;
   zonasEncendidas = 0;
   aplicarLuz(0, false);
@@ -302,6 +347,7 @@ function aplicarLuz(p: number, celebrar: boolean): void {
   };
   r.querySelectorAll<SVGElement>('.bq-luz-arbol').forEach((el) => el.classList.toggle('encendida', iluminado(el)));
   r.querySelectorAll<SVGElement>('.bq-luciernaga').forEach((el) => el.classList.toggle('activa', iluminado(el)));
+  r.querySelectorAll<SVGElement>('.bq-nocturna').forEach((el) => el.classList.toggle('activa', !iluminado(el)));
   r.classList.toggle('con-chispas', encendidas >= ZONA_CHISPAS);
 
   // Lo que llega con la luz espera a que su zona termine de crecer un poco.
@@ -323,6 +369,7 @@ function aplicarLuz(p: number, celebrar: boolean): void {
     }
   }
 
+  aguaDormida?.activar(encendidas < ZONA_AGUA);
   if (encendidas < ZONA_AGUA) agua?.activar(false);
   else luego(() => agua?.activar(true));
 

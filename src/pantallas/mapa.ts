@@ -118,6 +118,14 @@ function botonReinicio(alEmpezarDeCero: () => void): HTMLElement {
   return pie;
 }
 
+/** El subtítulo cambia según cuánto se ha avanzado: al empezar todavía no hay ninguna luz. */
+function lemaDelMapa(total: number, completados: number, enCurso: boolean): string {
+  if (enCurso) return 'Elige la roca «Estás aquí» para retomar tu partida.';
+  if (completados === 0) return 'Todo está a oscuras. Toca la primera roca para empezar.';
+  if (completados >= total) return 'Todos los claros brillan. Vuelve al que quieras.';
+  return 'Toca la roca que brilla para seguir devolviendo la luz.';
+}
+
 export function mostrarMapa(
   lista: Nivel[],
   progreso: Progreso,
@@ -175,9 +183,7 @@ export function mostrarMapa(
 
     caja.append(
       encabezado('Mapa del bosque'),
-      parrafo(enCurso
-        ? 'Elige la roca «Estás aquí» para retomar tu partida.'
-        : 'El siguiente claro late. Los demás esperan su luz.', 'lema'),
+      parrafo(lemaDelMapa(lista.length, progreso.completados.length, Boolean(enCurso)), 'lema'),
       divisor(),
       senda,
       botonReinicio(alEmpezarDeCero),

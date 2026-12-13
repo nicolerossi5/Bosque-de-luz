@@ -9,7 +9,38 @@
   --pista-margen-lateral: max(clamp(14px, 3vw, 48px), env(safe-area-inset-right));
   --pista-ancho: clamp(72px, 4vw, 90px);
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-  --sans: "Segoe UI", system-ui, sans-serif;}
+  --sans: "Segoe UI", system-ui, sans-serif;
+  /* Letra mágica solo para los títulos (Eagle Lake, licencia OFL, guardada dentro del juego). */
+  --titulo: "Eagle Lake", var(--serif);
+}
+
+#pantallas .tarjeta h1,
+#hud #hud-nombre { font-family: var(--titulo); font-weight: 400; }
+/* La letra mágica es fina: los títulos llevan más brillo para tener presencia.
+   Dorados (inicio, completado, guía): halo cálido más intenso y un filo de luz. */
+#pantallas .tarjeta:not(.final):not(.mapa) h1 {
+  filter: drop-shadow(0 0 1px rgba(255, 240, 200, 0.7)) drop-shadow(0 0 10px rgba(255, 200, 110, 0.55)) drop-shadow(0 0 22px rgba(255, 180, 80, 0.22)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+#pantallas .titulo-grande h1 { animation-name: respirar-titulo; }
+@keyframes respirar-titulo {
+  0%, 100% { filter: drop-shadow(0 0 1px rgba(255, 240, 200, 0.7)) drop-shadow(0 0 10px rgba(255, 200, 110, 0.55)) drop-shadow(0 0 22px rgba(255, 180, 80, 0.22)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+  50% { filter: drop-shadow(0 0 1.5px rgba(255, 244, 210, 0.8)) drop-shadow(0 0 15px rgba(255, 206, 120, 0.7)) drop-shadow(0 0 30px rgba(255, 180, 80, 0.3)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6)); }
+}
+/* Perla (mapa y final): contorno oscuro para leerse y un halo blanco lila más luminoso. */
+#pantallas .tarjeta.final h1,
+#pantallas .tarjeta.mapa .encabezado h1 {
+  filter: drop-shadow(0 2px 3px rgba(30, 14, 52, 0.9)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.65)) drop-shadow(0 0 12px rgba(100, 55, 150, 0.75)) drop-shadow(0 0 24px rgba(226, 200, 255, 0.35));
+}
+#pantallas .tarjeta.final .titulo-grande h1 { animation: none; }
+/* Nombre del claro en la barra de arriba. */
+#hud #hud-nombre { text-shadow: 0 0 1px rgba(255, 240, 200, 0.6), 0 0 12px rgba(255, 196, 100, 0.55), 0 0 22px rgba(255, 180, 80, 0.2); }
+@media (prefers-reduced-motion: reduce) {
+  #pantallas .titulo-grande h1 { animation: none; }
+}
+/* La letra mágica es más ancha: en celular el nombre del claro va un poco más chico. */
+@media (max-width: 760px) {
+  #hud #hud-nombre { font-size: 1.02rem; line-height: 1.15; }
+}
 
 * { box-sizing: border-box; }
 
@@ -159,3 +190,8 @@ button:focus-visible {
   #lienzo-wrap { padding-bottom: 24px; }
 }
 
+/* Pantallas grandes: la interfaz crece en proporción (main.ts calcula --escala-ui; en laptops vale 1). */
+#pantallas,
+#hud,
+#controles-claro,
+#espiritu-bosque { zoom: var(--escala-ui, 1); }

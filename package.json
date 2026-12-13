@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-bedrock-runtime": "^3.1189.0",
-    "@aws-sdk/client-dynamodb": "^3.1189.0"
+    "@aws-sdk/client-dynamodb": "^3.1189.0",
+    "@fontsource/eagle-lake": "^5.3.1"
   }
 }

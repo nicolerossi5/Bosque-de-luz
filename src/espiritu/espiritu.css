@@ -191,3 +191,13 @@
 /* Mientras habla, el zorrito ya está abajo con su burbuja: el de arriba se esconde. */
 #espiritu-bosque .llamar { transition: opacity .3s ease; }
 #espiritu-bosque.hablando .llamar { opacity: 0; pointer-events: none; }
+
+/* Rendimiento: mientras el Espíritu no habla, su personaje y la burbuja están ocultos;
+   sus animaciones (flotar, halo, chispas, lucecitas) se pausan para no gastar. */
+#espiritu-bosque:not(.hablando) .espiritu,
+#espiritu-bosque:not(.hablando) .espiritu *,
+#espiritu-bosque:not(.hablando) .burbuja,
+#espiritu-bosque:not(.hablando) .burbuja *,
+#espiritu-bosque:not(.hablando) .burbuja *::before,
+#espiritu-bosque:not(.hablando) .burbuja *::after { animation-play-state: paused !important; }
+#espiritu-bosque:not(.jugando) .llamar { animation: none; }

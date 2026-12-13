@@ -22,7 +22,7 @@
   border: 1px solid rgba(232, 194, 122, 0.3);
   box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.5);
 }
-.escena { width: 100%; max-height: min(400px, 46vh); display: block; }
+.escena { width: 100%; max-height: min(400px, 46vh / var(--escala-ui, 1)); display: block; }
 /* Las frases comparten una celda para reservar el alto de la más larga. */
 .escena-nota {
   box-sizing: border-box;
@@ -96,7 +96,7 @@
 }
 
 .guia-obstaculos { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-.guia-obstaculos .escena { max-height: min(240px, 28vh); }
+.guia-obstaculos .escena { max-height: min(240px, 28vh / var(--escala-ui, 1)); }
 .guia-fichas {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

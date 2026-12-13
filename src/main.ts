@@ -1,3 +1,4 @@
+import '@fontsource/eagle-lake/latin-400.css';
 import './estilos.css';
 import { CONTEMPLAR_BOSQUE_MS, DEMORA_COMPLETADO_MS, DEMORA_REPETICION_MS, TITULO_JUEGO } from './config';
 import type { Nivel } from './contrato';
@@ -126,6 +127,16 @@ function irAlFinal(): void {
  * En pantallas anchas "?" y Reiniciar van al costado del tablero; en celular se quedan en la
  * barra de arriba, junto al Mapa (al lado del tablero no hay espacio).
  */
+/**
+ * Pantallas grandes (monitor de 27", TV): los botones, textos y paneles estaban pensados para una
+ * laptop y se veían chiquitos. --escala-ui los agranda en proporción (ver estilos.css); el tablero
+ * ya se ajusta solo. Referencia: 1680×1000 → 1; nunca menos de 1 ni más de 2.2 (4K).
+ */
+function ajustarEscalaUI(): void {
+  const escala = Math.min(2.2, Math.max(1, Math.min(window.innerWidth / 1680, window.innerHeight / 1000)));
+  document.documentElement.style.setProperty('--escala-ui', escala.toFixed(3));
+}
+
 function acomodarControles(): void {
   const controles = document.getElementById('controles-claro');
   const hud = document.getElementById('hud');
@@ -138,6 +149,8 @@ function acomodarControles(): void {
 }
 
 function arrancar(): void {
+  ajustarEscalaUI();
+  window.addEventListener('resize', ajustarEscalaUI);
   acomodarControles();
   cargarSprites();
   prepararJuego();
