@@ -5,6 +5,9 @@
   color-scheme: dark;
   --tinta: #f6f1e6;
   --oro: #ffd78a;
+  --hud-descenso: clamp(8px, 2vh, 24px);
+  --pista-margen-lateral: max(clamp(14px, 3vw, 48px), env(safe-area-inset-right));
+  --pista-ancho: 64px;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --sans: "Segoe UI", system-ui, sans-serif;}
 
@@ -55,6 +58,13 @@ button:focus-visible {
 #tablero {
   touch-action: none;
   max-width: 100%;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --hud-descenso: 8px;
+    --pista-ancho: 50px;
+  }
 }
 #controles {
   position: absolute;

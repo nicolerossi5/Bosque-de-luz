@@ -1,16 +1,16 @@
 /* Barra superior de la partida: botones a los lados y un estandarte con el nombre del claro. */
 #hud {
-  width: min(1100px, 100%);
-  margin: clamp(8px, 2vh, 24px) auto 0;
+  /* Se reserva el mismo espacio a ambos lados para centrar el título. */
+  width: min(960px, calc(100% - 2 * (var(--pista-margen-lateral) + var(--pista-ancho))));
+  margin: var(--hud-descenso) auto 0;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
+  gap: clamp(20px, 3vw, 44px);
 }
-/* El botón de pista comparte la fila con los controles de la partida. */
-#btn-mapa { justify-self: start; }
-.hud-lado { display: flex; align-items: center; gap: 20px; }
-.hud-derecha { justify-self: end; }
+#btn-mapa { justify-self: end; }
+.hud-lado { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); }
+.hud-derecha { justify-self: start; }
 
 /* Botón redondo con "?" para ver cómo se juega sin salir del claro */
 .boton-hud.boton-hud-redondo {
@@ -120,11 +120,10 @@
 }
 .hud-sep { color: #e8c27a; font-size: 0.7rem; }
 
-@media (max-width: 940px) {
-  #hud { gap: 8px; }
+@media (max-width: 1140px) {
   .boton-hud { min-height: 50px; padding: 0 13px; }
   .boton-hud .etiqueta { display: none; }
-  .hud-lado { gap: 10px; }
+  .hud-lado { gap: 14px; }
   .boton-hud.boton-hud-redondo { width: 50px; height: 50px; padding: 0; font-size: 1.3rem; }
   .hud-estandarte { min-width: 0; padding: 8px 30px 9px; }
   .hud-estandarte::before { left: 9px; }
@@ -133,10 +132,20 @@
   .hud-cifras { font-size: 0.82rem; gap: 6px; }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   #hud {
-    grid-template-columns: auto minmax(0, 1fr);
-    margin-top: 8px;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
-  .hud-estandarte { grid-area: 1 / 1 / 2 / -1; }
+  .hud-estandarte {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: center;
+    width: min(440px, calc(100% - 2 * (var(--pista-ancho) + 26px)));
+  }
+}
+
+@media (max-width: 400px) {
+  .hud-estandarte { padding-inline: 10px; }
+  .hud-estandarte::before, .hud-estandarte::after { display: none; }
 }
