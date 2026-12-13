@@ -38,6 +38,8 @@ button:focus-visible {
 [hidden] { display: none !important; }
 
 #juego {
+  --tamano-boton-hud: 60px;
+  --tamano-control-tactil: clamp(52px, 14vw, 62px);
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -53,7 +55,7 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 0 112px;
+  padding: 16px 0 calc(2 * var(--tamano-control-tactil) + 20px + max(10px, env(safe-area-inset-bottom)));
 }
 #tablero {
   touch-action: none;
@@ -61,10 +63,17 @@ button:focus-visible {
 }
 
 @media (max-width: 760px) {
+  #juego { --tamano-boton-hud: clamp(52px, 14vw, 58px); }
   :root {
     --hud-descenso: 8px;
     --pista-ancho: 50px;
   }
+}
+@media (min-width: 1280px) {
+  #juego { --tamano-boton-hud: 72px; }
+}
+@media (min-width: 1800px) {
+  #juego { --tamano-boton-hud: 84px; }
 }
 #controles {
   position: absolute;
@@ -80,7 +89,7 @@ button:focus-visible {
 }
 #cruceta {
   display: grid;
-  grid-template-columns: 46px 46px 46px;
+  grid-template-columns: repeat(3, var(--tamano-control-tactil));
   grid-template-areas: ". norte ." "oeste sur este";
   gap: 4px;
   pointer-events: auto;
@@ -90,13 +99,13 @@ button:focus-visible {
 .flecha[data-dir="S"] { grid-area: sur; }
 .flecha[data-dir="E"] { grid-area: este; }
 .flecha, #btn-inclinar, #btn-cambiar {
-  width: 46px;
-  height: 46px;
+  width: var(--tamano-control-tactil);
+  height: var(--tamano-control-tactil);
   border-radius: 50%;
   border: 1px solid rgba(232, 194, 122, 0.7);
   background: radial-gradient(circle at 50% 30%, rgba(60, 48, 96, 0.9), rgba(16, 14, 34, 0.9) 75%);
   color: #ffe08a;
-  font-size: 0.85rem;
+  font-size: clamp(0.95rem, 2.5vw, 1.1rem);
   box-shadow: 0 0 10px rgba(255, 200, 110, 0.25), 0 4px 10px rgba(0, 0, 0, 0.35);
   transition: transform 0.15s ease;
 }
@@ -110,11 +119,11 @@ button:focus-visible {
 }
 #btn-inclinar, #btn-cambiar {
   width: auto;
-  min-height: 46px;
+  min-height: var(--tamano-control-tactil);
   padding: 0 18px;
   border-radius: 14px;
   font-family: var(--serif);
-  font-size: 0.98rem;
+  font-size: clamp(1rem, 2.3vw, 1.12rem);
   font-weight: 600;
 }
 #btn-inclinar {

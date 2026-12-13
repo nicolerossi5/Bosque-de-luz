@@ -14,8 +14,10 @@ export function ajustarTamano(canvas: HTMLCanvasElement, columnas: number, filas
   const alto = filas + MARGEN * 2;
   const altoTope = window.innerHeight * 0.66;
   // Espacio que se deja libre a cada lado (los botones al costado del tablero, en pantallas anchas).
-  const reserva = parseFloat(getComputedStyle(padre).getPropertyValue('--reserva-lateral')) || 0;
-  const escala = Math.min((padre.clientWidth - 2 * reserva) / ancho, padre.clientHeight / alto, altoTope / alto);
+  const estilo = getComputedStyle(padre);
+  const reserva = parseFloat(estilo.getPropertyValue('--reserva-lateral')) || 0;
+  const altoDisponible = padre.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom);
+  const escala = Math.min((padre.clientWidth - 2 * reserva) / ancho, altoDisponible / alto, altoTope / alto);
   if (escala <= 0) return;
   canvas.style.width = `${Math.floor(escala * ancho)}px`;
   canvas.style.height = `${Math.floor(escala * alto)}px`;

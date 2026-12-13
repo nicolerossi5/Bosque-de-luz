@@ -1,8 +1,8 @@
-/* Barra superior de la partida: botones a los lados y un estandarte con el nombre del claro. */
+/* Barra superior de la partida y controles que acompañan al tablero. */
 #hud {
   /* Se reserva el mismo espacio a ambos lados para centrar el título. */
   width: min(960px, calc(100% - 2 * (var(--pista-margen-lateral) + var(--pista-ancho))));
-  margin: var(--hud-descenso) auto 0;
+  margin: calc(var(--hud-descenso) + clamp(8px, 2vh, 26px)) auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -14,13 +14,13 @@
 
 /* Botón redondo con "?" para ver cómo se juega sin salir del claro */
 .boton-hud.boton-hud-redondo {
-  width: 56px;
-  height: 56px;
+  width: var(--tamano-boton-hud);
+  height: var(--tamano-boton-hud);
   padding: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-size: 1.5rem;
+  font-size: clamp(1.45rem, 2vw, 2.1rem);
   font-weight: 700;
   line-height: 1;
   color: #ffd98a;
@@ -30,17 +30,17 @@
 .boton-hud-redondo span { display: block; transform: translateY(1px); }
 
 .boton-hud {
-  min-height: 56px;
+  min-height: var(--tamano-boton-hud);
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 0 26px 0 20px;
+  padding: 0 clamp(12px, 1.2vw, 26px);
   border-radius: 16px;
   border: 1px solid rgba(240, 204, 134, 0.85);
   background: linear-gradient(180deg, rgba(48, 40, 88, 0.94), rgba(20, 18, 44, 0.96));
   color: #fbe7b8;
   font-family: var(--serif);
-  font-size: 1.12rem;
+  font-size: clamp(1rem, 1.2vw, 1.35rem);
   font-weight: 600;
   letter-spacing: 0.02em;
   box-shadow:
@@ -61,8 +61,9 @@
 }
 .boton-hud:active { transform: translateY(1px) scale(0.98); }
 .boton-hud svg {
-  width: 24px;
-  height: 24px;
+  width: clamp(22px, 1.65vw, 34px);
+  height: clamp(22px, 1.65vw, 34px);
+  flex: none;
   fill: none;
   stroke: #ffd98a;
   stroke-width: 1.8;
@@ -73,7 +74,7 @@
 
 .hud-estandarte {
   position: relative;
-  min-width: min(440px, 100%);
+  width: clamp(240px, 29vw, 520px);
   padding: 10px 46px 11px;
   text-align: center;
   border-radius: 18px;
@@ -101,7 +102,7 @@
 #hud-nombre {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(1.2rem, 2.6vw, 1.6rem);
+  font-size: clamp(1.2rem, 1.55vw, 2rem);
   font-weight: 600;
   line-height: 1.2;
   color: #ffe6a8;
@@ -110,26 +111,24 @@
 .hud-cifras {
   margin: 4px 0 0;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 10px;
   font-family: var(--serif);
-  font-size: 0.95rem;
+  font-size: clamp(0.9rem, 1vw, 1.15rem);
   color: #e9dcc0;
   font-variant-numeric: tabular-nums;
 }
 .hud-sep { color: #e8c27a; font-size: 0.7rem; }
 
 @media (max-width: 1140px) {
-  .boton-hud { min-height: 50px; padding: 0 13px; }
-  .boton-hud .etiqueta { display: none; }
   .hud-lado { gap: 14px; }
-  .boton-hud.boton-hud-redondo { width: 50px; height: 50px; padding: 0; font-size: 1.3rem; }
-  .hud-estandarte { min-width: 0; padding: 8px 30px 9px; }
+  .hud-estandarte { padding: 8px 27px 9px; }
   .hud-estandarte::before { left: 9px; }
   .hud-estandarte::after { right: 9px; }
   .hud-estandarte::before, .hud-estandarte::after { font-size: 1rem; }
-  .hud-cifras { font-size: 0.82rem; gap: 6px; }
+  .hud-cifras { gap: 3px 6px; }
 }
 
 @media (max-width: 760px) {
@@ -154,7 +153,8 @@
    main.ts mueve #controles-claro dentro de #lienzo-wrap; el tablero sigue centrado. */
 @media (min-width: 761px) {
   #juego #lienzo-wrap {
-    --reserva-lateral: 84px;
+    /* Ancho del botón, separación del tablero y margen exterior. */
+    --reserva-lateral: 92px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-content: center;
@@ -169,4 +169,12 @@
     gap: 16px;
     margin: 0 0 clamp(30px, 5vh, 52px) 22px;
   }
+}
+
+@media (min-width: 1280px) {
+  #juego #lienzo-wrap { --reserva-lateral: 104px; }
+}
+
+@media (min-width: 1800px) {
+  #juego #lienzo-wrap { --reserva-lateral: 116px; }
 }
