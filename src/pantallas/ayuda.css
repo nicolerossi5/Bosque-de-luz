@@ -44,7 +44,7 @@
 }
 /* La entrada espera a que termine la salida de la frase anterior. */
 .escena-frase {
-  --duracion-fundido: 120ms;
+  --duracion-fundido: 260ms;
   grid-area: 1 / 1;
   opacity: 0;
   transition: opacity var(--duracion-fundido) ease-out;
