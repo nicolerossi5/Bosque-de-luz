@@ -42,11 +42,12 @@ function actualizarLuz(): void {
 }
 
 function anotarVictoria(nivelId: string, estrellas: 1 | 2 | 3): void {
-  if (!progreso.completados.includes(nivelId)) progreso.completados.push(nivelId);
+  const primeraVictoria = !progreso.completados.includes(nivelId);
+  if (primeraVictoria) progreso.completados.push(nivelId);
   const previas = progreso.estrellas[nivelId] ?? 0;
   if (estrellas > previas) progreso.estrellas[nivelId] = estrellas;
   guardarProgreso(progreso);
-  actualizarLuz();
+  if (primeraVictoria) actualizarLuz();
 }
 
 function jugar(nivel: Nivel): void {
@@ -130,35 +131,42 @@ function arrancar(): void {
   document.getElementById('btn-ayuda')?.addEventListener('click', verAyudaDesdeClaro);
   escuchar('nivel-completado', (datos) => {
     const marca = vista;
-    window.setTimeout(() => {
+    const indice = niveles.findIndex((nivel) => nivel.id === datos.nivelId);
+    const actual = niveles[indice];
+    if (!actual) return;
+    const primeraVictoria = !progreso.completados.includes(datos.nivelId);
+    const estrellas = estrellasDe(datos.movimientos, actual.movimientosOptimos);
+    const siguiente = niveles[indice + 1];
+    const esUltimo = indice === niveles.length - 1;
+
+    const mostrarResultado = () => {
       if (marca !== vista) return;
-      const indice = niveles.findIndex((nivel) => nivel.id === datos.nivelId);
-      const actual = niveles[indice];
-      if (!actual) return;
-      const estrellas = estrellasDe(datos.movimientos, actual.movimientosOptimos);
+      if (esUltimo && progreso.completados.length === niveles.length) {
+        irAlFinal();
+        return;
+      }
+      mostrarNivelCompletado({
+        movimientos: datos.movimientos,
+        segundos: datos.segundos,
+        estrellas,
+        haySiguiente: Boolean(siguiente),
+        alSiguiente: () => {
+          if (siguiente) jugar(siguiente);
+        },
+        alRepetir: () => jugar(actual),
+        alMapa: irAlMapa,
+      });
+    };
+
+    const completar = () => {
+      if (marca !== vista) return;
       anotarVictoria(datos.nivelId, estrellas);
-      const siguiente = niveles[indice + 1];
-      const esUltimo = indice === niveles.length - 1;
       ocultarTablero();
-      window.setTimeout(() => {
-        if (marca !== vista) return;
-        if (esUltimo && progreso.completados.length === niveles.length) {
-          irAlFinal();
-          return;
-        }
-        mostrarNivelCompletado({
-          movimientos: datos.movimientos,
-          segundos: datos.segundos,
-          estrellas,
-          haySiguiente: Boolean(siguiente),
-          alSiguiente: () => {
-            if (siguiente) jugar(siguiente);
-          },
-          alRepetir: () => jugar(actual),
-          alMapa: irAlMapa,
-        });
-      }, contemplar);
-    }, demora);
+      if (primeraVictoria) window.setTimeout(mostrarResultado, contemplar);
+      else mostrarResultado();
+    };
+    if (primeraVictoria) window.setTimeout(completar, demora);
+    else completar();
   });
   setLuzDelBosque(0);
   iniciarEspiritu();
