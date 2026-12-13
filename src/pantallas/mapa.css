@@ -15,6 +15,18 @@
 .tarjeta.mapa .encabezado h1 { white-space: nowrap; }
 .tarjeta.mapa .lema { color: #f6eedc; text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8); }
 
+.tarjeta.mapa.entra { animation: mapa-entra 740ms ease-out; }
+.mapa.entra .senda-trazo { animation: mapa-entra 780ms ease-out; }
+.mapa.entra .piedra {
+  animation: claro-entra 560ms cubic-bezier(0.22, 0.75, 0.35, 1) both;
+  animation-delay: calc(100ms + var(--orden-claro, 0) * 45ms);
+}
+@keyframes mapa-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes claro-entra {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
 .senda { position: relative; flex: 1; min-height: 320px; }
 .senda-trazo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tramo {
@@ -238,5 +250,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tarjeta.mapa.entra, .mapa.entra .senda-trazo, .mapa.entra .piedra { animation: none; }
   .tramo-luz, .piedra-listo::before, .piedra-actual .piedra-img { animation: none; }
 }

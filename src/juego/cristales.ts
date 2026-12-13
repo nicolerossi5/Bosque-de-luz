@@ -41,10 +41,8 @@ export function dibujarEspejoFijo(
     ctx.save();
     ctx.translate(punto.x, punto.y);
     ctx.rotate(angulo);
-    pintarCentrado(ctx, imagen, celda * 1.2);
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.12 + 0.1 * Math.sin(ahora / 900 + punto.x);
-    pintarCentrado(ctx, imagen, celda * 1.2);
+    // Conserva los reflejos de nácar sin sobreexponerlos con una segunda capa.
+    pintarCentrado(ctx, imagen, celda * 1.08);
     ctx.restore();
     return;
   }
