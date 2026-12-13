@@ -64,6 +64,8 @@ function crearPiedra(
   claro.type = 'button';
   claro.className = `piedra piedra-${estado}${esActual ? ' piedra-actual' : ''}`;
   if (esActual) {
+    claro.setAttribute('aria-current', 'location');
+    claro.setAttribute('aria-description', 'Seleccionar esta roca reinicia el claro.');
     const aqui = document.createElement('span');
     aqui.className = 'piedra-aqui';
     aqui.textContent = 'Estás aquí';
@@ -92,21 +94,26 @@ function crearPiedra(
   return claro;
 }
 
-/** Botón para regresar al claro que se estaba jugando, tal como quedó. */
-function botonVolver(actual: Nivel, alVolver: () => void): HTMLButtonElement {
+/** Acceso al intento en pausa desde la parte superior del mapa. */
+function accesoContinuar(actual: Nivel, alVolver: () => void): HTMLElement {
+  const acceso = document.createElement('div');
+  acceso.className = 'mapa-continuar';
   const volver = document.createElement('button');
   volver.type = 'button';
   volver.className = 'boton-volver';
-  volver.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span></span>';
-  volver.querySelector('span')!.textContent = `Volver a «${actual.nombre}»`;
+  volver.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>';
+  volver.querySelector('span')!.textContent = `Continuar «${actual.nombre}»`;
   volver.addEventListener('click', alVolver);
-  return volver;
+  const nota = parrafo('Conserva tus movimientos y tu tiempo. Si eliges la roca de este claro, el intento se reinicia.');
+  nota.id = 'mapa-continuar-nota';
+  volver.setAttribute('aria-describedby', nota.id);
+  acceso.append(volver, nota);
+  return acceso;
 }
 
-function botonReinicio(alEmpezarDeCero: () => void, volver?: HTMLButtonElement): HTMLElement {
+function botonReinicio(alEmpezarDeCero: () => void): HTMLElement {
   const pie = document.createElement('div');
   pie.className = 'mapa-pie';
-  if (volver) pie.append(volver);
   const reinicio = document.createElement('button');
   reinicio.type = 'button';
   reinicio.className = 'boton-reinicio';
@@ -186,8 +193,8 @@ export function mostrarMapa(
       encabezado('Mapa del bosque'),
       parrafo('El siguiente claro late. Los demás esperan su luz.', 'lema'),
       divisor(),
-      senda,
-      botonReinicio(alEmpezarDeCero, enCurso && botonVolver(enCurso.nivel, enCurso.alVolver)),
     );
+    if (enCurso) caja.append(accesoContinuar(enCurso.nivel, enCurso.alVolver));
+    caja.append(senda, botonReinicio(alEmpezarDeCero));
   }, 'mapa');
 }

@@ -164,15 +164,30 @@
 
 .mapa-pie { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 10px; padding-bottom: 6px; position: relative; z-index: 1; }
 
-/* Volver al claro que se estaba jugando: miel "luz de vela", tibio y acogedor (igual que en la ventana de confirmar) */
+.mapa-continuar {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 4px auto 0;
+  padding-inline: 8px;
+  max-width: min(100%, 480px);
+  z-index: 1;
+}
+.tarjeta.mapa .mapa-continuar p {
+  color: #f6eedc;
+  font-size: 0.95rem;
+  text-shadow: 0 2px 4px #0c0a1e, 0 0 10px #0c0a1e;
+}
+.mapa-continuar + .senda { margin-top: 34px; }
+
+/* Acceso al intento en pausa, con el mismo dorado cálido de la acción principal. */
 .boton-volver {
-  width: auto !important;
-  flex: 0 0 auto;
+  max-width: 100%;
   min-height: 50px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 0 24px 0 16px;
+  padding: 8px 18px 8px 22px;
   border-radius: 999px;
   border: 1px solid #f7dcaa;
   background: linear-gradient(180deg, #f3d39a 0%, #dfaa62 55%, #bd8040 100%);
@@ -187,15 +202,15 @@
 }
 .boton-volver:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 0 20px rgba(240, 180, 100, 0.5), inset 0 1px 0 rgba(255, 248, 225, 0.6), inset 0 -2px 0 rgba(120, 70, 25, 0.3), 0 8px 18px rgba(0, 0, 0, 0.4); }
 .boton-volver:active { transform: translateY(1px) scale(0.98); }
-.boton-volver svg { width: 20px; height: 20px; fill: none; stroke: #5a3412; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.boton-volver svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #5a3412; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* La piedra del claro donde estás: halo dorado que late y un cartelito */
 .piedra-actual .piedra-img { filter: drop-shadow(0 0 10px rgba(255, 214, 130, 0.95)) drop-shadow(0 0 22px rgba(255, 190, 100, 0.6)); animation: piedra-aqui 2.2s ease-in-out infinite; }
 @keyframes piedra-aqui { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .piedra-aqui {
   position: absolute; left: 50%; top: -12px; transform: translate(-50%, -100%); z-index: 2;
-  padding: 3px 10px; border-radius: 999px; white-space: nowrap;
-  font: 600 0.72rem/1.3 var(--serif); letter-spacing: 0.03em; color: #3b2414;
+  padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+  font: 600 0.9rem/1.3 var(--serif); letter-spacing: 0.03em; color: #3b2414;
   background: linear-gradient(180deg, #fbe3a2, #e7b457); box-shadow: 0 0 12px rgba(255, 200, 110, 0.6);
 }
 .boton-reinicio {
@@ -216,8 +231,6 @@
 }
 .boton-reinicio:hover { filter: brightness(1.12); box-shadow: inset 0 0 0 3px rgba(30, 16, 34, 0.9), inset 0 0 0 4px rgba(255, 170, 120, 0.5), 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 140, 100, 0.45); }
 .boton-reinicio svg { width: 22px; height: 22px; fill: none; stroke: #ffc49a; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-
-.boton-volver span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Volver a la pantalla de inicio (desde ahí está "Cómo se juega") */
 .tarjeta.mapa { position: relative; }
@@ -251,14 +264,14 @@
   .piedra-placa::before { left: 5px; }
   .piedra-placa::after { right: 5px; }
   /* En pantallas chicas, el cartel va como insignia sobre la piedra para no tapar la placa del claro de arriba */
-  .piedra-aqui { top: 58%; transform: translate(-50%, 0); font-size: 0.6rem; padding: 1px 7px; }
+  .piedra-aqui { top: 58%; transform: translate(-50%, 0); font-size: 0.75rem; padding: 2px 8px; }
   .mapa-pie { gap: 8px; }
-  .boton-volver { max-width: calc(100vw - 32px); min-height: 44px; font-size: 0.95rem; padding: 0 18px 0 12px; }
+  .boton-volver { min-height: 44px; font-size: 0.95rem; padding-inline: 14px; }
   .boton-reinicio { min-height: 44px; font-size: 0.95rem; }
   .boton-inicio { top: 2px; left: 2px; min-height: 40px; padding: 0 11px; }
   .boton-inicio span { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tramo-luz, .piedra-listo::before { animation: none; }
+  .tramo-luz, .piedra-listo::before, .piedra-actual .piedra-img { animation: none; }
 }
