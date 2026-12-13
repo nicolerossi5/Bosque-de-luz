@@ -147,7 +147,6 @@ function arrancar(): void {
           return;
         }
         mostrarNivelCompletado({
-          nombre: actual.nombre,
           movimientos: datos.movimientos,
           segundos: datos.segundos,
           estrellas,

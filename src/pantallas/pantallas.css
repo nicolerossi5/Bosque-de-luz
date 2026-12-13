@@ -109,10 +109,6 @@
   55% { opacity: 1; transform: translateY(-3px) scale(1.1); }
   100% { opacity: 1; transform: none; }
 }
-.tarjeta.completado .completado-nombre {
-  font-size: 1.2rem;
-  font-weight: 600;
-}
 .completado-cifras {
   display: flex;
   flex-wrap: wrap;

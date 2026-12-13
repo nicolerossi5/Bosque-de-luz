@@ -1,9 +1,8 @@
 import { formatearTiempo } from '../formato';
 import { divisor, esquinas } from './adornos';
-import { boton, filaEstrellas, parrafo, presentar } from './comun';
+import { boton, filaEstrellas, parrafo, presentar, titulo } from './comun';
 
 export interface OpcionesCompletado {
-  nombre: string;
   movimientos: number;
   segundos: number;
   estrellas: 1 | 2 | 3;
@@ -36,10 +35,10 @@ export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
     cifras.className = 'completado-cifras';
     cifras.append(parrafo(mov, 'cifras'), parrafo(`Tiempo ${formatearTiempo(opciones.segundos)}`, 'cifras'));
     caja.append(
-      filaEstrellas(opciones.estrellas),
-      parrafo(opciones.nombre, 'completado-nombre'),
-      cifras,
+      titulo('¡La luz vuelve al bosque!'),
       divisor(),
+      filaEstrellas(opciones.estrellas),
+      cifras,
     );
     if (opciones.haySiguiente) caja.append(boton('Siguiente nivel', opciones.alSiguiente, 'boton-principal'));
     const acciones = document.createElement('div');
