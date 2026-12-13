@@ -95,7 +95,12 @@
 
 .guia-obstaculos { width: 100%; display: flex; flex-direction: column; gap: 10px; }
 .guia-obstaculos .escena { max-height: min(240px, 28vh); }
-.guia-fichas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.guia-fichas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-block-end: 12px;
+}
 .guia-fichas figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .guia-fichas img { width: 100%; max-width: 96px; aspect-ratio: 1; }
 .guia-fichas figcaption { display: flex; flex-direction: column; align-items: center; font-family: var(--serif); font-size: 0.85rem; color: #ffe6a8; }
