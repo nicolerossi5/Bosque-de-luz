@@ -5,7 +5,7 @@
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
 import type { Jugadora, Nivel, Pieza } from '../src/contrato';
 import { trazarRayo } from '../src/juego/rayo';
-import { guardarPista, leerPista } from './memoria';
+import { contarUsoIA, guardarPista, leerPista } from './memoria';
 import { resolver } from './solucionador';
 
 const REGION = process.env.BEDROCK_REGION || 'us-east-2';
@@ -35,6 +35,13 @@ Ejemplos de estilo (no copies los lugares, usa los de los hechos):
 
 /** Una pista útil se lee de un vistazo: si la IA se alarga, se usa la de respaldo. */
 const MAX_PALABRAS = 20;
+
+/**
+ * Tope de llamadas a Bedrock por día (para toda la app). Pasado el tope, el Espíritu sigue dando
+ * pistas correctas con la frase de respaldo escrita por código, que no cuesta nada.
+ * 1500 pistas al día con Nova Lite son unos 5 centavos de dólar como mucho.
+ */
+const TOPE_IA_DIARIO = Number(process.env.TOPE_IA_DIARIO) || 1500;
 
 const ZONAS: Record<string, string> = {
   'norte|oeste': 'al noroeste', 'norte|': 'al norte', 'norte|este': 'al noreste',
@@ -170,6 +177,9 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
     pista = { texto: '¡Todas las flores despertaron! Sigue tu camino de luz.', nivelDePista: n, origen: 'codigo', uso: null };
   } else if (!analisis.clave) {
     pista = { texto: 'Por aquí no hay camino… reinicia el claro y prueba otro.', nivelDePista: n, origen: 'codigo', uso: null };
+  } else if (!(await contarUsoIA(TOPE_IA_DIARIO).catch(() => false))) {
+    // Tope diario alcanzado (o DynamoDB no respondió): pista de respaldo, sin llamar a la IA.
+    pista = { texto: analisis.respaldo!, nivelDePista: n, origen: 'respaldo', uso: null };
   } else {
     const mensaje = `NIVEL DE PISTA: ${n}\nNombre del nivel: ${nivel.nombre}\nHECHOS:\n- ${analisis.hechos.join('\n- ')}\nFRASE CLAVE (inclúyela tal cual): ${analisis.clave}`;
     const uso = { tokensEntrada: 0, tokensSalida: 0, costoUSD: 0 };
@@ -183,9 +193,12 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
       }));
       uso.tokensEntrada += respuesta.usage?.inputTokens ?? 0;
       uso.tokensSalida += respuesta.usage?.outputTokens ?? 0;
-      const candidato = (respuesta.output?.message?.content ?? []).map((c) => c.text ?? '').join('').trim();
+      // A veces la IA copia la etiqueta de las instrucciones ("Frase clave:", "Pista:"): se quita.
+      const candidato = (respuesta.output?.message?.content ?? []).map((c) => c.text ?? '').join('').trim()
+        .replace(/^["«“]?\s*(frase clave|pista|nivel de pista[^:]*|hechos)\s*:\s*/i, '').replace(/^["«“]|["»”]$/g, '').trim();
       const corta = candidato.split(/\s+/).filter(Boolean).length <= MAX_PALABRAS;
-      if (corta && normalizar(candidato).includes(normalizar(analisis.clave))) {
+      const limpia = !/frase clave|hechos|nivel de pista/i.test(candidato);
+      if (corta && limpia && normalizar(candidato).includes(normalizar(analisis.clave))) {
         // A veces la IA empieza por la frase clave en minúscula: la pista siempre abre con mayúscula.
         texto = candidato.charAt(0).toLocaleUpperCase('es') + candidato.slice(1);
         break;

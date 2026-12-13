@@ -57,6 +57,31 @@ export async function guardarPista(clave: string, pista: unknown): Promise<void>
   }));
 }
 
+// ---------- Tope diario de llamadas a la IA (protege los créditos de la cuenta) ----------
+
+const usoLocal = new Map<string, number>();
+
+/** Cuenta una llamada a Bedrock del día (UTC) y dice si sigue dentro del tope diario. */
+export async function contarUsoIA(topeDiario: number): Promise<boolean> {
+  const dia = new Date().toISOString().slice(0, 10);
+  if (!dynamo) {
+    const n = (usoLocal.get(dia) ?? 0) + 1;
+    usoLocal.set(dia, n);
+    return n <= topeDiario;
+  }
+  const r = await dynamo.send(new UpdateItemCommand({
+    TableName: TABLA,
+    Key: { pk: { S: `uso-ia#${dia}` } },
+    UpdateExpression: 'ADD cuenta :uno SET expira = :expira',
+    ExpressionAttributeValues: {
+      ':uno': { N: '1' },
+      ':expira': { N: String(segundos() + 3 * 86_400) },
+    },
+    ReturnValues: 'UPDATED_NEW',
+  }));
+  return Number(r.Attributes?.cuenta?.N ?? 0) <= topeDiario;
+}
+
 // ---------- Límite de pedidos por persona ----------
 
 const pedidosLocales = new Map<string, number[]>();

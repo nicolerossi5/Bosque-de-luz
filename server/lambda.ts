@@ -11,13 +11,12 @@ interface EventoHttp {
 }
 
 /**
- * IP de la jugadora, para el límite de pistas por persona. El juego publicado en Amplify le pasa
- * los pedidos a la Lambda: la conexión llega desde Amplify y la IP real viene en X-Forwarded-For
- * (la primera de la lista). Si no está, se usa la de la conexión.
+ * IP de la jugadora, para el límite de pistas por persona. El juego publicado llama directo a la
+ * URL de la Lambda, así que la IP de la conexión (sourceIp, la pone AWS) es la de la jugadora.
+ * No se usa X-Forwarded-For: lo manda el cliente y se podría falsificar para saltarse el límite.
  */
 function ipDe(evento: EventoHttp): string {
-  const reenviada = evento.headers?.['x-forwarded-for']?.split(',')[0]?.trim();
-  return reenviada || evento.requestContext?.http?.sourceIp || '?';
+  return evento.requestContext?.http?.sourceIp || '?';
 }
 
 export async function handler(evento: EventoHttp) {

@@ -8,6 +8,12 @@ const IMG = `${import.meta.env.BASE_URL}arte/espiritu.webp`;
 const TOTAL_PISTAS = 3;
 /** Cada cuánto aparece una palabra: ritmo de habla tranquilo (una pista de 14 palabras ≈ 1,4 s). */
 const MS_POR_PALABRA = 100;
+/**
+ * Dónde pedir las pistas. En local, Vite pasa /api al servidor del Espíritu (npm run api).
+ * Publicado en Amplify, el juego llama directo a la Lambda del Espíritu (URL pública; su CORS
+ * solo acepta pedidos desde https://lumara.amplify.app). No es una clave: no da acceso a nada más.
+ */
+const API = import.meta.env.PROD ? 'https://5qggzx6fjnedud2eqzc6aiib240ndbia.lambda-url.us-east-2.on.aws' : '';
 
 let raiz: HTMLElement;
 let texto: HTMLElement;
@@ -60,7 +66,7 @@ async function obtenerPista(nivel: number): Promise<string> {
   const estado = obtenerEstadoTablero();
   if (!estado) return 'Entra a un claro del bosque y te susurraré el camino.';
   try {
-    const respuesta = await fetch('/api/pista', {
+    const respuesta = await fetch(`${API}/api/pista`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
