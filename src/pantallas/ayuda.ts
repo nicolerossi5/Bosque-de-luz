@@ -84,7 +84,7 @@ const PAGINAS: Pagina[] = [
   {
     titulo: 'Los espejos del bosque',
     texto: [
-      'Algunos claros tienen espejos de madera clavados en el suelo. Doblan la luz igual que tus cristales, pero no se mueven ni se pueden pisar.',
+      'Reconocerás los espejos fijos por su marco dorado con flores. Doblan la luz igual que tus cristales, pero no se mueven ni se pueden pisar.',
       'Sigue el rayo con la vista: a veces la flor se alcanza dando la vuelta por un espejo.',
     ],
     visual: () => lienzoDeEscena(ESCENAS.espejo),

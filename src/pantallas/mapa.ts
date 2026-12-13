@@ -154,9 +154,13 @@ export function mostrarMapa(
     trazo.setAttribute('aria-hidden', 'true');
     senda.append(trazo);
     const estados = lista.map((_, indice) => estadoDe(lista, progreso, indice));
-    const piedras = lista.map((nivel, indice) =>
-      crearPiedra(nivel, estados[indice], progreso, alElegir, enCurso?.nivel.id === nivel.id ? enCurso.alVolver : undefined),
-    );
+    const piedras = lista.map((nivel, indice) => {
+      const claro = crearPiedra(
+        nivel, estados[indice], progreso, alElegir, enCurso?.nivel.id === nivel.id ? enCurso.alVolver : undefined,
+      );
+      claro.style.setProperty('--orden-claro', String(indice));
+      return claro;
+    });
     senda.append(...piedras);
 
     const colocar = () => {

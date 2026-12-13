@@ -121,8 +121,9 @@ export function iniciarEspiritu(): void {
   const actualizar = () => {
     const jugando = Boolean(juego && !juego.hidden);
     raiz.classList.toggle('jugando', jugando);
+    raiz.classList.toggle('sale-claro', jugando && Boolean(juego?.classList.contains('sale-claro')));
     if (!jugando) callar();
   };
-  if (juego) new MutationObserver(actualizar).observe(juego, { attributes: true, attributeFilter: ['hidden'] });
+  if (juego) new MutationObserver(actualizar).observe(juego, { attributeFilter: ['hidden', 'class'] });
   actualizar();
 }
