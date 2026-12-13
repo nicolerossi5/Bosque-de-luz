@@ -16,14 +16,10 @@ export function confirmar(opciones: Confirmacion): Promise<boolean> {
     modal.setAttribute('aria-labelledby', 'modal-titulo');
     const caja = document.createElement('div');
     caja.className = 'modal-caja';
-    const icono = document.createElement('div');
-    icono.className = 'modal-icono';
-    icono.setAttribute('aria-hidden', 'true');
-    icono.textContent = '☾';
     const titulo = document.createElement('h2');
     titulo.id = 'modal-titulo';
     titulo.textContent = opciones.titulo;
-    caja.append(icono, titulo);
+    caja.append(titulo);
     for (const linea of opciones.texto) {
       const parrafo = document.createElement('p');
       parrafo.textContent = linea;
