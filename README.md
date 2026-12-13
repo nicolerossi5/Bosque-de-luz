@@ -10,7 +10,11 @@ sin regalarte la solución.
 
 | | |
 |---|---|
-| 🎮 **Demo en línea** | _se agrega al publicar en AWS Amplify_ |
+| 🎮 Demo en línea
+
+**Lumara:** [https://lumara.amplify.app/](https://lumara.amplify.app/)
+Aplicación desplegada en **AWS Amplify**.
+
 | 🎬 **Video** | _se agrega al subir el video_ |
 | 👩‍💻 **Equipo** | Nicole Jara González |
 
