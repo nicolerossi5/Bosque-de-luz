@@ -12,20 +12,6 @@ export interface OpcionesCompletado {
   alMapa: () => void;
 }
 
-function particulas(avanzar: HTMLButtonElement): void {
-  const capa = document.createElement('div');
-  capa.className = 'particulas';
-  capa.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 10; i += 1) {
-    const mota = document.createElement('span');
-    mota.style.left = `${6 + ((i * 47) % 88)}%`;
-    mota.style.animationDelay = `${(i % 5) * 0.12}s`;
-    mota.style.animationDuration = `${1.4 + (i % 4) * 0.2}s`;
-    capa.append(mota);
-  }
-  avanzar.append(capa);
-}
-
 export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
   presentar((caja) => {
     caja.setAttribute('aria-label', 'Nivel completado');
@@ -39,11 +25,7 @@ export function mostrarNivelCompletado(opciones: OpcionesCompletado): void {
       filaEstrellas(opciones.estrellas),
       cifras,
     );
-    if (opciones.haySiguiente) {
-      const avanzar = boton('Siguiente nivel', opciones.alSiguiente, 'boton-principal boton-con-particulas');
-      particulas(avanzar);
-      caja.append(avanzar);
-    }
+    if (opciones.haySiguiente) caja.append(boton('Siguiente nivel', opciones.alSiguiente, 'boton-principal'));
     const acciones = document.createElement('div');
     acciones.className = 'completado-acciones';
     acciones.append(
