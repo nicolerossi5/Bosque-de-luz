@@ -179,6 +179,9 @@ export function iniciarTablero(nuevo: Nivel): void {
   limpiarBrotes();
   sincronizarBrotes(partida.despiertas, inicioMs);
   pintarHud(nuevo.nombre, 0, 0);
+  // "Cambiar" solo aparece en los claros con dos cristales.
+  const botonCambiar = document.getElementById('btn-cambiar');
+  if (botonCambiar) botonCambiar.hidden = nuevo.jugadoras.length < 2;
   publicar();
   asegurarBucle();
   anunciar(partida.completada);

@@ -61,7 +61,7 @@ const PAGINAS: Pagina[] = [
       'Tu cristal puede inclinarse hacia un lado o hacia el otro. Al cambiar, el rayo sale por el lado contrario.',
       'Inclinarte cuenta como un movimiento.',
     ],
-    teclas: ['Espacio', 'Inclinar'],
+    teclas: ['Espacio', 'Inclinar', 'Tocar el claro'],
     visual: () => lienzoDeEscena(ESCENAS.inclinar),
   },
   {

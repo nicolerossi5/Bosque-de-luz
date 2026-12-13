@@ -42,6 +42,11 @@
 @media (max-width: 760px) {
   #hud #hud-nombre { font-size: 1.02rem; line-height: 1.15; }
 }
+/* Celulares angostos: los adornos ❦ del panel le quitaban espacio al nombre y lo partían en dos líneas. */
+@media (max-width: 420px) {
+  #hud .hud-estandarte::before,
+  #hud .hud-estandarte::after { display: none; }
+}
 
 * { box-sizing: border-box; }
 
@@ -197,6 +202,14 @@ button:focus-visible {
   background: #3a1616;
 }
 
+/* Táctil: se camina deslizando el dedo por el claro (sin cruceta) y se inclina tocándolo.
+   Abajo quedan solo Inclinar y, si hay dos cristales, Cambiar: juntos y al centro, a mano del pulgar. */
+#cruceta { display: none; }
+#controles { justify-content: center; }
+#acciones { flex-direction: row; align-items: center; gap: 14px; }
+#btn-inclinar, #btn-cambiar { min-width: 132px; min-height: calc(var(--tamano-control-tactil) + 4px); }
+#btn-cambiar[hidden] { display: none; }
+#lienzo-wrap { touch-action: none; }
 /* Con ratón y teclado no hacen falta los botones táctiles. */
 @media (hover: hover) and (pointer: fine) {
   #controles { display: none; }

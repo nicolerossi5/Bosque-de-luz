@@ -58,17 +58,28 @@ export function enlazarInput(canvas: HTMLCanvasElement, acciones: Acciones): voi
     }
   });
 
-  let origen: { x: number; y: number } | null = null;
-  canvas.addEventListener('pointerdown', (evento) => {
+  // Táctil: deslizar en cualquier parte del claro mueve el cristal; un toque corto (sin deslizar)
+  // lo inclina. Con ratón se sigue pudiendo arrastrar para moverse, pero un clic no inclina.
+  const zona = canvas.parentElement ?? canvas;
+  let origen: { x: number; y: number; ms: number; tactil: boolean } | null = null;
+  zona.addEventListener('pointerdown', (evento) => {
     if (evento.pointerType === 'mouse' && evento.button !== 0) return;
-    origen = { x: evento.clientX, y: evento.clientY };
+    if ((evento.target as Element).closest('button')) return;
+    origen = { x: evento.clientX, y: evento.clientY, ms: performance.now(), tactil: evento.pointerType !== 'mouse' };
   });
   window.addEventListener('pointerup', (evento) => {
     if (!origen) return;
     const dx = evento.clientX - origen.x;
     const dy = evento.clientY - origen.y;
+    const { ms, tactil } = origen;
     origen = null;
-    if (!acciones.activo() || Math.hypot(dx, dy) < 28) return;
+    if (!acciones.activo()) return;
+    const distancia = Math.hypot(dx, dy);
+    if (distancia < 12) {
+      if (tactil && performance.now() - ms < 400) acciones.inclinar();
+      return;
+    }
+    if (distancia < 28) return;
     const horizontal = Math.abs(dx) > Math.abs(dy);
     acciones.mover(horizontal ? (dx > 0 ? 'E' : 'O') : dy > 0 ? 'S' : 'N');
   });
