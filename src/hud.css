@@ -76,7 +76,11 @@
 }
 
 .hud-estandarte {
-  position: relative;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(6px, 1vw, 14px);
   width: clamp(240px, 29vw, 520px);
   padding: clamp(10px, 1.2vh, 16px) clamp(12px, 2vw, 32px) clamp(16px, 1.6vh, 20px);
   text-align: center;
@@ -91,28 +95,24 @@
     0 8px 22px rgba(0, 0, 0, 0.5);
 }
 #hud-nombre {
-  display: grid;
-  grid-template-columns: auto minmax(0, max-content) auto;
-  justify-content: center;
-  align-items: center;
-  column-gap: clamp(6px, 0.9vw, 18px);
   margin: 0;
   font-family: var(--serif);
   font-size: clamp(1.2rem, 1.55vw, 2rem);
   font-weight: 600;
   line-height: 1.2;
+  overflow-wrap: anywhere;
   color: #ffe6a8;
   text-shadow: 0 0 12px rgba(255, 196, 100, 0.55);
 }
-#hud-nombre::before,
-#hud-nombre::after {
+.hud-estandarte::before,
+.hud-estandarte::after {
   content: '❦' / '';
   color: #e8c27a;
-  font-size: clamp(1.1rem, 1.75vw, 2.35rem);
+  font-size: clamp(1rem, 9cqi, 2.5rem);
   line-height: 1;
   text-shadow: 0 0 8px rgba(255, 196, 100, 0.6);
 }
-#hud-nombre::before { transform: scaleX(-1); }
+.hud-estandarte::before { transform: scaleX(-1); }
 .hud-cifras {
   margin: 4px 0 0;
   display: flex;
