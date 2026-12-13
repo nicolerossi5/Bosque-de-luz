@@ -18,7 +18,6 @@ export interface Escena {
 
 const DURACION_CUADRO = 7000;
 const TRANSICION = 320;
-const FUNDIDO_NOTA = 480;
 
 function base(ancho: number, alto: number, fuente: Nivel['fuente']): Omit<Nivel, 'jugadoras' | 'piezas' | 'flores'> {
   return { id: 'guia', nombre: 'guía', ancho, alto, fuente };
@@ -116,29 +115,28 @@ export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: 
   const nota = document.createElement('div');
   nota.id = 'guia-nota';
   nota.className = 'escena-nota';
-  nota.style.setProperty('--fundido-nota', `${FUNDIDO_NOTA}ms`);
-  nota.setAttribute('aria-live', 'polite');
-  const texto = document.createElement('span');
-  nota.append(texto);
-  // Cambio de frase con fundido: la anterior se desvanece y la nueva aparece suave.
+  const frases = escena.cuadros.map((cuadro, indice) => {
+    const frase = document.createElement('span');
+    frase.className = 'escena-frase';
+    frase.classList.toggle('visible', indice === 0);
+    frase.setAttribute('aria-hidden', 'true');
+    frase.textContent = cuadro.nota;
+    return frase;
+  });
+  const anuncio = document.createElement('span');
+  anuncio.className = 'escena-nota-accesible';
+  anuncio.setAttribute('aria-live', 'polite');
+  anuncio.textContent = escena.cuadros[0].nota;
+  nota.append(anuncio, ...frases);
+
   const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let fraseDeseada = '';
-  let cambio = 0;
-  const mostrarFrase = (frase: string) => {
-    if (frase === fraseDeseada) return;
-    const primera = fraseDeseada === '';
-    fraseDeseada = frase;
-    window.clearTimeout(cambio);
-    if (primera || reducirMovimiento.matches) {
-      texto.textContent = frase;
-      texto.classList.remove('cambiando');
-      return;
-    }
-    texto.classList.add('cambiando');
-    cambio = window.setTimeout(() => {
-      texto.textContent = fraseDeseada;
-      texto.classList.remove('cambiando');
-    }, FUNDIDO_NOTA);
+  let fraseActual = 0;
+  const mostrarFrase = (indice: number) => {
+    if (indice === fraseActual) return;
+    frases[fraseActual].classList.remove('visible');
+    frases[indice].classList.add('visible');
+    anuncio.textContent = escena.cuadros[indice].nota;
+    fraseActual = indice;
   };
   const encendidas = new Map<string, number>();
   const inicio = performance.now();
@@ -150,7 +148,7 @@ export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: 
     const tiempo = ahora - inicio;
     const indice = Math.floor(tiempo / DURACION_CUADRO) % escena.cuadros.length;
     const cuadro = escena.cuadros[indice];
-    mostrarFrase(cuadro.nota);
+    mostrarFrase(indice);
     const previo = tiempo < DURACION_CUADRO
       ? cuadro
       : escena.cuadros[(indice - 1 + escena.cuadros.length) % escena.cuadros.length];
