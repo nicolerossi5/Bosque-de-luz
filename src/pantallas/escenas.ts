@@ -133,18 +133,21 @@ export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: 
   let fraseActual = 0;
   const mostrarFrase = (indice: number) => {
     if (indice === fraseActual) return;
+    // La primera frase ya está visible al abrir la página. El fundido empieza con el primer cambio.
+    nota.classList.add('con-fundido');
     frases[fraseActual].classList.remove('visible');
     frases[indice].classList.add('visible');
     anuncio.textContent = escena.cuadros[indice].nota;
     fraseActual = indice;
   };
   const encendidas = new Map<string, number>();
-  const inicio = performance.now();
+  let inicio: number | undefined;
 
   const pintar = (ahora: number) => {
-    if (!canvas.isConnected && ahora - inicio > 1000) return;
+    if (!canvas.isConnected) return;
     requestAnimationFrame(pintar);
     if (canvas.clientWidth < 2) return;
+    inicio ??= ahora;
     const tiempo = ahora - inicio;
     const indice = Math.floor(tiempo / DURACION_CUADRO) % escena.cuadros.length;
     const cuadro = escena.cuadros[indice];
