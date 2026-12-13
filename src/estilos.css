@@ -17,6 +17,9 @@
 
 #pantallas .tarjeta h1,
 #hud #hud-nombre { font-family: var(--titulo); font-weight: 400; }
+/* Los títulos pintan el dorado con background-clip: text, que solo cubre la caja de la línea.
+   Eagle Lake tiene colitas largas (g, j, q): un poco de relleno abajo evita que se corten. */
+#pantallas .tarjeta h1 { padding-bottom: 0.18em; margin-bottom: -0.18em; }
 /* La letra mágica es fina: los títulos llevan más brillo para tener presencia.
    Dorados (inicio, completado, guía): halo cálido más intenso y un filo de luz. */
 #pantallas .tarjeta:not(.final):not(.mapa) h1 {
