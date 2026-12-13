@@ -1,10 +1,10 @@
 import type { Orientacion } from '../contrato';
-import { DURACION_PASO_MS } from '../config';
+import { DURACION_FLOR_MS, DURACION_PASO_MS } from '../config';
 import { anguloEspejo } from './piezas';
 
 const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const duracionPaso = reducido ? 1 : DURACION_PASO_MS;
-export const duracionFlor = reducido ? 1 : 720;
+export const duracionFlor = reducido ? 1 : DURACION_FLOR_MS;
 
 export interface Viaje {
   x0: number;

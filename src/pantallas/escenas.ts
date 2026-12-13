@@ -16,8 +16,8 @@ export interface Escena {
   cuadros: Cuadro[];
 }
 
-const DURACION_CUADRO = 7000;
-const TRANSICION = 320;
+const DURACION_CUADRO = 5000;
+const TRANSICION = 200;
 
 function base(ancho: number, alto: number, fuente: Nivel['fuente']): Omit<Nivel, 'jugadoras' | 'piezas' | 'flores'> {
   return { id: 'guia', nombre: 'guía', ancho, alto, fuente };

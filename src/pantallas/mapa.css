@@ -1,5 +1,7 @@
 /* Mapa: piedras de los claros sobre una senda que se enciende al avanzar. */
 .tarjeta.mapa {
+  --duracion-salida: 310ms;
+  --movimiento-salida: translateY(-6px) scale(0.985);
   width: min(1240px, 100%);
   height: calc(100dvh - 48px);
   min-height: 540px;

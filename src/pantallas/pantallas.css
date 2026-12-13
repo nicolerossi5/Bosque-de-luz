@@ -30,9 +30,9 @@
 .tarjeta.entra {
   animation: pantalla-entra var(--duracion-entrada, 520ms) var(--curva-entrada, cubic-bezier(0.2, 1.2, 0.4, 1));
 }
-.tarjeta.sale { animation: pantalla-sale 280ms ease forwards; }
+.tarjeta.sale { animation: pantalla-sale var(--duracion-salida, 280ms) ease forwards; }
 @keyframes pantalla-entra { from { opacity: 0; transform: translateY(18px) scale(0.95); } to { opacity: 1; transform: none; } }
-@keyframes pantalla-sale { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes pantalla-sale { to { opacity: 0; transform: var(--movimiento-salida, translateY(-14px)); } }
 
 .esquina { position: absolute; width: 46px; height: 46px; color: var(--dorado); pointer-events: none; }
 .esquina svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 4px rgba(255, 200, 110, 0.5)); }

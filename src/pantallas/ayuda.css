@@ -8,7 +8,7 @@
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 26px;
   align-items: center;
-  animation: guia-entra 380ms ease;
+  animation: guia-entra 220ms ease-out;
 }
 @keyframes guia-entra { from { transform: translateX(8px); } to { transform: none; } }
 

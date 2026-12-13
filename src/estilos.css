@@ -62,6 +62,15 @@ button:focus-visible {
   max-width: 100%;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  #juego:not([hidden]) #lienzo-wrap { animation: entrada-tablero 480ms ease-out; }
+}
+
+@keyframes entrada-tablero {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (max-width: 760px) {
   #juego { --tamano-boton-hud: clamp(52px, 14vw, 58px); }
   :root {

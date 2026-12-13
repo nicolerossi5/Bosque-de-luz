@@ -175,8 +175,14 @@ function arrancar(): void {
       });
     };
 
-    const completar = () => {
+    const completar = async () => {
       if (marca !== vista) return;
+      const juego = document.getElementById('juego');
+      if (!menosMovimiento && juego) {
+        const salida = juego.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in-out' });
+        await salida.finished.catch(() => undefined);
+        if (marca !== vista) return;
+      }
       anotarVictoria(datos.nivelId, estrellas);
       ocultarTablero();
       if (primeraVictoria) window.setTimeout(mostrarResultado, contemplar);
