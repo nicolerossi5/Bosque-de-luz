@@ -8,15 +8,22 @@ sin regalarte la solución.
 
 > Proyecto para el **Hackathon de Código Facilito · Fundamentos de AWS** (categoría Videojuegos).
 
-| | |
-|---|---|
-| 🎮 Demo en línea
+## 🎮 Demo en línea
 
-**Lumara:** [https://lumara.amplify.app/](https://lumara.amplify.app/)
+**https://lumara.amplify.app/**
+
 Aplicación desplegada en **AWS Amplify**.
 
-| 🎬 **Video** | _se agrega al subir el video_ |
-| 👩‍💻 **Equipo** | Nicole Jara González |
+## 🎥 Video
+
+Próximamente, compartiremos un video mostrando Lumara, su jugabilidad y las principales características del proyecto.
+
+**Ver video:** [Agregar enlace aquí]
+
+## 👥 Equipo
+
+- **Nicole Rossi Pérez**
+- **Nicole Jara González** 
 
 ---
 
