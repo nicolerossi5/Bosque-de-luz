@@ -149,3 +149,24 @@
   .hud-estandarte { padding-inline: 10px; }
   .hud-estandarte::before, .hud-estandarte::after { display: none; }
 }
+
+/* Pantallas anchas: "?" y Reiniciar van al costado derecho del tablero, abajo, uno sobre otro.
+   main.ts mueve #controles-claro dentro de #lienzo-wrap; el tablero sigue centrado. */
+@media (min-width: 761px) {
+  #juego #lienzo-wrap {
+    --reserva-lateral: 84px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-content: center;
+    align-items: start;
+  }
+  #lienzo-wrap > #tablero { grid-column: 2; align-self: center; }
+  #lienzo-wrap > #controles-claro {
+    grid-column: 3;
+    justify-self: start;
+    align-self: end;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0 0 clamp(30px, 5vh, 52px) 22px;
+  }
+}
