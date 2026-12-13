@@ -58,14 +58,14 @@ function crearPiedra(
   estado: EstadoClaro,
   progreso: Progreso,
   alElegir: (nivel: Nivel) => void,
-  esActual: boolean,
+  reanudar?: () => void,
 ): HTMLButtonElement {
   const claro = document.createElement('button');
   claro.type = 'button';
-  claro.className = `piedra piedra-${estado}${esActual ? ' piedra-actual' : ''}`;
-  if (esActual) {
+  claro.className = `piedra piedra-${estado}${reanudar ? ' piedra-actual' : ''}`;
+  if (reanudar) {
     claro.setAttribute('aria-current', 'location');
-    claro.setAttribute('aria-description', 'Seleccionar esta roca reinicia el claro.');
+    claro.setAttribute('aria-description', 'Retoma la partida con tus movimientos y tu tiempo.');
     const aqui = document.createElement('span');
     aqui.className = 'piedra-aqui';
     aqui.textContent = 'Estás aquí';
@@ -90,25 +90,8 @@ function crearPiedra(
   placa.className = 'piedra-placa';
   placa.textContent = nivel.nombre;
   claro.append(imagen, cara, placa);
-  if (estado !== 'apagado') claro.addEventListener('click', () => alElegir(nivel));
+  if (estado !== 'apagado') claro.addEventListener('click', reanudar ?? (() => alElegir(nivel)));
   return claro;
-}
-
-/** Acceso al intento en pausa desde la parte superior del mapa. */
-function accesoContinuar(actual: Nivel, alVolver: () => void): HTMLElement {
-  const acceso = document.createElement('div');
-  acceso.className = 'mapa-continuar';
-  const volver = document.createElement('button');
-  volver.type = 'button';
-  volver.className = 'boton-volver';
-  volver.innerHTML = '<span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>';
-  volver.querySelector('span')!.textContent = `Continuar «${actual.nombre}»`;
-  volver.addEventListener('click', alVolver);
-  const nota = parrafo('Conserva tus movimientos y tu tiempo. Si eliges la roca de este claro, el intento se reinicia.');
-  nota.id = 'mapa-continuar-nota';
-  volver.setAttribute('aria-describedby', nota.id);
-  acceso.append(volver, nota);
-  return acceso;
 }
 
 function botonReinicio(alEmpezarDeCero: () => void): HTMLElement {
@@ -155,6 +138,7 @@ export function mostrarMapa(
 
     const senda = document.createElement('div');
     senda.className = 'senda';
+    if (enCurso) senda.classList.add('senda-con-partida');
     const trazo = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     trazo.setAttribute('class', 'senda-trazo');
     trazo.setAttribute('viewBox', '0 0 100 100');
@@ -163,7 +147,7 @@ export function mostrarMapa(
     senda.append(trazo);
     const estados = lista.map((_, indice) => estadoDe(lista, progreso, indice));
     const piedras = lista.map((nivel, indice) =>
-      crearPiedra(nivel, estados[indice], progreso, alElegir, nivel.id === enCurso?.nivel.id),
+      crearPiedra(nivel, estados[indice], progreso, alElegir, enCurso?.nivel.id === nivel.id ? enCurso.alVolver : undefined),
     );
     senda.append(...piedras);
 
@@ -191,10 +175,12 @@ export function mostrarMapa(
 
     caja.append(
       encabezado('Mapa del bosque'),
-      parrafo('El siguiente claro late. Los demás esperan su luz.', 'lema'),
+      parrafo(enCurso
+        ? 'Elige la roca «Estás aquí» para retomar tu partida.'
+        : 'El siguiente claro late. Los demás esperan su luz.', 'lema'),
       divisor(),
+      senda,
+      botonReinicio(alEmpezarDeCero),
     );
-    if (enCurso) caja.append(accesoContinuar(enCurso.nivel, enCurso.alVolver));
-    caja.append(senda, botonReinicio(alEmpezarDeCero));
   }, 'mapa');
 }
