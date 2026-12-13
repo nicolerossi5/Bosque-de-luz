@@ -6,7 +6,18 @@ interface EventoHttp {
   rawPath?: string;
   body?: string;
   isBase64Encoded?: boolean;
+  headers?: Record<string, string | undefined>;
   requestContext?: { http?: { method?: string; sourceIp?: string } };
+}
+
+/**
+ * IP de la jugadora, para el límite de pistas por persona. El juego publicado en Amplify le pasa
+ * los pedidos a la Lambda: la conexión llega desde Amplify y la IP real viene en X-Forwarded-For
+ * (la primera de la lista). Si no está, se usa la de la conexión.
+ */
+function ipDe(evento: EventoHttp): string {
+  const reenviada = evento.headers?.['x-forwarded-for']?.split(',')[0]?.trim();
+  return reenviada || evento.requestContext?.http?.sourceIp || '?';
 }
 
 export async function handler(evento: EventoHttp) {
@@ -16,7 +27,7 @@ export async function handler(evento: EventoHttp) {
   const respuesta = await atender({
     metodo: evento.requestContext?.http?.method ?? 'GET',
     ruta: evento.rawPath ?? '/',
-    ip: evento.requestContext?.http?.sourceIp ?? '?',
+    ip: ipDe(evento),
     cuerpo,
   });
   return {

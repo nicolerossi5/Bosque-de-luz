@@ -7,3 +7,4 @@ scripts/candidato-*.json
 .env.*
 *.local
 .DS_Store
+dist-lambda.zip

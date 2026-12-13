@@ -1,0 +1,21 @@
+# Cómo AWS Amplify Hosting construye y publica el juego en cada push a main.
+# El juego es estático (Vite): el resultado de "npm run build" queda en dist/.
+# Las pistas (/api/*) las atiende la Lambda del Espíritu (ver la regla de reescritura en la app de Amplify).
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22
+        - nvm use 22
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*

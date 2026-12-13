@@ -185,7 +185,11 @@ export async function pedirPista(nivel: Nivel, estado: EstadoJuego, nivelDePista
       uso.tokensSalida += respuesta.usage?.outputTokens ?? 0;
       const candidato = (respuesta.output?.message?.content ?? []).map((c) => c.text ?? '').join('').trim();
       const corta = candidato.split(/\s+/).filter(Boolean).length <= MAX_PALABRAS;
-      if (corta && normalizar(candidato).includes(normalizar(analisis.clave))) { texto = candidato; break; }
+      if (corta && normalizar(candidato).includes(normalizar(analisis.clave))) {
+        // A veces la IA empieza por la frase clave en minúscula: la pista siempre abre con mayúscula.
+        texto = candidato.charAt(0).toLocaleUpperCase('es') + candidato.slice(1);
+        break;
+      }
     }
     uso.costoUSD = Number(((uso.tokensEntrada * PRECIO.entrada + uso.tokensSalida * PRECIO.salida) / 1e6).toFixed(6));
     pista = { texto: texto ?? analisis.respaldo!, nivelDePista: n, origen: texto ? 'ia' : 'respaldo', uso };
