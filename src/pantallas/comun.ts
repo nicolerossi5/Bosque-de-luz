@@ -60,7 +60,10 @@ export function presentar(armar: (caja: HTMLElement) => void, clase = ''): void 
   alSalir(actual, mostrar);
 }
 
-/** Deja ver el juego debajo mientras la pantalla se va. */
+/**
+ * La pantalla se va primero y recién entonces aparece el juego. Antes el tablero entraba debajo
+ * mientras el mapa se desvanecía, y se veían los dos a la vez (rocas y "Empezar de cero" sobre el tablero).
+ */
 export function despedir(despues: () => void): void {
   const raiz = document.getElementById('pantallas');
   const actual = raiz?.querySelector('.tarjeta');
@@ -70,8 +73,10 @@ export function despedir(despues: () => void): void {
     return;
   }
   raiz.style.pointerEvents = 'none';
-  despues();
-  alSalir(actual, () => ocultarPantallas());
+  alSalir(actual, () => {
+    ocultarPantallas();
+    despues();
+  });
 }
 
 export function titulo(texto: string, clase?: string): HTMLHeadingElement {
