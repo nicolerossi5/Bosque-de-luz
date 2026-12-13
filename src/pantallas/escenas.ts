@@ -16,8 +16,9 @@ export interface Escena {
   cuadros: Cuadro[];
 }
 
-const DURACION_CUADRO = 4500;
+const DURACION_CUADRO = 7000;
 const TRANSICION = 320;
+const FUNDIDO_NOTA = 480;
 
 function base(ancho: number, alto: number, fuente: Nivel['fuente']): Omit<Nivel, 'jugadoras' | 'piezas' | 'flores'> {
   return { id: 'guia', nombre: 'guía', ancho, alto, fuente };
@@ -115,6 +116,7 @@ export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: 
   const nota = document.createElement('div');
   nota.id = 'guia-nota';
   nota.className = 'escena-nota';
+  nota.style.setProperty('--fundido-nota', `${FUNDIDO_NOTA}ms`);
   nota.setAttribute('aria-live', 'polite');
   const texto = document.createElement('span');
   nota.append(texto);
@@ -136,7 +138,7 @@ export function lienzoDeEscena(escena: Escena): { contenido: HTMLElement; nota: 
     cambio = window.setTimeout(() => {
       texto.textContent = fraseDeseada;
       texto.classList.remove('cambiando');
-    }, 320);
+    }, FUNDIDO_NOTA);
   };
   const encendidas = new Map<string, number>();
   const inicio = performance.now();

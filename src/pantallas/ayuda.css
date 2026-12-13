@@ -31,18 +31,18 @@
   display: flex;
   align-items: center;
   padding: 10px 16px;
-  border-radius: 4px 12px 12px 4px;
+  border-radius: 12px;
   font-family: var(--serif);
   font-style: italic;
   font-size: 1rem;
   line-height: 1.35;
   color: #f3e9ff;
   background: rgba(112, 86, 155, 0.18);
-  border-inline-start: 2px solid #b498da;
+  border: 1px solid rgba(232, 194, 122, 0.2);
 }
 /* Fundido suave entre una frase y la siguiente */
-.escena-nota span { display: block; transition: opacity 0.32s ease, transform 0.32s ease; }
-.escena-nota span.cambiando { opacity: 0; transform: translateY(3px); }
+.escena-nota span { display: block; transition: opacity var(--fundido-nota) ease; }
+.escena-nota span.cambiando { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .escena-nota span { transition: none; }
 }
