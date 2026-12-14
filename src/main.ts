@@ -133,7 +133,8 @@ function irAlInicio(): void {
     if (!debePreguntarNombre()) return irAlMapa();
     // La pantalla de inicio se va y entra el Espíritu (ver darBienvenida en src/espiritu).
     vista += 1;
-    despedir(() => void darBienvenida(irAlMapa));
+    // Alguien nuevo empieza su propio camino: claros, estrellas y bosque desde cero.
+    despedir(() => void darBienvenida(empezarDeCero));
   });
 }
 

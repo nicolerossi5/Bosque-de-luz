@@ -4,7 +4,7 @@ import './espiritu.css';
 import { obtenerEstadoTablero } from '../juego';
 import { plantilla } from './plantilla';
 import { URL_API as API } from '../config';
-import { guardarNombre, nombreValido, omitirNombre } from '../ranking/jugador';
+import { guardarNombre, nombreValido, nuevaJugadora, omitirNombre } from '../ranking/jugador';
 
 const IMG = `${import.meta.env.BASE_URL}arte/espiritu.webp`;
 const TOTAL_PISTAS = 3;
@@ -199,11 +199,13 @@ function prepararBienvenida(): void {
       entrada.focus();
       return;
     }
+    nuevaJugadora();
     guardarNombre(nombre);
     void despedirseCon(`¡Qué bonito nombre, ${nombre}! El bosque te estaba esperando.`);
   });
   entrada.addEventListener('input', () => { aviso.textContent = ''; });
   elemento('saludo-omitir').addEventListener('click', () => {
+    nuevaJugadora();
     omitirNombre();
     void despedirseCon('Está bien. Si quieres aparecer en el ranking, búscame allí cuando quieras.');
   });

@@ -4,7 +4,8 @@
 Eres un pequeño cristal: caminas por el claro, te inclinas y reflejas el rayo de una semilla de luz
 hasta despertar todas las flores. Cada claro resuelto devuelve la luz a una parte del bosque, y si
 te atoras, el **Espíritu del Bosque** —un zorrito de luz con IA de **Amazon Bedrock**— te da una pista
-sin regalarte la solución.
+sin regalarte la solución. Tus mejores partidas quedan en el **Ranking del bosque**, y la música se
+va llenando de instrumentos a medida que el bosque recupera su luz.
 
 > Proyecto para el **Hackathon de Código Facilito · Fundamentos de AWS** (categoría Videojuegos).
 
@@ -46,6 +47,9 @@ tablero que tienes en ese momento.
 - **Cambiar de cristal** (hay dos en cada claro): Shift o botón *Cambiar*.
 - **Deshacer:** Z · **Reiniciar:** R o el botón ↻.
 - **Pedir pista:** toca al zorrito de la esquina.
+- **Ranking:** la primera vez, el Espíritu te da la bienvenida y te pregunta tu nombre. Desde el mapa,
+  el botón *Ranking* muestra los mejores de cada claro y los **Guardianes de Lumara** (quienes más
+  claros iluminaron).
 
 | Pieza | Qué hace con la luz |
 |---|---|
@@ -68,8 +72,9 @@ flowchart LR
 
     subgraph AWS["☁️ AWS"]
         AMP["AWS Amplify Hosting<br/>juego estático (Vite + TypeScript)"]
-        LAM["AWS Lambda<br/>API del Espíritu<br/>(solver + validación)"]
-        DDB[("Amazon DynamoDB<br/>pistas guardadas<br/>+ límite por persona")]
+        LAM["AWS Lambda<br/>API del juego<br/>(pistas + ranking)"]
+        DDB[("Amazon DynamoDB<br/>lumara-espiritu<br/>pistas guardadas + límites")]
+        RNK[("Amazon DynamoDB<br/>lumara-ranking<br/>mejores marcas por claro")]
         BR["Amazon Bedrock<br/>Amazon Nova Lite"]
         CW["Amazon CloudWatch<br/>registros y costo por pista"]
         BUD["AWS Budgets<br/>alerta de gasto"]
@@ -83,13 +88,17 @@ flowchart LR
     LAM -- "6. guarda la pista" --> DDB
     LAM -. registros .-> CW
     LAM -- "7. pista" --> J
+    J -- "A. claro resuelto (lista de jugadas)" --> LAM
+    LAM -- "B. jugadas comprobadas: guarda la mejor marca" --> RNK
+    J -- "C. ver el ranking" --> LAM
+    LAM -- "D. lee los puestos" --> RNK
 ```
 
 | Servicio | Para qué lo usamos |
 |---|---|
 | **AWS Amplify Hosting** | Publica el juego (HTML, CSS, JS y arte) con HTTPS y CDN; se actualiza solo con cada `git push`. |
-| **AWS Lambda** | La API del Espíritu: solo se enciende cuando alguien pide una pista. Resuelve el tablero, prepara los hechos y valida la respuesta de la IA. Escala sola y cuesta prácticamente cero. |
-| **Amazon DynamoDB** | Memoria compartida entre todas las copias de la Lambda: guarda las pistas ya generadas (la misma pista no se le vuelve a pedir a la IA) y cuenta los pedidos por persona para el límite de 20 por minuto. Los registros se borran solos con TTL; la IP se guarda solo como hash. |
+| **AWS Lambda** | La API del juego (Node.js 22): solo se enciende cuando alguien pide una pista o usa el ranking. Resuelve el tablero, prepara los hechos, valida la respuesta de la IA y **vuelve a jugar las partidas** del ranking para comprobarlas. Escala sola y cuesta prácticamente cero. |
+| **Amazon DynamoDB** | Dos tablas con pago por uso. **`lumara-espiritu`**: memoria compartida entre todas las copias de la Lambda; guarda las pistas ya generadas (la misma pista no se le vuelve a pedir a la IA), cuenta los pedidos por persona y el tope diario de la IA. Se borra sola con TTL y la IP se guarda solo como hash. **`lumara-ranking`**: la mejor marca de cada persona en cada claro (llave = claro + identificador al azar), que se consulta con una sola lectura por claro. |
 | **Amazon Bedrock (Nova Lite)** | Convierte los hechos del solver en una pista breve, cálida y poética, en español. |
 | **Amazon CloudWatch** | Registros de cada pista (nivel, tipo de pista, si vino de la IA o de la caché, costo estimado) sin datos personales. |
 | **AWS Budgets** | Alerta por correo si el gasto pasa del límite, para que nada crezca sin aviso. |
@@ -107,15 +116,28 @@ existen. En Lumara la IA **no resuelve nada**:
 4. **El servidor comprueba** que la respuesta contenga la frase clave y no sea larga. Si no, usa una
    pista de respaldo escrita por código. **La pista nunca miente.**
 
+### Un ranking justo
+
+Si el juego solo mandara *"hice 12 movimientos"*, cualquiera podría escribir un número falso. Por eso:
+
+1. Al resolver un claro, el juego manda **la lista de jugadas** (moverse, inclinarse, cambiar de cristal).
+2. La Lambda **las vuelve a jugar** con las mismas reglas del juego (`src/juego/partida.ts`). Solo cuenta
+   si de verdad despiertan todas las flores, y **los movimientos los calcula el servidor**.
+3. Se guarda solo la mejor marca de cada persona por claro (menos movimientos; el tiempo desempata).
+4. Los nombres públicos tienen de 2 a 16 letras y pasan un filtro de groserías. No hay cuentas ni
+   correos: cada navegador tiene un identificador al azar.
+
 ### Eficiencia y costo
 
 - **Modelo pequeño y respuestas cortas:** Nova Lite con un máximo de 70 tokens por pista, del orden de
   **una centésima de centavo de dólar** cada una.
 - **Caché en DynamoDB:** el mismo tablero con el mismo nivel de pista cuesta 0 la segunda vez.
-- **Límite de 20 pistas por minuto por persona** para evitar abusos.
+- **Límite de 20 pistas por minuto por persona** y un **tope de 1500 llamadas a la IA por día** para
+  toda la app (unos 5 centavos como mucho); pasado el tope, el Espíritu sigue dando pistas correctas
+  escritas por código. La URL de la Lambda solo acepta pedidos desde la demo (CORS).
 - **Sin servidores encendidos:** Lambda solo cobra por los milisegundos que trabaja.
-- **El juego corre en el navegador:** sin motor ni framework, unos 85 KB de JavaScript (28 KB
-  comprimido). Los efectos de agua son shaders WebGL pequeños a 30 cuadros por segundo que se pausan
+- **El juego corre en el navegador:** sin motor ni framework, unos 105 KB de JavaScript (35 KB
+  comprimido). La Lambda pesa 180 KB. Los efectos de agua son shaders WebGL pequeños a 30 cuadros por segundo que se pausan
   si la pestaña no está visible. El brillo de las luciérnagas está pintado con degradados en vez de
   filtros, y en el celular se dibujan menos partículas.
 - **Accesible:** respeta *reducir movimiento* del sistema y funciona con teclado, ratón y pantalla táctil.
@@ -126,7 +148,10 @@ existen. En Lumara la IA **no resuelve nada**:
 
 - **Frontend:** TypeScript + Vite, sin framework. El tablero se dibuja en `<canvas>`, el bosque es una
   ilustración que se ilumina por zonas (máscara SVG) y el agua usa shaders WebGL propios.
-- **Backend:** Node.js 20 en AWS Lambda (`server/lambda.ts`), con AWS SDK v3 para Bedrock y DynamoDB.
+- **Música adaptativa:** con Web Audio, capas que se suman a medida que el bosque se ilumina (piano,
+  luego arpa, flauta, celesta y cuerdas), más efectos para cada acción. Música y efectos se pueden
+  silenciar por separado.
+- **Backend:** Node.js 22 en AWS Lambda (`server/lambda.ts`), con AWS SDK v3 para Bedrock y DynamoDB.
 - **Niveles:** generados y verificados por código. Un generador prueba miles de tableros y se queda con
   los que exigen más movimientos y usan los dos cristales; un verificador comprueba que cada claro
   tenga solución, que su número de movimientos óptimo sea el real, que ningún cristal nazca encerrado
@@ -140,13 +165,16 @@ src/
   niveles/     los 10 claros en JSON
   pantallas/   inicio, mapa, guía "Cómo se juega", nivel completado y final
   mundo/       bosque que se ilumina por zonas y shaders del lago
-  espiritu/    el zorrito "Pedir pista" y su burbuja
+  espiritu/    el zorrito "Pedir pista", su burbuja y la bienvenida
+  ranking/     pantalla del ranking, nombre de la jugadora y conexión con la API
+  audio.ts     música adaptativa y efectos de sonido
   contrato.ts  tipos compartidos entre el juego y el servidor
 server/
   lambda.ts    entrada de AWS Lambda
-  api.ts       rutas /api/salud y /api/pista (validación del tablero)
+  api.ts       rutas /api/salud, /api/pista y /api/ranking (validación de datos)
   espiritu.ts  hechos verdaderos + Bedrock + validación de la respuesta
-  memoria.ts   caché de pistas y límite por persona (DynamoDB, o memoria en local)
+  ranking.ts   vuelve a jugar las partidas y arma el ranking
+  memoria.ts   pistas, límites y ranking en DynamoDB (o en memoria, en local)
   solucionador.ts  solver BFS
 scripts/       generador y verificador de niveles
 ```
@@ -178,4 +206,5 @@ Sin la API el juego funciona igual; el Espíritu solo avisa que no puede hablar 
 - **Ilustraciones** del bosque, las piezas y el Espíritu: creadas con IA generativa (ChatGPT) a partir de
   nuestros prompts y retocadas para el juego.
 - **Letra de los títulos:** [Eagle Lake](https://fonts.google.com/specimen/Eagle+Lake) (SIL Open Font License).
+- **Música y efectos de sonido:** _[agregar origen y licencia]_.
 - Hecho con cariño para el Hackathon de Código Facilito · Fundamentos de AWS. 🌙

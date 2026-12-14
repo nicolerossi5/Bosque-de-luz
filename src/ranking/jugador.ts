@@ -51,3 +51,10 @@ export function omitirNombre(): void {
 export function debePreguntarNombre(): boolean {
   return !nombreJugador() && leer(CLAVE_OMITIDO) !== '1';
 }
+
+/** Alguien nuevo (la bienvenida): identificador nuevo, para no mezclar sus marcas con las de otra persona. */
+export function nuevaJugadora(): void {
+  escribir(CLAVE_ID, null);
+  escribir(CLAVE_NOMBRE, null);
+  escribir(CLAVE_OMITIDO, null);
+}
