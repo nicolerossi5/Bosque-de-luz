@@ -18,13 +18,16 @@ import { cargarProgreso, estrellasDe, guardarProgreso, type Progreso } from './j
 import { cargarSprites } from './juego/sprites';
 import { niveles } from './niveles';
 import { iniciarBosque, setLuzDelBosque } from './mundo/bosque';
-import { iniciarEspiritu } from './espiritu/espiritu';
+import { darBienvenida, iniciarEspiritu } from './espiritu/espiritu';
 import { despedir } from './pantallas/comun';
 import { mostrarNivelCompletado } from './pantallas/completado';
 import { mostrarAyuda } from './pantallas/ayuda';
 import { mostrarFinal } from './pantallas/final';
 import { mostrarInicio } from './pantallas/inicio';
 import { mostrarMapa } from './pantallas/mapa';
+import { enviarResultado } from './ranking/api';
+import { debePreguntarNombre } from './ranking/jugador';
+import { mostrarRanking } from './ranking/pantalla';
 
 document.title = TITULO_JUEGO;
 
@@ -77,7 +80,7 @@ function irAlMapa(): void {
   vista += 1;
   soltarTablero();
   actualizarLuz();
-  mostrarMapa(niveles, progreso, jugar, empezarDeCero, irAlInicio);
+  mostrarMapa(niveles, progreso, jugar, empezarDeCero, irAlInicio, undefined, verRanking);
 }
 
 /** Desde un claro: "Cómo se juega" se lee sin perder la partida; al terminar se vuelve a ella. */
@@ -116,11 +119,22 @@ async function mirarMapa(): Promise<void> {
   });
 }
 
+function verRanking(): void {
+  vista += 1;
+  mostrarRanking(niveles, progreso.estrellas, irAlMapa);
+}
+
 function irAlInicio(): void {
   vista += 1;
   soltarTablero();
   setLuzDelBosque(0);
-  mostrarInicio(irAlMapa);
+  // La primera vez, el Espíritu da la bienvenida y pregunta el nombre para el ranking.
+  mostrarInicio(() => {
+    if (!debePreguntarNombre()) return irAlMapa();
+    // La pantalla de inicio se va y entra el Espíritu (ver darBienvenida en src/espiritu).
+    vista += 1;
+    despedir(() => void darBienvenida(irAlMapa));
+  });
 }
 
 function irAlFinal(): void {
@@ -173,6 +187,8 @@ function arrancar(): void {
   document.getElementById('btn-ayuda')?.addEventListener('click', verAyudaDesdeClaro);
   escuchar('nivel-completado', (datos) => {
     const marca = vista;
+    // Al ranking: el servidor vuelve a jugar estas jugadas para comprobarlas (sin nombre no se envía).
+    const ranking = enviarResultado(datos.nivelId, datos.acciones, datos.segundos).catch(() => null);
     const indice = niveles.findIndex((nivel) => nivel.id === datos.nivelId);
     const actual = niveles[indice];
     if (!actual) return;
@@ -189,6 +205,7 @@ function arrancar(): void {
         return;
       }
       mostrarNivelCompletado({
+        ranking,
         movimientos: datos.movimientos,
         segundos: datos.segundos,
         estrellas,

@@ -4,6 +4,7 @@ import { atender } from './api';
 
 interface EventoHttp {
   rawPath?: string;
+  rawQueryString?: string;
   body?: string;
   isBase64Encoded?: boolean;
   headers?: Record<string, string | undefined>;
@@ -26,6 +27,7 @@ export async function handler(evento: EventoHttp) {
   const respuesta = await atender({
     metodo: evento.requestContext?.http?.method ?? 'GET',
     ruta: evento.rawPath ?? '/',
+    consulta: evento.rawQueryString ?? '',
     ip: ipDe(evento),
     cuerpo,
   });

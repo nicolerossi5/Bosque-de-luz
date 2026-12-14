@@ -1,4 +1,4 @@
-import type { Direccion, EstadoTablero, Flor, Jugadora, Nivel } from '../contrato';
+import type { Accion, Direccion, EstadoTablero, Flor, Jugadora, Nivel } from '../contrato';
 import { alternarOrientacion } from './piezas';
 import { bloqueaPaso, casillaHacia } from './reglas';
 import { trazarRayo, type ResultadoRayo } from './rayo';
@@ -21,6 +21,8 @@ export interface Partida {
   resultado: ResultadoRayo;
   completada: boolean;
   historial: Foto[];
+  /** Jugadas que llevaron hasta aquí (sin las deshechas): el ranking las comprueba en el servidor. */
+  acciones: Accion[];
 }
 
 function copiarJugadoras(jugadoras: Jugadora[]): Jugadora[] {
@@ -55,6 +57,7 @@ export function crearPartida(nivel: Nivel): Partida {
     resultado: trazarRayo(nivel, nivel.piezas, nivel.jugadoras),
     completada: false,
     historial: [],
+    acciones: [],
   };
   aplicarRayo(partida);
   return partida;
@@ -81,6 +84,7 @@ export function moverJugadora(partida: Partida, dir: Direccion): ResultadoAccion
     return 'bloqueado';
   }
   guardar(partida);
+  partida.acciones.push(dir);
   actual.x = siguiente.x;
   actual.y = siguiente.y;
   partida.movimientos += 1;
@@ -91,6 +95,7 @@ export function inclinarJugadora(partida: Partida): ResultadoAccion {
   if (partida.completada) return 'vacio';
   const actual = cristalActivo(partida);
   guardar(partida);
+  partida.acciones.push('I');
   actual.orientacion = alternarOrientacion(actual.orientacion);
   partida.movimientos += 1;
   return aplicarRayo(partida) ? 'ganado' : 'ok';
@@ -99,6 +104,7 @@ export function inclinarJugadora(partida: Partida): ResultadoAccion {
 export function cambiarCristal(partida: Partida): ResultadoAccion {
   if (partida.completada || partida.jugadoras.length < 2) return 'vacio';
   guardar(partida);
+  partida.acciones.push('C');
   partida.activa = (partida.activa + 1) % partida.jugadoras.length;
   return aplicarRayo(partida) ? 'ganado' : 'ok';
 }
@@ -106,6 +112,7 @@ export function cambiarCristal(partida: Partida): ResultadoAccion {
 export function deshacerJugadora(partida: Partida): ResultadoAccion {
   const previa = partida.historial.pop();
   if (!previa) return 'vacio';
+  partida.acciones.pop();
   partida.jugadoras = copiarJugadoras(previa.jugadoras);
   partida.activa = previa.activa;
   partida.despiertas = copiarFlores(previa.despiertas);
@@ -120,6 +127,7 @@ export function reiniciarPartida(partida: Partida): void {
   partida.despiertas = [];
   partida.movimientos = 0;
   partida.historial = [];
+  partida.acciones = [];
   partida.completada = false;
   aplicarRayo(partida);
 }

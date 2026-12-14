@@ -116,6 +116,13 @@ export const plantilla = (IMG: string): string => `
     <i class="luci" style="top:46%; left:-14px; --t:6.5s; --d:-4s; width:5px; height:5px"></i>
 
     <div class="texto" data-esp="texto"></div>
+    <!-- Bienvenida: el Espíritu pregunta el nombre para el ranking (solo se muestra la primera vez) -->
+    <form class="saludo" data-esp="saludo" hidden novalidate>
+      <input data-esp="saludo-nombre" type="text" maxlength="16" autocomplete="nickname" placeholder="Tu nombre" aria-label="Tu nombre para el ranking">
+      <button type="submit" class="otra">Así me llamo ✦</button>
+      <small class="saludo-aviso" data-esp="saludo-aviso" role="alert"></small>
+      <button type="button" class="saludo-omitir" data-esp="saludo-omitir">Ahora no</button>
+    </form>
     <div class="pie">
       <small data-esp="info"></small>
       <div class="botones">

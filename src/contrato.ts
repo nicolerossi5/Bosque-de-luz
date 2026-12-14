@@ -1,4 +1,6 @@
 export type Direccion = 'N' | 'E' | 'S' | 'O';
+/** Una jugada: moverse (N, E, S, O), inclinarse (I) o cambiar de cristal (C). El ranking las repite en el servidor. */
+export type Accion = Direccion | 'I' | 'C';
 
 export type Orientacion = '/' | '\\';
 

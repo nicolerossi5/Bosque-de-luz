@@ -1,0 +1,335 @@
+/* Ranking del bosque: tarjetas de claros con miniatura y un tablero de puestos con podio.
+   Colores del juego: morado noche, dorado cálido, miel y un toque lila. */
+
+/* ---------- Campo de nombre ---------- */
+.campo-nombre { display: grid; grid-template-columns: 1fr auto; gap: 10px; width: 100%; }
+.campo-nombre input {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 194, 122, .7);
+  background: rgba(14, 12, 30, .7);
+  color: #fff3d6;
+  font: 600 1.02rem var(--serif);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35);
+}
+.campo-nombre input::placeholder { color: rgba(246, 238, 220, .45); font-weight: 400; }
+.campo-nombre input:focus { outline: 2px solid #fff1c4; outline-offset: 2px; }
+.tarjeta .campo-nombre .boton-principal { width: auto; min-height: 44px; }
+.campo-aviso { grid-column: 1 / -1; min-height: 1.2em; margin: 0; font-size: .92rem !important; color: #ffc2d1; }
+.campo-aviso:empty { display: none; }
+
+/* ---------- Pantalla ---------- */
+.tarjeta.ranking { width: min(1040px, 100%); gap: 14px; padding: 30px 28px 26px; }
+.ranking-cuerpo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+/* Tarjetas para elegir */
+.ranking-eleccion { display: grid; gap: 12px; }
+.ranking-carta {
+  position: relative;
+  cursor: pointer;
+  color: #f6e3b4;
+  font-family: var(--serif);
+  border-radius: 16px;
+  border: 1px solid rgba(232, 194, 122, .35);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, .10), transparent 65%),
+    linear-gradient(180deg, rgba(44, 34, 82, .85), rgba(20, 16, 42, .9));
+  box-shadow: inset 0 0 0 3px rgba(14, 12, 30, .55), 0 6px 16px rgba(0, 0, 0, .35);
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.ranking-carta:hover { transform: translateY(-2px); border-color: rgba(255, 220, 150, .8); }
+.ranking-carta:focus-visible { outline: 2px solid #fff1c4; outline-offset: 3px; }
+.ranking-carta.elegida {
+  border-color: #ffe2a0;
+  box-shadow: inset 0 0 0 3px rgba(14, 12, 30, .55), 0 0 0 1px rgba(255, 226, 160, .6), 0 0 22px rgba(255, 200, 110, .45);
+}
+
+.carta-guardianes { display: flex; align-items: center; gap: 14px; padding: 12px 18px; text-align: left; }
+.carta-corona {
+  flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 35%, #fff4cf, #f1c463 60%, #c98d4b);
+  box-shadow: 0 0 14px rgba(255, 200, 110, .55);
+}
+.carta-corona svg { width: 26px; height: 26px; fill: rgba(255, 246, 214, .35); stroke: #6b4114; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.carta-texto { display: grid; gap: 2px; }
+.carta-texto b { font-size: 1.12rem; color: #ffe6a8; }
+.carta-texto small { font-size: .86rem; color: #d9cdb4; font-style: italic; }
+
+.ranking-rejilla { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.carta-claro { display: grid; gap: 6px; padding: 8px 8px 10px; justify-items: center; }
+.carta-marco {
+  position: relative; width: 100%; border-radius: 10px; overflow: hidden;
+  background: rgba(10, 8, 24, .6);
+  box-shadow: inset 0 0 0 1px rgba(232, 194, 122, .25);
+}
+/* La "foto" del claro: el pedazo del bosque que ilumina (fondo puesto desde pantalla.ts). */
+.carta-marco { aspect-ratio: 4 / 3; background-repeat: no-repeat; transition: filter .3s ease; }
+.carta-marco::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  /* Sin resolver: velo nocturno y una viñeta suave */
+  background: radial-gradient(ellipse at 50% 45%, rgba(20, 14, 44, .05), rgba(10, 6, 26, .55) 100%);
+}
+.carta-marco.iluminada::after {
+  /* Resuelto: un resplandor dorado que entra desde arriba */
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 226, 160, .28), transparent 60%),
+              radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(10, 6, 26, .35) 100%);
+}
+.carta-marco.iluminada { box-shadow: inset 0 0 0 1px rgba(255, 226, 160, .55), 0 0 12px rgba(255, 200, 110, .25); }
+.ranking-carta:hover .carta-marco { filter: brightness(1.12); }
+.carta-pendiente { margin: -4px 0 0 !important; font-size: .72rem !important; font-style: italic; color: #b9a9cf; }
+.carta-numero {
+  position: absolute; top: 4px; left: 4px;
+  min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px;
+  display: grid; place-items: center;
+  font: 700 .8rem var(--serif); color: #3b2414;
+  background: linear-gradient(180deg, #fbe3a2, #e2ad5a);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+}
+.carta-nombre { font-size: .8rem; line-height: 1.2; text-align: center; color: #efe2c4; min-height: 2.4em; display: grid; place-items: center; }
+.carta-claro.elegida .carta-nombre { color: #ffe6a8; }
+.carta-claro .estrellas { font-size: .78rem; gap: 1px; margin-top: -4px; }
+
+/* Tablero de puestos */
+.ranking-tablero {
+  display: grid; gap: 10px; align-content: start;
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(232, 194, 122, .35);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(214, 180, 255, .10), transparent 60%),
+    rgba(12, 10, 28, .55);
+  box-shadow: inset 0 0 0 4px rgba(14, 12, 30, .5);
+}
+.ranking-titulo {
+  margin: 0; text-align: center;
+  font: 400 1.45rem var(--titulo, var(--serif));
+  color: #ffe6a8; text-shadow: 0 0 12px rgba(255, 196, 100, .45);
+}
+.tarjeta .ranking-sub { font-size: .9rem; color: #d9cdb4; font-style: italic; margin-top: -4px; }
+.ranking-tabla { min-height: 180px; }
+.ranking-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ranking-fila {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(232, 194, 122, .12);
+  font-family: var(--serif);
+}
+.ranking-puesto {
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  font-weight: 700; font-size: .95rem; color: #e8c27a; font-variant-numeric: tabular-nums;
+  background: rgba(232, 194, 122, .08); border: 1px solid rgba(232, 194, 122, .25);
+}
+.ranking-nombre { color: #fff3d6; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ranking-nombre small {
+  margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 700; vertical-align: 2px;
+  color: #3b2414; background: linear-gradient(180deg, #fbe3a2, #e2ad5a);
+}
+.ranking-datos { display: block; text-align: right; color: #d9cdb4; font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranking-datos b { color: #ffe6a8; font-size: 1rem; }
+.ranking-claros { display: block; font-size: .76rem; color: #cbb8e8; }
+/* Podio: oro, perla y bronce suave */
+.podio-1 .ranking-puesto { color: #4a2c0c; background: radial-gradient(circle at 40% 35%, #fff4cf, #f1c463 60%, #c98d4b); border-color: #ffe9b0; box-shadow: 0 0 12px rgba(255, 200, 110, .6); }
+.podio-2 .ranking-puesto { color: #3a3550; background: radial-gradient(circle at 40% 35%, #ffffff, #dcd6ee 60%, #a9a1c4); border-color: #f2eefc; }
+.podio-3 .ranking-puesto { color: #4a2414; background: radial-gradient(circle at 40% 35%, #ffe4cf, #e3a47c 60%, #b56f4a); border-color: #f6d2b8; }
+.podio-1 { background: rgba(255, 214, 140, .07); }
+.ranking-fila.tuya { background: rgba(255, 214, 140, .14); border-color: rgba(255, 220, 150, .75); box-shadow: 0 0 14px rgba(255, 200, 110, .2); }
+.ranking-separador { text-align: center; color: rgba(232, 194, 122, .55); font-size: .7rem; letter-spacing: .4em; }
+.tarjeta .ranking-vacio, .tarjeta .ranking-cargando { color: #e9dcc0; font-style: italic; padding: 30px 6px; }
+.ranking-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding-top: 6px; border-top: 1px solid rgba(232, 194, 122, .15); }
+.tarjeta .ranking-tu { margin: 0; color: #e9dcc0; font-size: .95rem; }
+.ranking-tu b { color: #ffe6a8; }
+.tarjeta .ranking-volver { width: min(280px, 100%); align-self: center; }
+
+/* ---------- Botón "Ranking" del mapa (arriba a la derecha, como "Inicio" a la izquierda) ---------- */
+.boton-ranking {
+  position: absolute;
+  top: calc(6px + clamp(0px, calc(2.2vh - 10px), 26px));
+  right: 8px;
+  z-index: 2;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(232, 194, 122, .75);
+  background: linear-gradient(180deg, rgba(48, 40, 88, .92), rgba(20, 18, 44, .94));
+  color: #fbe7b8;
+  font: 600 1rem var(--serif);
+  box-shadow: inset 0 0 0 3px rgba(20, 18, 44, .9), 0 6px 16px rgba(0, 0, 0, .4);
+  cursor: pointer;
+}
+.boton-ranking svg { width: 20px; height: 20px; fill: none; stroke: #ffd98a; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.boton-ranking:hover { filter: brightness(1.1); }
+
+/* Puesto en el ranking al terminar un claro. */
+.completado-ranking { min-height: 1.4em; color: #ffe6a8; font-style: italic; }
+
+/* ---------- Pantallas medianas y celular ---------- */
+@media (max-width: 860px) {
+  .ranking-cuerpo { grid-template-columns: 1fr; }
+  /* Los claros pasan a una fila que se desliza con el dedo */
+  .ranking-rejilla {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 108px;
+    overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory;
+    scrollbar-width: thin; scrollbar-color: rgba(232, 194, 122, .4) transparent;
+  }
+  .carta-claro { scroll-snap-align: start; }
+}
+@media (max-width: 420px) {
+  .tarjeta.ranking { padding: 24px 14px 20px; }
+  .boton-ranking { top: 2px; right: 2px; min-height: 40px; padding: 0 11px; }
+  .boton-ranking span { display: none; }
+  .ranking-fila { grid-template-columns: 30px minmax(0, 1fr) auto; padding: 7px 9px; gap: 8px; }
+  .ranking-puesto { width: 26px; height: 26px; font-size: .85rem; }
+  .ranking-tablero { padding: 14px 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking-carta { transition: none; }
+}
+
+/* ================= Ajustes: más compacto y lista en pergamino ================= */
+.tarjeta.ranking { width: min(900px, 100%); gap: 10px; padding: 22px 22px 20px; }
+.tarjeta.ranking .encabezado h1 { font-size: clamp(1.7rem, 3.4vw, 2.3rem); }
+.tarjeta.ranking .encabezado .floritura { width: clamp(34px, 5vw, 64px); }
+.tarjeta .ranking-lema { font-size: .95rem; margin-top: -6px !important; color: #e9dcc0; }
+.ranking-cuerpo { gap: 16px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.carta-guardianes { padding: 9px 14px; }
+.carta-corona { width: 38px; height: 38px; }
+.carta-corona svg { width: 22px; height: 22px; }
+.carta-texto b { font-size: 1rem; }
+.ranking-rejilla { gap: 8px; }
+.carta-claro { padding: 6px 6px 8px; gap: 4px; }
+.carta-nombre { font-size: .74rem; }
+
+/* La lista de nombres es un pergamino, como la burbuja del Espíritu */
+.ranking-tablero {
+  position: relative;
+  gap: 8px;
+  padding: 22px 16px 14px;
+  border-radius: 22px;
+  border: 1.5px solid #e2b462;
+  color: #4a2f3f;
+  background:
+    radial-gradient(ellipse at 25% 0%, rgba(255, 255, 255, .9), transparent 55%),
+    linear-gradient(170deg, #fffaf1 0%, #fcf0dc 55%, #f5dfbd 100%);
+  box-shadow: 0 0 0 4px rgba(255, 236, 190, .18), 0 0 22px rgba(255, 200, 120, .35), 0 12px 28px rgba(0, 0, 0, .35);
+}
+.ranking-tablero::before {
+  content: ''; position: absolute; inset: 6px; border-radius: 17px; pointer-events: none;
+  border: 1px solid rgba(214, 166, 88, .3);
+}
+
+.ranking-titulo { color: #6b2f52; text-shadow: none; font-size: 1.3rem; }
+.tarjeta .ranking-tablero .ranking-sub { color: #8a6a5c; font-size: .82rem; margin-top: -6px; }
+.ranking-tabla { min-height: 150px; }
+.ranking-lista { gap: 0; }
+.ranking-fila {
+  padding: 7px 6px;
+  border: 0;
+  border-bottom: 1px dashed rgba(196, 150, 80, .45);
+  border-radius: 0;
+  background: none;
+}
+.ranking-fila:last-child { border-bottom: 0; }
+/* Cada puesto es una lucecita: oro, perla y rosa para el podio; ámbar suave para los demás */
+.ranking-puesto {
+  width: 28px; height: 28px; font-size: .85rem; color: #6b4114;
+  background: radial-gradient(circle at 40% 35%, #fff8e6, #f3dcae 70%);
+  border: 1px solid rgba(214, 166, 88, .55);
+}
+.podio-1 .ranking-puesto { color: #4a2c0c; background: radial-gradient(circle at 40% 35%, #fffbe8, #f6cf6e 60%, #d99a3a); border-color: #fff1c4; box-shadow: 0 0 10px rgba(246, 190, 80, .8), 0 0 20px rgba(255, 210, 120, .5); }
+.podio-2 .ranking-puesto { color: #3a3550; background: radial-gradient(circle at 40% 35%, #ffffff, #e6e0f6 60%, #b9b0d6); border-color: #ffffff; box-shadow: 0 0 10px rgba(200, 190, 240, .7); }
+.podio-3 .ranking-puesto { color: #5a1f38; background: radial-gradient(circle at 40% 35%, #fff2f6, #f6bfd2 60%, #de8aa8); border-color: #ffe3ee; box-shadow: 0 0 10px rgba(240, 150, 185, .7); }
+.podio-1 { background: none; }
+.ranking-nombre { color: #4a2f3f; }
+.ranking-nombre small { color: #fff6ec; background: linear-gradient(135deg, #b3477a, #e0799e); }
+.ranking-datos { color: #8a6a5c; }
+.ranking-datos b { color: #6b2f52; }
+.ranking-claros { color: #a07aa8; }
+.ranking-fila.tuya { background: rgba(224, 121, 158, .12); border-radius: 10px; border-bottom-color: transparent; box-shadow: none; }
+.ranking-separador { color: rgba(160, 110, 60, .6); padding: 2px 0; }
+.tarjeta .ranking-cargando { color: #8a6a5c; padding: 26px 6px; }
+.ranking-vacio { display: grid; justify-items: center; gap: 10px; padding: 18px 8px; }
+.tarjeta .ranking-vacio p { color: #8a6a5c; font-style: italic; font-size: .95rem; }
+.luces-dormidas { display: flex; gap: 10px; }
+.luces-dormidas i {
+  width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle, #fff3c9, #e9b85a 70%);
+  box-shadow: 0 0 8px rgba(233, 184, 90, .8);
+  animation: luz-dormida 2.4s ease-in-out infinite;
+}
+.luces-dormidas i:nth-child(2) { animation-delay: .4s; }
+.luces-dormidas i:nth-child(3) { animation-delay: .8s; }
+@keyframes luz-dormida { 0%, 100% { opacity: .35; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+.ranking-pie { border-top: 1px solid rgba(196, 150, 80, .35); }
+.tarjeta .ranking-tablero .ranking-tu { color: #8a6a5c; font-size: .9rem; }
+.ranking-tablero .ranking-tu b { color: #6b2f52; }
+.ranking-tablero .boton-fantasma { color: #6b2f52; background: rgba(255, 255, 255, .6); border-color: #e2b462; box-shadow: none; }
+.ranking-tablero .campo-nombre input { background: rgba(255, 255, 255, .8); color: #4a2f3f; border: 1.5px solid #e2b462; box-shadow: inset 0 1px 3px rgba(120, 80, 40, .15); }
+.ranking-tablero .campo-nombre input::placeholder { color: rgba(74, 47, 63, .45); }
+.ranking-tablero .campo-aviso { color: #b3477a; }
+.tarjeta .ranking-volver { width: min(240px, 100%); min-height: 48px; }
+
+@media (max-width: 860px) {
+  .ranking-cuerpo { grid-template-columns: 1fr; }
+  .ranking-tablero { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .luces-dormidas i { animation: none; opacity: .7; }
+}
+/* ================= Pergamino nocturno: más oscuro y suave a la vista ================= */
+.ranking-tablero {
+  color: #f3e6cc;
+  border: 1.5px solid rgba(226, 180, 98, .75);
+  background:
+    radial-gradient(ellipse at 30% 0%, rgba(255, 220, 170, .10), transparent 60%),
+    linear-gradient(170deg, #45364f 0%, #382c46 55%, #2c2238 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 190, .06), 0 0 18px rgba(255, 200, 120, .18), 0 12px 28px rgba(0, 0, 0, .4);
+}
+.ranking-tablero::before { border-color: rgba(226, 180, 98, .22); }
+.ranking-titulo { font: 700 1.12rem var(--serif); color: #ffe6a8; letter-spacing: .01em; }
+.tarjeta .ranking-tablero .ranking-sub { color: #cbbda4; }
+.ranking-fila { border-bottom-color: rgba(226, 180, 98, .22); }
+.ranking-puesto { color: #f3dcae; background: radial-gradient(circle at 40% 35%, rgba(255, 240, 210, .25), rgba(226, 180, 98, .12) 70%); border-color: rgba(226, 180, 98, .45); }
+.ranking-nombre { color: #fff1d8; }
+.ranking-datos { color: #cbbda4; }
+.ranking-datos b { color: #ffe6a8; }
+.ranking-claros { color: #c9b6e6; }
+.ranking-fila.tuya { background: rgba(224, 121, 158, .16); }
+.ranking-separador { color: rgba(226, 180, 98, .5); }
+.tarjeta .ranking-cargando, .tarjeta .ranking-vacio p { color: #cbbda4; }
+.ranking-pie { border-top-color: rgba(226, 180, 98, .25); }
+.tarjeta .ranking-tablero .ranking-tu { color: #cbbda4; }
+.ranking-tablero .ranking-tu b { color: #ffe6a8; }
+.ranking-tablero .boton-fantasma { color: #f6e3b4; background: rgba(20, 16, 40, .5); border-color: rgba(232, 194, 122, .6); }
+.ranking-tablero .campo-nombre input { background: rgba(14, 12, 30, .55); color: #fff3d6; border: 1px solid rgba(232, 194, 122, .6); box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3); }
+.ranking-tablero .campo-nombre input::placeholder { color: rgba(246, 238, 220, .45); }
+.ranking-tablero .campo-aviso { color: #ffc2d1; }
+/* ================= Posición y botón ================= */
+/* Un poco más abajo del centro: la tarjeta queda frente al tronco y no pegada a la copa. */
+.tarjeta.ranking { position: relative; top: clamp(0px, 5vh, 56px); }
+/* La lista de puestos ocupa toda la altura de la columna: sin hueco antes del botón. */
+.ranking-cuerpo { align-items: stretch; }
+.ranking-tablero { grid-template-rows: auto auto 1fr auto; }
+.ranking-tabla { align-self: start; }
+/* "Volver al mapa": miel apagada, el dorado de los botones principales pero sin encandilar. */
+.tarjeta .ranking-volver {
+  color: #3a2412;
+  border: 1px solid rgba(255, 236, 200, .55);
+  background: linear-gradient(180deg, #e6c486 0%, #cc9f5c 55%, #ad7f43 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 245, 225, .5), 0 0 12px rgba(255, 196, 100, .22), 0 6px 16px rgba(0, 0, 0, .4);
+}
+.tarjeta .ranking-volver::before, .tarjeta .ranking-volver::after { color: #6b4114; }
+.tarjeta .ranking-volver:hover { filter: brightness(1.08); }
+@media (max-width: 860px) {
+  .tarjeta.ranking { top: 0; }
+  .ranking-tablero { grid-template-rows: none; }
+}

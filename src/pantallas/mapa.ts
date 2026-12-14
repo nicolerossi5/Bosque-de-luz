@@ -133,6 +133,7 @@ export function mostrarMapa(
   alEmpezarDeCero: () => void,
   alInicio: () => void,
   enCurso?: { nivel: Nivel; alVolver: () => void },
+  alRanking?: () => void,
 ): void {
   presentar((caja) => {
     const inicio = document.createElement('button');
@@ -143,6 +144,16 @@ export function mostrarMapa(
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 5l8 6.5 M6.5 9.8V19h4v-5h3v5h4V9.8" /></svg><span>Inicio</span>';
     inicio.addEventListener('click', alInicio);
     caja.append(inicio);
+    if (alRanking) {
+      const ranking = document.createElement('button');
+      ranking.type = 'button';
+      ranking.className = 'boton-ranking';
+      ranking.setAttribute('aria-label', 'Ver el ranking del bosque');
+      ranking.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v3a4 4 0 0 1-8 0z M8 5H5v1a3 3 0 0 0 3 3 M16 5h3v1a3 3 0 0 1-3 3 M12 11v4 M9 19h6 M10 15h4v4h-4z" /></svg><span>Ranking</span>';
+      ranking.addEventListener('click', alRanking);
+      caja.append(ranking);
+    }
 
     const senda = document.createElement('div');
     senda.className = 'senda';

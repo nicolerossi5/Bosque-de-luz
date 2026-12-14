@@ -17,6 +17,12 @@
       "Resource": "arn:aws:dynamodb:REGION:CUENTA:table/lumara-espiritu"
     },
     {
+      "Sid": "RankingDeLosClaros",
+      "Effect": "Allow",
+      "Action": ["dynamodb:PutItem", "dynamodb:UpdateItem", "dynamodb:Query"],
+      "Resource": "arn:aws:dynamodb:REGION:CUENTA:table/lumara-ranking"
+    },
+    {
       "Sid": "RegistrosEnCloudWatch",
       "Effect": "Allow",
       "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],

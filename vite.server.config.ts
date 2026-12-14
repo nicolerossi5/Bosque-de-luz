@@ -4,6 +4,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // El servidor no necesita las imágenes ni la música de public/: no se copian al paquete.
+  publicDir: false,
   build: {
     ssr: true,
     outDir: 'dist-server',

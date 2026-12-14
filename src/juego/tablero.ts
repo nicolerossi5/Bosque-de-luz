@@ -57,7 +57,7 @@ function anunciar(gano: boolean): void {
   if (!gano || !partida) return;
   segundos = Math.max(0, Math.floor((performance.now() - inicioMs) / 1000));
   corriendo = false;
-  emitir('nivel-completado', { nivelId: partida.nivel.id, movimientos: partida.movimientos, segundos });
+  emitir('nivel-completado', { nivelId: partida.nivel.id, movimientos: partida.movimientos, segundos, acciones: [...partida.acciones] });
 }
 
 function ocupada(ahora: number): boolean {

@@ -1,7 +1,7 @@
-import type { EstadoTablero } from './contrato';
+import type { Accion, EstadoTablero } from './contrato';
 
 export interface EventosJuego {
-  'nivel-completado': { nivelId: string; movimientos: number; segundos: number };
+  'nivel-completado': { nivelId: string; movimientos: number; segundos: number; acciones: Accion[] };
   /** Al cargar un nivel, al reiniciarlo y tras cada movimiento. */
   'tablero-cambio': EstadoTablero;
 }

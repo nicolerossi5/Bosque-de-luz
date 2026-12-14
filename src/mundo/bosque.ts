@@ -30,6 +30,23 @@ const ZONAS: ReadonlyArray<{ x: number; y: number; r: number }> = [
   { x: 1250, y: 160, r: 460 }, // 9. cielo y luna
   { x: 768, y: 512, r: 1300 }, // 10. todo el bosque
 ];
+/**
+ * Encuadre (4:3) del pedazo del bosque que ilumina el claro número `indice` (0 = el primero), para
+ * usarlo de fondo en CSS: la pintura viva si ya se resolvió, la apagada si no. Lo usa el ranking.
+ */
+export function pedazoDelBosque(indice: number, iluminado: boolean): { imagen: string; tamano: string; posicion: string } {
+  const zona = ZONAS[Math.min(ZONAS.length - 1, Math.max(0, indice))];
+  const ancho = Math.min(ANCHO, Math.max(380, zona.r * 1.6));
+  const alto = Math.min(ALTO, ancho * 0.75);
+  const izquierda = Math.min(ANCHO - ancho, Math.max(0, zona.x - ancho / 2));
+  const arriba = Math.min(ALTO - alto, Math.max(0, zona.y - alto / 2));
+  const porcentaje = (desde: number, libre: number) => (libre > 0 ? (desde / libre) * 100 : 50);
+  return {
+    imagen: `url('${iluminado ? IMG_VIVO : IMG_APAGADO}')`,
+    tamano: `${((ANCHO / ancho) * 100).toFixed(1)}% auto`,
+    posicion: `${porcentaje(izquierda, ANCHO - ancho).toFixed(1)}% ${porcentaje(arriba, ALTO - alto).toFixed(1)}%`,
+  };
+}
 const SOLIDO = 0.5; // dentro de esta fracción del radio la zona ya está del todo iluminada
 
 // A partir de cuántas zonas encendidas aparece cada cosa.

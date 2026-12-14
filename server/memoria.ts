@@ -4,7 +4,7 @@
 // - En local (sin TABLA_ESPIRITU) se guarda en la memoria del programa, como antes.
 // La tabla tiene una sola llave "pk" (texto) y borra sola los registros viejos con TTL ("expira").
 import { createHash } from 'node:crypto';
-import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand } from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, GetItemCommand, PutItemCommand, QueryCommand, UpdateItemCommand, type AttributeValue } from '@aws-sdk/client-dynamodb';
 
 const TABLA = process.env.TABLA_ESPIRITU;
 const REGION = process.env.DYNAMODB_REGION || process.env.AWS_REGION || 'us-east-2';
@@ -57,6 +57,90 @@ export async function guardarPista(clave: string, pista: unknown): Promise<void>
   }));
 }
 
+// ---------- Ranking (tabla aparte: TABLA_RANKING, llaves pk = "claro#<id>" y sk = id de jugadora) ----------
+
+const TABLA_RANKING = process.env.TABLA_RANKING;
+const rankingLocal = new Map<string, Map<string, Marca>>();
+
+export interface Marca {
+  nivelId: string;
+  jugador: string;
+  nombre: string;
+  movimientos: number;
+  segundos: number;
+  fecha: number;
+}
+
+/**
+ * Guarda la marca solo si mejora la anterior de esa jugadora en ese claro (menos movimientos,
+ * o los mismos en menos tiempo). Si solo cambió el nombre, lo actualiza. Devuelve si mejoró.
+ */
+export async function guardarMarca(marca: Marca): Promise<boolean> {
+  if (!dynamo || !TABLA_RANKING) {
+    const claro = rankingLocal.get(marca.nivelId) ?? new Map<string, Marca>();
+    rankingLocal.set(marca.nivelId, claro);
+    const previa = claro.get(marca.jugador);
+    const mejora = !previa || marca.movimientos < previa.movimientos
+      || (marca.movimientos === previa.movimientos && marca.segundos < previa.segundos);
+    if (mejora) claro.set(marca.jugador, marca);
+    else if (previa) previa.nombre = marca.nombre;
+    return mejora;
+  }
+  try {
+    await dynamo.send(new PutItemCommand({
+      TableName: TABLA_RANKING,
+      Item: {
+        pk: { S: `claro#${marca.nivelId}` },
+        sk: { S: marca.jugador },
+        nombre: { S: marca.nombre },
+        movimientos: { N: String(marca.movimientos) },
+        segundos: { N: String(marca.segundos) },
+        fecha: { N: String(marca.fecha) },
+      },
+      ConditionExpression: 'attribute_not_exists(sk) OR movimientos > :m OR (movimientos = :m AND segundos > :s)',
+      ExpressionAttributeValues: { ':m': { N: String(marca.movimientos) }, ':s': { N: String(marca.segundos) } },
+    }));
+    return true;
+  } catch (e) {
+    if ((e as { name?: string }).name !== 'ConditionalCheckFailedException') throw e;
+    // No mejoró: se mantiene la marca, pero se usa el nombre nuevo por si lo cambió.
+    await dynamo.send(new UpdateItemCommand({
+      TableName: TABLA_RANKING,
+      Key: { pk: { S: `claro#${marca.nivelId}` }, sk: { S: marca.jugador } },
+      UpdateExpression: 'SET nombre = :n',
+      ExpressionAttributeValues: { ':n': { S: marca.nombre } },
+    }));
+    return false;
+  }
+}
+
+/** Todas las marcas de un claro (una por jugadora). */
+export async function marcasDelClaro(nivelId: string): Promise<Marca[]> {
+  if (!dynamo || !TABLA_RANKING) return [...(rankingLocal.get(nivelId)?.values() ?? [])].map((m) => ({ ...m }));
+  const marcas: Marca[] = [];
+  let desde: Record<string, AttributeValue> | undefined;
+  do {
+    const r = await dynamo.send(new QueryCommand({
+      TableName: TABLA_RANKING,
+      KeyConditionExpression: 'pk = :pk',
+      ExpressionAttributeValues: { ':pk': { S: `claro#${nivelId}` } },
+      ExclusiveStartKey: desde,
+    }));
+    for (const item of r.Items ?? []) {
+      marcas.push({
+        nivelId,
+        jugador: item.sk?.S ?? '',
+        nombre: item.nombre?.S ?? '',
+        movimientos: Number(item.movimientos?.N ?? 0),
+        segundos: Number(item.segundos?.N ?? 0),
+        fecha: Number(item.fecha?.N ?? 0),
+      });
+    }
+    desde = r.LastEvaluatedKey;
+  } while (desde);
+  return marcas;
+}
+
 // ---------- Tope diario de llamadas a la IA (protege los créditos de la cuenta) ----------
 
 const usoLocal = new Map<string, number>();
@@ -86,14 +170,15 @@ export async function contarUsoIA(topeDiario: number): Promise<boolean> {
 
 const pedidosLocales = new Map<string, number[]>();
 
-/** Cuenta un pedido de esta persona y dice si sigue dentro del límite por minuto. */
-export async function contarPedido(ip: string, limitePorMinuto: number): Promise<boolean> {
+/** Cuenta un pedido de esta persona y dice si sigue dentro del límite por minuto (cada tipo cuenta aparte). */
+export async function contarPedido(ip: string, limitePorMinuto: number, tipo = 'pista'): Promise<boolean> {
   if (!dynamo) {
     const ahora = Date.now();
-    const recientes = (pedidosLocales.get(ip) ?? []).filter((t) => ahora - t < 60_000);
-    if (recientes.length >= limitePorMinuto) { pedidosLocales.set(ip, recientes); return false; }
+    const llave = `${tipo}|${ip}`;
+    const recientes = (pedidosLocales.get(llave) ?? []).filter((t) => ahora - t < 60_000);
+    if (recientes.length >= limitePorMinuto) { pedidosLocales.set(llave, recientes); return false; }
     recientes.push(ahora);
-    pedidosLocales.set(ip, recientes);
+    pedidosLocales.set(llave, recientes);
     if (pedidosLocales.size > 5000) pedidosLocales.clear();
     return true;
   }
@@ -101,7 +186,7 @@ export async function contarPedido(ip: string, limitePorMinuto: number): Promise
   const minuto = Math.floor(segundos() / 60);
   const r = await dynamo.send(new UpdateItemCommand({
     TableName: TABLA,
-    Key: { pk: { S: `limite#${anonimizar(ip)}#${minuto}` } },
+    Key: { pk: { S: `limite#${tipo}#${anonimizar(ip)}#${minuto}` } },
     UpdateExpression: 'ADD cuenta :uno SET expira = :expira',
     ExpressionAttributeValues: {
       ':uno': { N: '1' },

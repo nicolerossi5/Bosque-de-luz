@@ -156,7 +156,8 @@
 .piedra-placa::after { right: 8px; }
 
 .piedra-apagado { cursor: default; }
-.piedra-apagado .piedra-img { filter: grayscale(0.6) brightness(0.62); }
+/* Bloqueadas: más apagadas que las demás, pero con un contorno de luz lunar para que no se pierdan en el bosque oscuro. */
+.piedra-apagado .piedra-img { filter: grayscale(0.45) brightness(0.86) drop-shadow(0 0 1px rgba(230, 222, 255, 0.55)) drop-shadow(0 0 10px rgba(200, 190, 240, 0.28)); }
 .piedra-apagado .piedra-placa {
   color: rgba(232, 224, 246, 0.74);
   border-color: rgba(200, 190, 230, 0.3);
@@ -164,7 +165,7 @@
 }
 .piedra-apagado .piedra-placa::before,
 .piedra-apagado .piedra-placa::after { color: rgba(200, 190, 230, 0.3); }
-.piedra-apagado .piedra-numero { color: rgba(214, 206, 226, 0.45); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.piedra-apagado .piedra-numero { color: rgba(226, 218, 240, 0.7); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 
 .piedra-listo::before { opacity: 1; animation: piedra-latido 2.4s ease-in-out infinite; }
 .piedra-listo .piedra-placa {
