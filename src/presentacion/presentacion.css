@@ -1,5 +1,14 @@
 /* Película de presentación: capa encima del juego con títulos, subtítulos y la arquitectura. */
 #presentacion { position: fixed; inset: 0; z-index: 25; pointer-events: none; font-family: var(--serif); }
+/* Pantallas grandes (27", 4K): toda la película crece con la misma escala que la barra del juego
+   (--escala-claro vale 1 hasta 1920×1080). El alto y ancho se dividen para seguir ocupando la pantalla. */
+#presentacion {
+  zoom: var(--escala-claro, 1);
+  inset: 0 auto auto 0;
+  width: calc(100vw / var(--escala-claro, 1));
+  height: calc(100vh / var(--escala-claro, 1));
+}
+body.modo-presentacion #espiritu-bosque { zoom: var(--escala-claro, 1); }
 #presentacion > * { pointer-events: none; }
 #presentacion .pres-empezar { pointer-events: auto; }
 
