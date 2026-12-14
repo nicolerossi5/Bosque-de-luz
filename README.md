@@ -209,5 +209,6 @@ Sin la API el juego funciona igual; el Espíritu solo avisa que no puede hablar 
 - **Ilustraciones** del bosque, las piezas y el Espíritu: creadas con IA generativa (ChatGPT) a partir de
   nuestros prompts y retocadas para el juego.
 - **Letra de los títulos:** [Eagle Lake](https://fonts.google.com/specimen/Eagle+Lake) (SIL Open Font License).
-- **Música y efectos de sonido:** _[agregar origen y licencia]_.
+- **Música y efectos de sonido** (la música adaptativa del juego y la banda sonora del video): creados
+  con IA generativa (ChatGPT) a partir de nuestros prompts.
 - Hecho con cariño para el Hackathon de Código Facilito · Fundamentos de AWS. 🌙
