@@ -38,11 +38,12 @@ const MUSICA: Record<string, number> = {
 
 
 /** Juega un claro solo, con las jugadas del solucionador y las mismas teclas que usaría la jugadora. */
-async function jugarSolo(nivel: Nivel, alJugar?: (accion: string, i: number, total: number) => void, hasta?: number): Promise<void> {
+async function jugarSolo(nivel: Nivel, alJugar?: (accion: string, i: number, total: number) => Promise<void> | void, hasta?: number): Promise<void> {
   const { acciones } = resolver(nivel, { jugadoras: nivel.jugadoras, activa: 0 });
   const total = hasta ?? acciones.length;
   for (let i = 0; i < total; i++) {
-    alJugar?.(acciones[i], i, acciones.length);
+    // Si toca explicar algo, el juego espera a que se lea antes de hacer la jugada.
+    await alJugar?.(acciones[i], i, acciones.length);
     const tecla = TECLAS[acciones[i]];
     window.dispatchEvent(new KeyboardEvent('keydown', { code: tecla.code, key: tecla.key, bubbles: true }));
     await pausa(acciones[i] === 'cambiar' ? 420 : MS_POR_JUGADA);
@@ -187,12 +188,16 @@ async function escenaJuego(): Promise<void> {
   const victoria = esperarVictoria();
   pausarEfectos(false);
   let dijoCambio = false;
-  await jugarSolo(claro, (accion, i, total) => {
+  await jugarSolo(claro, async (accion, i, total) => {
     if (accion === 'cambiar' && !dijoCambio) {
       dijoCambio = true;
-      void subtitulo('Hay dos cristales: cambia entre ellos para que la luz llegue más lejos.', 'Dos cristales');
+      await subtitulo('Hay dos cristales: cambia entre ellos para que la luz llegue más lejos.', 'Dos cristales');
+      await leer(-600);
     }
-    if (i === total - 3) void subtitulo('Cada movimiento cuenta: menos movimientos, más estrellas.', 'Estrellas');
+    if (i === total - 3) {
+      await subtitulo('Cada movimiento cuenta: menos movimientos, más estrellas.', 'Estrellas');
+      await leer(-800);
+    }
   });
   await victoria;
   await subtitulo('Cuando todas las flores despiertan…', '¡Claro resuelto!');
@@ -244,7 +249,7 @@ async function escenaRanking(): Promise<void> {
   await subtitulo('Gana quien usa menos movimientos; si hay empate, quien fue más rápido.', 'Cada claro, su ranking');
   for (const i of [0, 2, 4]) {
     cartas[i]?.click();
-    await pausa(2200);
+    await pausa(2000);
   }
   quitarSubtitulo();
   await new Promise<void>((listo) => despedir(() => listo()));
@@ -257,10 +262,10 @@ async function escenaFinal(capa: HTMLElement): Promise<void> {
   document.body.classList.remove('pres-acercando');
   document.body.classList.add('pres-final-camara');
   void volumenBanda(VOLUMEN.cierre, 20000);
-  await pausa(1200);
+  await pausa(900);
   for (let z = 2; z <= 10; z++) {
     setLuzDelBosque(z / 10);
-    await pausa(z === 10 ? 3800 : 2300);
+    await pausa(z === 10 ? 3300 : 2000);
   }
   const fin = document.createElement('section');
   fin.className = 'pres-final';
@@ -284,7 +289,8 @@ async function escenaFinal(capa: HTMLElement): Promise<void> {
   hackathon.textContent = 'Hackathon Código Facilito · Fundamentos de AWS';
   fin.append(equipo, aws, url, hackathon);
   capa.append(fin);
-  await pausa(9000);
+  // Termina justo cuando la canción se apaga sola (dura 3:20).
+  await pausa(7800);
   const negro = document.createElement('div');
   negro.className = 'pres-velo cierra';
   void volumenBanda(0, 3500);
