@@ -243,7 +243,25 @@ function arrancar(): void {
   irAlInicio();
 }
 
+/** Película de presentación (?presentacion): el juego se muestra solo, para grabar el video. */
+async function arrancarPresentacion(): Promise<void> {
+  iniciarAudio();
+  ajustarEscalaUI();
+  window.addEventListener('resize', ajustarEscalaUI);
+  acomodarControles();
+  cargarSprites();
+  prepararJuego();
+  setLuzDelBosque(0);
+  iniciarEspiritu();
+  const { iniciarPresentacion } = await import('./presentacion/presentacion');
+  iniciarPresentacion();
+}
+
 async function main(): Promise<void> {
+  if (new URLSearchParams(location.search).has('presentacion')) {
+    await arrancarPresentacion();
+    return;
+  }
   if (import.meta.env.DEV) {
     const { verificarNiveles } = await import('./juego/verificar');
     verificarNiveles();

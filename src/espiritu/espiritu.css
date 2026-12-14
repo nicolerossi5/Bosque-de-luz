@@ -262,3 +262,5 @@
 /* Al irse de la bienvenida, burbuja, zorrito y velo salen juntos y despacio (sin destellos). */
 #espiritu-bosque.bienvenida:not(.hablando) .burbuja { transition: opacity .35s ease, transform .4s ease; }
 #espiritu-bosque.bienvenida:not(.hablando) .espiritu { transition: transform .5s cubic-bezier(.5,0,.8,.4), opacity .4s ease; }
+/* Película de presentación: el Espíritu narra sin los botones de las pistas. */
+#espiritu-bosque.narrando .pie { display: none; }

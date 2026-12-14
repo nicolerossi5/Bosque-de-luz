@@ -187,6 +187,48 @@ export async function darBienvenida(alListo: () => void): Promise<void> {
   entrada.focus();
 }
 
+// ---------- Para la película de presentación (src/presentacion) ----------
+
+const pausa = (ms: number) => new Promise<void>((listo) => window.setTimeout(listo, ms));
+
+/** El Espíritu entra (si no estaba), dice la frase palabra por palabra y espera a que se lea. */
+export async function narrar(frase: string, lectura = 1600, msPorPalabra = 70): Promise<void> {
+  const yaVisible = raiz.classList.contains('hablando');
+  pedido++;
+  limpiar();
+  raiz.classList.add('narrando', 'hablando');
+  if (!yaVisible) await pausa(480);
+  escribir(frase, msPorPalabra);
+  // Tiempo para leer con calma: unas cuatro palabras por segundo como mínimo.
+  const palabras = frase.split(/\s+/).filter(Boolean).length;
+  await pausa(duracionDe(frase, msPorPalabra) + Math.max(lectura, palabras * 190));
+}
+
+/** El Espíritu se despide al terminar de narrar. */
+export async function dejarDeNarrar(): Promise<void> {
+  raiz.classList.remove('hablando');
+  await pausa(520);
+  raiz.classList.remove('narrando');
+  limpiar();
+}
+
+/** Pide una pista real a la API (como si la jugadora tocara al zorrito) y espera a que se lea. */
+export async function pistaEnVivo(lectura = 3200): Promise<string> {
+  raiz.classList.remove('narrando');
+  nivelPista = 1;
+  await hablar();
+  const frase = await new Promise<string>((listo) => {
+    const mirar = () => {
+      const t = texto.textContent ?? '';
+      if (t && !texto.querySelector('.pensando')) listo(t);
+      else window.setTimeout(mirar, 120);
+    };
+    mirar();
+  });
+  await pausa(duracionDe(frase) + lectura);
+  return frase;
+}
+
 function prepararBienvenida(): void {
   const formulario = elemento<HTMLFormElement>('saludo');
   const entrada = elemento<HTMLInputElement>('saludo-nombre');

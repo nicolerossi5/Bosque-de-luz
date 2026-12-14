@@ -34,6 +34,16 @@ const CLAVES_SILENCIO = {
 type Canal = keyof typeof CLAVES_SILENCIO;
 const CANALES = ['musica', 'efectos'] as const;
 const silenciados = { musica: leerSilencio('musica'), efectos: leerSilencio('efectos') };
+/** La película de presentación calla los efectos (solo música) sin cambiar lo que eligió la jugadora. */
+let efectosEnPausa = false;
+export function pausarEfectos(pausar: boolean): void {
+  efectosEnPausa = pausar;
+}
+/** La película trae su propia banda sonora: la música por capas del juego no arranca. */
+let sinMusicaDelJuego = false;
+export function usarOtraMusica(): void {
+  sinMusicaDelJuego = true;
+}
 const ganancias: Partial<Record<Canal, GainNode>> = {};
 let contexto: AudioContext | undefined;
 let salida: GainNode | undefined;
@@ -136,7 +146,7 @@ function activarAudio(): void {
       }
     }
     if (contexto.state !== 'running') void contexto.resume().catch(console.warn);
-    if (preparandoMusica || !atenuacionMusica) return;
+    if (preparandoMusica || !atenuacionMusica || sinMusicaDelJuego) return;
     preparandoMusica = true;
     void empezarMusica(contexto, atenuacionMusica).catch((error: unknown) => {
       preparandoMusica = false;
@@ -159,7 +169,7 @@ function atenuarDurante(ahora: number, duracion: number): void {
 function reproducir(nombre: keyof typeof EFECTOS, destacar: boolean): void {
   const audio = contexto;
   const destino = ganancias.efectos;
-  if (!audio || !destino || volumen === 0 || silenciados.efectos) return;
+  if (!audio || !destino || volumen === 0 || silenciados.efectos || efectosEnPausa) return;
   const ahora = performance.now();
   if (ahora - (ultimoEfecto.get(nombre) ?? -Infinity) < 140) return;
   ultimoEfecto.set(nombre, ahora);

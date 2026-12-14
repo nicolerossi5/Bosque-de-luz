@@ -1,0 +1,238 @@
+/* Película de presentación: capa encima del juego con títulos, subtítulos y la arquitectura. */
+#presentacion { position: fixed; inset: 0; z-index: 25; pointer-events: none; font-family: var(--serif); }
+#presentacion > * { pointer-events: none; }
+#presentacion .pres-empezar { pointer-events: auto; }
+
+/* En la película no hacen falta los controles: solo el juego y sus luces. */
+body.modo-presentacion #controles,
+body.modo-presentacion #control-sonido,
+body.modo-presentacion #espiritu-bosque .llamar,
+body.modo-presentacion .ranking-pie { display: none !important; }
+body.pres-sin-cursor, body.pres-sin-cursor * { cursor: none !important; }
+
+/* El bosque se acerca despacio al empezar, como una cámara. */
+body.pres-acercando #bosque { animation: pres-camara 16s cubic-bezier(.25, .1, .25, 1) both; }
+/* Cinemática final: la cámara se aleja muy despacio mientras el bosque se enciende. */
+body.pres-final-camara #bosque { animation: pres-alejar 26s cubic-bezier(.33, 0, .2, 1) both; }
+@keyframes pres-alejar { from { transform: scale(1.12) translateY(2%); } to { transform: scale(1); } }
+@keyframes pres-camara { from { transform: scale(1.14); } to { transform: scale(1); } }
+
+/* ---------- Botón de inicio ---------- */
+.pres-empezar {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  display: grid; gap: 8px; justify-items: center;
+  padding: 22px 40px; border-radius: 22px; cursor: pointer;
+  font: 600 1.5rem var(--serif); color: #3b2414;
+  border: 1px solid #fff1c4;
+  background: linear-gradient(180deg, #fbe3a2 0%, #efc061 55%, #d99a3a 100%);
+  box-shadow: 0 0 40px rgba(255, 196, 100, .5), 0 20px 50px rgba(0, 0, 0, .5);
+}
+.pres-empezar span { color: #8a5a1c; font-size: 1rem; }
+.pres-empezar small { font: italic 400 .95rem var(--serif); color: #5a3a18; }
+
+/* ---------- Velo negro de apertura y cierre ---------- */
+.pres-velo { position: absolute; inset: 0; background: #05040b; transition: opacity 2.6s ease; }
+.pres-velo.abre { opacity: 0; }
+.pres-velo.cierra { opacity: 0; animation: pres-a-negro 2.4s ease forwards; }
+@keyframes pres-a-negro { to { opacity: 1; } }
+
+/* ---------- Letras que se encienden ---------- */
+.pres-palabra { display: inline-block; white-space: nowrap; }
+.pres-letra { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(14px) scale(.92); animation: pres-letra 1.1s cubic-bezier(.2, .8, .2, 1) forwards; }
+@keyframes pres-letra {
+  60% { opacity: 1; filter: blur(0); transform: none; text-shadow: 0 0 30px rgba(255, 230, 160, .9); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+
+/* ---------- Título de apertura ---------- */
+.pres-titulo { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 14px; }
+.pres-titulo.sale { opacity: 1; }
+.pres-titulo-nombre {
+  font: 400 clamp(5rem, 13vw, 11rem) / 1.1 var(--titulo);
+  background: linear-gradient(180deg, #fff6dc 10%, #f1cf86 55%, #d9a24a 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 200, 110, .55)) drop-shadow(0 4px 6px rgba(0, 0, 0, .6));
+  padding-bottom: .12em;
+}
+.pres-titulo-nombre .pres-letra { -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(180deg, #fff6dc 10%, #f1cf86 55%, #d9a24a 100%); }
+.pres-titulo-frase { margin: 0; font: italic 400 clamp(1.1rem, 2vw, 1.6rem) var(--serif); color: #f3e6cc; text-shadow: 0 2px 10px #000; opacity: 0; animation: pres-sube 1.4s ease 1.6s forwards; }
+@keyframes pres-sube { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Capítulos ---------- */
+.pres-capitulo {
+  position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 18px;
+  background: radial-gradient(ellipse 70% 50% at 50% 50%, rgba(8, 6, 22, .72), rgba(8, 6, 22, .25) 70%, transparent);
+  animation: pres-aparece .6s ease both;
+  transition: opacity .45s ease-in, transform .45s ease-in;
+}
+/* Al salir: fundido limpio y un pequeño ascenso, sin desenfoque. */
+.pres-capitulo.sale { opacity: 0; transition: opacity .5s ease; }
+@keyframes pres-aparece { from { opacity: 0; } to { opacity: 1; } }
+.pres-capitulo-titulo {
+  font: 400 clamp(2.6rem, 6vw, 5rem) / 1.15 var(--titulo); color: #ffe6a8;
+  text-shadow: 0 0 22px rgba(255, 196, 100, .55), 0 3px 6px rgba(0, 0, 0, .7);
+  padding-bottom: .1em;
+}
+.pres-capitulo-frase { margin: 0; font: italic 400 clamp(1.1rem, 1.8vw, 1.5rem) var(--serif); color: #f3e6cc; text-shadow: 0 2px 10px #000; opacity: 0; animation: pres-sube 1s ease forwards; }
+.pres-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 8px; }
+.pres-chips span {
+  padding: 10px 20px; border-radius: 999px; opacity: 0;
+  font: 600 clamp(1rem, 1.6vw, 1.3rem) var(--serif); color: #fff3d6;
+  border: 1px solid rgba(232, 194, 122, .7);
+  background: linear-gradient(180deg, rgba(60, 46, 100, .85), rgba(28, 22, 52, .9));
+  box-shadow: 0 0 18px rgba(255, 200, 110, .25);
+  animation: pres-chip .7s cubic-bezier(.2, 1.4, .4, 1) forwards;
+}
+@keyframes pres-chip { from { opacity: 0; transform: translateY(16px) scale(.85); } to { opacity: 1; transform: none; } }
+
+/* ---------- Subtítulos ---------- */
+.pres-subtitulo {
+  position: absolute; z-index: 3; left: 50%; bottom: clamp(18px, 4vh, 44px); transform: translate(-50%, 0);
+  width: min(980px, 92vw); padding: 14px 26px 16px; border-radius: 18px; text-align: center;
+  display: grid; gap: 4px; opacity: 0;
+  background: linear-gradient(180deg, rgba(34, 26, 62, .86), rgba(14, 12, 30, .9));
+  border: 1px solid rgba(232, 194, 122, .55);
+  box-shadow: inset 0 0 0 4px rgba(14, 12, 30, .5), 0 14px 40px rgba(0, 0, 0, .5);
+  backdrop-filter: blur(6px);
+  transition: opacity .32s ease;
+}
+/* Entra subiendo apenas; al salir solo se desvanece, sin moverse. */
+.pres-subtitulo.visible { opacity: 1; animation: pres-sub-entra .45s ease-out; }
+@keyframes pres-sub-entra { from { translate: 0 10px; } to { translate: 0 0; } }
+.pres-antetitulo { font: 400 clamp(.95rem, 1.3vw, 1.15rem) var(--titulo); color: #e8c27a; letter-spacing: .04em; }
+.pres-texto { font: 600 clamp(1.05rem, 1.6vw, 1.4rem) / 1.35 var(--serif); color: #fff3d6; }
+
+/* ---------- Arquitectura ---------- */
+.pres-arquitectura {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1vh; padding: 5vh 4vw 17vh;
+  background: radial-gradient(ellipse at 50% 40%, rgba(22, 16, 48, .82), rgba(6, 4, 16, .93));
+  backdrop-filter: blur(6px); opacity: 0; transition: opacity .6s ease;
+}
+.pres-arquitectura.visible { opacity: 1; }
+.pres-arq-cabeza { display: grid; justify-items: center; gap: 6px; }
+.pres-arq-numero {
+  padding: 5px 16px; border-radius: 999px; font: 600 clamp(.85rem, 1.1vw, 1rem) var(--serif); letter-spacing: .06em;
+  color: #e8c27a; border: 1px solid rgba(232, 194, 122, .45); background: rgba(40, 30, 70, .6);
+}
+.pres-arq-titulo { margin: 0; text-align: center; font: 400 clamp(2.2rem, 4.2vw, 3.6rem) / 1.2 var(--titulo); color: #ffe6a8; text-shadow: 0 0 20px rgba(255, 196, 100, .5); padding-bottom: .08em; }
+.pres-arq-svg { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.arq-nodo { opacity: 0; }
+.arq-nodo.aparece { animation: arq-aparece .7s ease-out forwards; }
+@keyframes arq-aparece { from { opacity: 0; } to { opacity: 1; } }
+.arq-halo { opacity: 0; transition: opacity .7s ease; }
+.arq-nodo.encendido .arq-halo { opacity: .5; }
+.arq-nodo.llega .arq-halo { animation: arq-pulso 1.1s ease-out; }
+@keyframes arq-pulso { 0% { opacity: 1; } 100% { opacity: .5; } }
+.arq-anillo { fill: none; stroke: rgba(232, 194, 122, .5); stroke-width: 2; transition: stroke .5s ease; }
+.arq-nodo.encendido .arq-anillo { stroke: #ffe2a0; stroke-width: 3; }
+.arq-icono path, .arq-icono ellipse, .arq-icono circle { fill: none; stroke: #c9b6e6; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; transition: stroke .5s ease; }
+.arq-nodo.encendido .arq-icono path, .arq-nodo.encendido .arq-icono ellipse, .arq-nodo.encendido .arq-icono circle { stroke: #ffe08a; }
+.arq-nombre { text-anchor: middle; font: 700 31px Georgia, serif; fill: #fff3d6; paint-order: stroke; stroke: rgba(10, 8, 24, .9); stroke-width: 6px; }
+.arq-detalle { text-anchor: middle; font: italic 23px Georgia, serif; fill: #d6c8ae; paint-order: stroke; stroke: rgba(10, 8, 24, .9); stroke-width: 5px; }
+.arq-camino { fill: none; stroke-width: 4.5; stroke-linecap: round; filter: drop-shadow(0 0 6px currentColor); }
+.arq-camino.oro { stroke: #ffd98a; color: #ffbf5a; }
+.arq-camino.rosa { stroke: #ffb3d1; color: #ff86b5; }
+.arq-camino.azul { stroke: #a8dcff; color: #6fb8ff; }
+.arq-nucleo.oro { fill: #fffbe6; }
+.arq-nucleo.rosa { fill: #fff2f8; }
+.arq-nucleo.azul { fill: #f0f8ff; }
+.arq-paso { animation: arq-paso .5s cubic-bezier(.2, 1.5, .4, 1) both; }
+@keyframes arq-paso { from { opacity: 0; transform-box: fill-box; } to { opacity: 1; } }
+.arq-paso circle { fill: #1c1636; stroke-width: 3; }
+.arq-paso text { text-anchor: middle; font: 700 22px Georgia, serif; }
+.arq-paso.oro circle { stroke: #ffd98a; } .arq-paso.oro text { fill: #ffe6a8; }
+.arq-paso.rosa circle { stroke: #ffb3d1; } .arq-paso.rosa text { fill: #ffd2e4; }
+.arq-paso.azul circle { stroke: #a8dcff; } .arq-paso.azul text { fill: #d8efff; }
+.arq-etiqueta { text-anchor: middle; font: italic 600 25px Georgia, serif; paint-order: stroke; stroke: rgba(10, 8, 24, .95); stroke-width: 7px; animation: arq-etiqueta .5s ease both; transition: opacity .4s ease; }
+@keyframes arq-etiqueta { from { opacity: 0; } to { opacity: 1; } }
+.arq-etiqueta.sale, .arq-giro.sale { opacity: 0; }
+.arq-etiqueta.oro { fill: #ffe6a8; }
+.arq-etiqueta.rosa { fill: #ffc8de; }
+.arq-etiqueta.azul { fill: #cfeaff; }
+.arq-pensando { font-size: 24px; }
+.arq-giro { fill: none; stroke: #ffe08a; stroke-width: 4; stroke-dasharray: 40 30; transform-box: fill-box; transform-origin: center; animation: arq-girar 1.4s linear infinite; filter: drop-shadow(0 0 8px #ffbf5a); transition: opacity .4s ease; }
+@keyframes arq-girar { to { transform: rotate(360deg); } }
+
+/* Resumen: los seis servicios en tarjetas. */
+.pres-resumen { grid-template-rows: auto 1fr; align-content: center; gap: 5vh; }
+.pres-resumen-rejilla { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); justify-content: center; align-content: start; gap: 22px; }
+.pres-resumen-carta {
+  display: grid; justify-items: center; gap: 6px; padding: 20px 16px; border-radius: 20px; opacity: 0;
+  background: linear-gradient(180deg, rgba(60, 46, 100, .8), rgba(24, 18, 46, .9));
+  border: 1px solid rgba(232, 194, 122, .55); box-shadow: 0 0 24px rgba(255, 200, 110, .18);
+  animation: pres-chip .7s cubic-bezier(.2, 1.3, .4, 1) forwards;
+}
+.pres-resumen-carta svg { width: 64px; height: 64px; }
+.pres-resumen-carta .arq-icono * { stroke: #ffe08a; }
+.pres-resumen-carta b { font: 700 clamp(1.1rem, 1.6vw, 1.45rem) var(--serif); color: #fff3d6; }
+.pres-resumen-carta small { font: italic 400 clamp(.95rem, 1.2vw, 1.15rem) var(--serif); color: #d6c8ae; }
+
+/* ---------- Final ---------- */
+.pres-final { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 16px; padding: 0 4vw 6vh; background: radial-gradient(ellipse 60% 45% at 50% 47%, rgba(14, 8, 34, .55), transparent 75%); animation: pres-aparece 1.2s ease both; }
+/* Como en la pantalla final del juego: perla que baja a lila, con brillo morado. */
+.pres-final-titulo {
+  font: 400 clamp(3rem, 8vw, 6.5rem) / 1.12 var(--titulo); color: #ead8fb;
+  filter: drop-shadow(0 2px 3px rgba(30, 14, 52, .9)) drop-shadow(0 0 14px rgba(70, 34, 110, .75)) drop-shadow(0 0 26px rgba(214, 180, 255, .55));
+  padding-bottom: .1em;
+}
+.pres-final-titulo .pres-letra {
+  color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #ffffff 10%, #f1e2ff 50%, #d9bdf7 100%);
+}
+.pres-final-equipo, .pres-final-url, .pres-final-hackathon { margin: 0; opacity: 0; animation: pres-sube 1.2s ease forwards; text-shadow: 0 2px 10px #000, 0 0 16px rgba(30, 14, 52, .9); }
+.pres-final-equipo { font: 600 clamp(1.2rem, 2vw, 1.7rem) var(--serif); color: #fff3d6; animation-delay: 1.8s; }
+.pres-final-url { font: 700 clamp(1.1rem, 1.8vw, 1.5rem) var(--serif); color: #ffe6a8; animation-delay: 4s; }
+.pres-final-hackathon { font: italic 400 clamp(.95rem, 1.4vw, 1.15rem) var(--serif); color: #e9dcc0; animation-delay: 4.6s; }
+.pres-final-aws { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pres-final-aws span {
+  padding: 7px 16px; border-radius: 999px; opacity: 0;
+  font: 600 clamp(.9rem, 1.3vw, 1.1rem) var(--serif); color: #3b2414;
+  background: linear-gradient(180deg, #f6dca6, #e4b36d 55%, #c98d4b);
+  box-shadow: 0 0 16px rgba(255, 200, 120, .45);
+  animation: pres-chip .6s cubic-bezier(.2, 1.4, .4, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.pres-acercando #bosque, body.pres-final-camara #bosque { animation: none; }
+}
+
+/* En la película el Espíritu habla más grande: se tiene que leer bien en el video. */
+body.modo-presentacion #espiritu-bosque { --ancho-espiritu: clamp(220px, 22vw, 420px); }
+body.modo-presentacion #espiritu-bosque .burbuja { width: min(560px, 48vw); padding: 34px 32px 22px; }
+body.modo-presentacion #espiritu-bosque .texto { font-size: clamp(20px, 1.6vw, 28px); }
+body.modo-presentacion #espiritu-bosque .nombre { font-size: 18px; }
+/* Salida de los títulos dorados: la luz se apaga letra por letra, de izquierda a derecha,
+   con un último destello suave (sin moverse ni desenfocarse). */
+.pres-apagando .pres-letra { filter: none; transform: none; animation: pres-letra-sale .7s ease-in both; }
+@keyframes pres-letra-sale {
+  0% { opacity: 1; }
+  35% { opacity: 1; text-shadow: 0 0 26px rgba(255, 232, 170, .95), 0 0 6px rgba(255, 240, 200, .9); }
+  100% { opacity: 0; text-shadow: 0 0 40px rgba(255, 232, 170, 0); }
+}
+.pres-apagando .pres-titulo-frase, .pres-apagando .pres-capitulo-frase, .pres-apagando .pres-chips {
+  opacity: 0 !important; transition: opacity .6s ease; animation: none;
+}
+
+/* Botones del claro que la película señala: un anillo dorado que late. */
+.pres-resaltar { position: relative; z-index: 2; animation: pres-resaltar 1.1s ease-in-out infinite; border-radius: 999px; }
+@keyframes pres-resaltar {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 216, 140, .0), 0 0 14px rgba(255, 210, 120, .35); }
+  50% { box-shadow: 0 0 0 7px rgba(255, 216, 140, .45), 0 0 30px rgba(255, 210, 120, .7); }
+}
+
+/* Con el tablero en pantalla, los subtítulos van al costado derecho para no tapar el claro. */
+@media (min-width: 1280px) {
+  body.pres-tablero .pres-subtitulo {
+    left: auto; right: 2.5vw; top: 50%; bottom: auto; width: min(420px, 23vw);
+    transform: translate(0, -50%); text-align: left; padding: 18px 22px;
+  }
+}
+
+/* La burbuja del Espíritu y el zorrito se van con un fundido (sin bajar ni encogerse). */
+body.modo-presentacion #espiritu-bosque:not(.hablando) .burbuja { transform: none; transition: opacity .45s ease; }
+body.modo-presentacion #espiritu-bosque:not(.hablando) .espiritu { transform: none; transition: opacity .5s ease; }
+body.modo-presentacion #espiritu-bosque.hablando .espiritu { animation: pres-zorro-entra .6s cubic-bezier(.2, 1.1, .3, 1); }
+@keyframes pres-zorro-entra { from { opacity: 0; translate: -40px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* Las pantallas del juego (mapa, guía, ranking) salen con un fundido un poco más largo. */
+body.modo-presentacion .tarjeta { --movimiento-salida: none; --duracion-salida: 450ms; }
