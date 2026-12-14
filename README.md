@@ -17,9 +17,12 @@ Aplicación desplegada en **AWS Amplify**.
 
 ## 🎥 Video
 
-Próximamente, compartiremos un video mostrando Lumara, su jugabilidad y las principales características del proyecto.
+[![Ver el video de Lumara en YouTube](https://img.youtube.com/vi/EHy-nA1v3V8/maxresdefault.jpg)](https://youtu.be/EHy-nA1v3V8)
 
-**Ver video:** [Agregar enlace aquí]
+**Ver video (3:21):** https://youtu.be/EHy-nA1v3V8
+
+Una película hecha dentro del propio juego: el objetivo de Lumara, una partida jugada sola, una pista
+del Espíritu en vivo, la arquitectura en AWS paso a paso y el Ranking del bosque.
 
 ## 👥 Equipo
 
