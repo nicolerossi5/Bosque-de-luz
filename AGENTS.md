@@ -23,12 +23,12 @@ Antes de hacer commit: `npm run build` y, si tocaste niveles o reglas, `npm run 
 
 | Carpeta | Qué hay | Quién la cuida |
 |---|---|---|
-| `src/juego/` | tablero, reglas, rayo, dibujo, solver | novia |
-| `src/pantallas/` | inicio, mapa, ayuda, nivel completado, final | novia |
-| `src/niveles/` | los 10 claros en JSON (`1.json` … `10.json`) | novia + generador |
-| `src/mundo/` | bosque pintado de fondo (`bosque.ts`) y shader del lago (`agua.ts`) | Claude |
-| `src/espiritu/` | botón "Pedir pista", zorrito y burbuja | Claude |
-| `server/` | API de pistas: solver + Bedrock (Nova Lite). Corre en AWS Lambda (`lambda.ts`) y guarda pistas y límite en DynamoDB (`memoria.ts`); en local usa memoria | Claude |
+| `src/juego/` | tablero, reglas, rayo, dibujo, solver | Nicole Jara |
+| `src/pantallas/` | inicio, mapa, ayuda, nivel completado, final | Nicole Jara |
+| `src/niveles/` | los 10 claros en JSON (`1.json` … `10.json`) | Nicole Jara + generador |
+| `src/mundo/` | bosque pintado de fondo (`bosque.ts`) y shader del lago (`agua.ts`) | Nicole Rossi (con Claude) |
+| `src/espiritu/` | botón "Pedir pista", zorrito y burbuja | Nicole Rossi (con Claude) |
+| `server/` | API de pistas: solver + Bedrock (Nova Lite). Corre en AWS Lambda (`lambda.ts`) y guarda pistas y límite en DynamoDB (`memoria.ts`); en local usa memoria | Nicole Rossi (con Claude) |
 | `scripts/` | generador y verificador de niveles | ambos |
 | `public/arte/` | ilustraciones del bosque, piezas y Espíritu | — |
 

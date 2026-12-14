@@ -8,3 +8,6 @@ scripts/candidato-*.json
 *.local
 .DS_Store
 dist-lambda.zip
+
+# Configuración local del editor/agente
+.claude/
